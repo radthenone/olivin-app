@@ -10,8 +10,8 @@ requires-python = ">=3.12.10"
 # uv sync --all-extras
 # uv lock
 dependencies = [
-    "boto3>=1.43.123",
-    "celery>=5.6.3",
+    "boto3>=1.44.12",
+    "celery>=5.7.0",
     "django>=5.2.11",
     "django-allauth[headless,headless-spec,mfa]>=65.21.1",
     "django-celery-beat>=2.7.0",
@@ -32,8 +32,8 @@ dependencies = [
     "rich>=14.2.0",
     "pack-logger[django]",
     "django-countries>=9.1.0",
-    "django-phonenumber-field>=8.4.0",
-    "phonenumbers>=9.0.42",
+    "django-phonenumber-field>=9.0.0",
+    "phonenumbers>=9.0.44",
     "fido2>=2.1.1",
     "google-auth",
     "requests>=2.32.3",
@@ -50,7 +50,7 @@ dev = [
     "drf-spectacular>=0.29.0",
     "ipython>=9.11.0",
     "pyrefly>=1.4.0",
-    "ruff>=0.17.3",
+    "ruff>=0.17.6",
 ]
 test = [
     "factory-boy>=3.3.3",
@@ -60,8 +60,8 @@ test = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.14.0",
-    "pytest-env>=1.8.5",
-    "pytest-randomly>=4.0.1",
+    "pytest-env>=1.8.8",
+    "pytest-randomly>=5.1.0",
     "pytest-watch>=4.2.0",
     "pytest-xdist>=3.8.0",
 ]

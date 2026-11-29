@@ -1,10 +1,24 @@
-import type { ProductDetail } from "@olivin/api/generated/apps/schemas";
-import { getProductsRetrieveUrl } from "@olivin/api/generated/apps/products/products";
+import type {
+  Category,
+  Collection,
+  PaginatedCollectionList,
+  PaginatedProductListList,
+  ProductDetail,
+} from "@olivin/api/generated/apps/schemas";
 import type { Locale } from "@olivin/i18n";
+import {
+  DELIVERY_COUNTRY_COOKIE_NAME,
+  createCatalogClient,
+  currencyFromDeliveryCountry,
+  isEuDeliveryCountry,
+  type CatalogCurrency,
+  type DeliveryCountry,
+  type ProductsListFilters,
+} from "@olivin/features/catalog/server";
 import { cacheLife, cacheTag } from "next/cache";
 import { cookies } from "next/headers";
 
-import { catalogBaseUrl, isProductSlug } from "./catalog-url";
+import { catalogBaseUrl } from "./catalog-url";
 
 /**
  * Publiczny transport serwerowy katalogu (ADR 0034).
@@ -16,41 +30,18 @@ import { catalogBaseUrl, isProductSlug } from "./catalog-url";
  * wskazuje stub, a przy `E2E_LIVE_BACKEND=1` prawdziwy backend.
  */
 
-/** Cookie waluty z kraju dostawy (ADR 0035). Brak cookie oznacza złote. */
-export const currencyCookieName = "currency";
+export type { CatalogCurrency, ProductsListFilters };
 
-export type CatalogCurrency = "PLN" | "EUR";
+const catalogClient = createCatalogClient({
+  baseUrl: catalogBaseUrl,
+});
 
-async function fetchProduct(
-  slug: string,
-  locale: Locale,
-  currency?: CatalogCurrency,
-): Promise<ProductDetail | null> {
-  // Slug spoza formatu katalogu nie trafia do adresu API (zdekodowany
-  // parametr trasy `..%2Fx.y` to `../x.y`): odpowiada jak brak produktu.
-  if (!isProductSlug(slug)) {
-    return null;
-  }
-
-  const url = getProductsRetrieveUrl(slug, {
-    lang: locale,
-    ...(currency ? { currency } : {}),
-  });
-  const response = await fetch(`${catalogBaseUrl()}${url}`, {
-    headers: { accept: "application/json" },
-  });
-
-  // Zdjęty albo nieistniejący produkt to 404 strony, nie błąd katalogu.
-  if (response.status === 404) {
-    return null;
-  }
-
-  if (!response.ok) {
-    throw new Error(`Katalog odpowiedział statusem ${response.status}.`);
-  }
-
-  return (await response.json()) as ProductDetail;
-}
+export const fetchProduct = catalogClient.fetchProduct;
+export const fetchProductsList = catalogClient.fetchProductsList;
+export const fetchCategoriesTree = catalogClient.fetchCategoriesTree;
+export const fetchCategory = catalogClient.fetchCategory;
+export const fetchCollectionsList = catalogClient.fetchCollectionsList;
+export const fetchCollection = catalogClient.fetchCollection;
 
 /**
  * Produkt do keszowanej części karty.
@@ -97,13 +88,125 @@ export async function getProductPrice(
 }
 
 /**
- * Waluta bieżącego żądania. Waluta nie trafia do adresu ani do kesza.
+ * Kraj dostawy bieżącego żądania.
  *
  * Returns:
- *     `EUR` tylko przy jawnym cookie euro; inaczej `PLN`.
+ *     Prawidłowy kod państwa członkowskiego Unii albo `null`.
+ */
+export async function getRequestDeliveryCountry(): Promise<DeliveryCountry | null> {
+  const store = await cookies();
+  const value = store.get(DELIVERY_COUNTRY_COOKIE_NAME)?.value;
+  if (value && isEuDeliveryCountry(value)) {
+    return value;
+  }
+  return null;
+}
+
+/**
+ * Waluta bieżącego żądania. Waluta nie trafia do adresu ani do kesza.
+ *
+ * Jedynym źródłem jest kraj dostawy z cookie `delivery_country` (ADR 0035);
+ * osobnego cookie waluty nie ma.
+ *
+ * Returns:
+ *     `EUR` dla kraju Unii innego niż Polska; inaczej `PLN` (też bez cookie).
  */
 export async function getRequestCurrency(): Promise<CatalogCurrency> {
-  const value = (await cookies()).get(currencyCookieName)?.value;
+  return currencyFromDeliveryCountry(await getRequestDeliveryCountry());
+}
 
-  return value === "EUR" ? "EUR" : "PLN";
+/**
+ * Keszowana lista produktów dla strony.
+ *
+ * Args:
+ *     params: Filtry i stronicowanie.
+ *     locale: Język treści z prefiksu adresu.
+ *
+ * Returns:
+ *     Strona listy produktów albo `null` przy numerze strony poza zakresem.
+ */
+export async function getProductsListForPage(
+  params: ProductsListFilters,
+  locale: Locale,
+): Promise<PaginatedProductListList | null> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+
+  return fetchProductsList(params, locale);
+}
+
+/**
+ * Keszowane drzewo kategorii dla nawigacji.
+ *
+ * Args:
+ *     locale: Język treści z prefiksu adresu.
+ *
+ * Returns:
+ *     Drzewo kategorii.
+ */
+export async function getCategoriesTreeForPage(
+  locale: Locale,
+): Promise<Category[]> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+
+  return fetchCategoriesTree(locale);
+}
+
+/**
+ * Keszowana kategoria dla strony kategorii.
+ *
+ * Args:
+ *     slug: Slug kategorii.
+ *     locale: Język treści z prefiksu adresu.
+ *
+ * Returns:
+ *     Kategoria albo `null` przy 404 lub niepoprawnym slugu.
+ */
+export async function getCategoryForPage(
+  slug: string,
+  locale: Locale,
+): Promise<Category | null> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+
+  return fetchCategory(slug, locale);
+}
+
+/**
+ * Keszowana lista kolekcji.
+ *
+ * Returns:
+ *     Lista kolekcji.
+ */
+export async function getCollectionsListForPage(): Promise<PaginatedCollectionList> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+
+  return fetchCollectionsList();
+}
+
+/**
+ * Keszowana kolekcja dla strony kolekcji.
+ *
+ * Args:
+ *     slug: Slug kolekcji.
+ *     locale: Język treści z prefiksu adresu.
+ *
+ * Returns:
+ *     Kolekcja albo `null` przy 404 lub niepoprawnym slugu.
+ */
+export async function getCollectionForPage(
+  slug: string,
+  locale: Locale,
+): Promise<Collection | null> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+
+  return fetchCollection(slug, locale);
 }
