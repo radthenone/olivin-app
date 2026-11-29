@@ -117,7 +117,12 @@ test.describe("Web catalog filters, search and sorting in URL (#360)", () => {
       main.getByText("Brak produktów spełniających wybrane kryteria."),
     ).toBeVisible();
 
-    const clearButton = main.getByRole("link", { name: "Wyczyść filtry" });
+    const emptyState = page.getByRole("status").filter({
+      hasText: "Brak produktów spełniających wybrane kryteria.",
+    });
+    const clearButton = emptyState.getByRole("link", {
+      name: "Wyczyść filtry",
+    });
     await expect(clearButton).toBeVisible();
 
     await clearButton.click();
