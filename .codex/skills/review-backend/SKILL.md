@@ -1,5 +1,5 @@
 ---
-name: review-backend
+name: kit-ai:review-backend
 description: Reviewer backendu — Stack z Tieru backend (MCP get_bundle). Use when reviewing kod backendu, endpointy, kontrakt API, ACL, zadania w tle, migracje. Wywołuj jako /review-backend.
 readonly: true
 ---
