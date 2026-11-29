@@ -82,6 +82,9 @@ test.describe("Delivery country saved in customer profile (#363)", () => {
     });
 
     await page.goto("/pl/products");
+    // Zapis profilu idzie tylko po załadowaniu sesji (isAuthenticated),
+    // więc czekamy na przycisk „Wyloguj” w nagłówku.
+    await expect(page.getByRole("button", { name: "Wyloguj" })).toBeVisible();
 
     const countrySelect = page.locator("#delivery-country-select");
     await expect(countrySelect).toBeVisible();
@@ -129,6 +132,9 @@ test.describe("Delivery country saved in customer profile (#363)", () => {
     });
 
     await page.goto("/pl/products");
+    // Zapis profilu idzie tylko po załadowaniu sesji (isAuthenticated),
+    // więc czekamy na przycisk „Wyloguj” w nagłówku.
+    await expect(page.getByRole("button", { name: "Wyloguj" })).toBeVisible();
 
     const countrySelect = page.locator("#delivery-country-select");
     await countrySelect.selectOption("DE");
