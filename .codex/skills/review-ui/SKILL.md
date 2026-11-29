@@ -1,5 +1,5 @@
 ---
-name: review-ui
+name: kit-ai:review-ui
 description: Reviewer UI/UX. Use when zmiana dotyka ekranów, formularzy, flow użytkownika lub komponentów wspólnych. Wywołuj jako /review-ui.
 readonly: true
 ---
