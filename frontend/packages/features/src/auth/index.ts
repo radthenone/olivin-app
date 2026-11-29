@@ -13,13 +13,16 @@ export {
   requireAuthStatus,
 } from "./auth-response";
 export {
+  loginCodeErrorCode,
   mapLoginErrors,
   mapMfaErrors,
   mapPasswordResetErrors,
   mapSignupErrors,
   mapVerifyEmailErrors,
+  passwordResetErrorCode,
 } from "./errors";
 export type {
+  LoginCodeErrorCode,
   LoginError,
   LoginErrorCode,
   LoginErrorTarget,
@@ -29,6 +32,7 @@ export type {
   PasswordResetError,
   PasswordResetErrorCode,
   PasswordResetErrorTarget,
+  PasswordResetFailureCode,
   SignupError,
   SignupErrorCode,
   SignupErrorTarget,

@@ -26,6 +26,33 @@ describe("@olivin/i18n", () => {
     expect(messageKeys(en)).toEqual(messageKeys(pl));
   });
 
+  test("defines list, category, collection, card and pagination keys in catalog", () => {
+    const keys = messageKeys(pl);
+    expect(keys).toContain("catalog.category.notFound.title");
+    expect(keys).toContain("catalog.collection.notFound.title");
+    expect(keys).toContain("catalog.list.productCount");
+    expect(keys).toContain("catalog.card.fromPrice");
+    expect(keys).toContain("catalog.pagination.previous");
+    expect(keys).toContain("catalog.pagination.next");
+  });
+
+  test("defines delivery country switch keys", () => {
+    const keys = messageKeys(pl);
+    expect(keys).toContain("delivery.shipTo");
+    expect(keys).toContain("delivery.countries.PL");
+    expect(keys).toContain("delivery.countries.DE");
+  });
+
+  test("defines variant selection and attribute keys in catalog", () => {
+    const keys = messageKeys(pl);
+    expect(keys).toContain("catalog.product.attributes.metalColor");
+    expect(keys).toContain("catalog.product.attributes.size");
+    expect(keys).toContain("catalog.product.attributes.length");
+    expect(keys).toContain("catalog.product.attributes.stone");
+    expect(keys).toContain("catalog.product.attributeNone");
+    expect(keys).toContain("catalog.product.lengthValue");
+  });
+
   test("exposes both locales and uses Polish as the default", () => {
     expect(locales).toEqual(["pl", "en"]);
     expect(defaultLocale).toBe("pl");

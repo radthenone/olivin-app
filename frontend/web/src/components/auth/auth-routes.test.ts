@@ -21,5 +21,18 @@ describe("authRoutes", () => {
 
   test("builds the expired-login return path with the expired flag", () => {
     expect(authRoutes.loginCodeExpired("pl")).toBe("/pl/login/code?expired=1");
+    expect(authRoutes.loginCodeExpired("pl", "code")).toBe(
+      "/pl/login/code?expired=code",
+    );
+  });
+
+  test("builds the password reset paths and the expired-code return path", () => {
+    expect(authRoutes.passwordReset("pl")).toBe("/pl/reset-password");
+    expect(authRoutes.passwordResetConfirm("pl")).toBe(
+      "/pl/reset-password/confirm",
+    );
+    expect(authRoutes.passwordResetExpired("pl")).toBe(
+      "/pl/reset-password?expired=code",
+    );
   });
 });

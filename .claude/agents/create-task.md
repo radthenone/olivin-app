@@ -1,7 +1,8 @@
 ---
 name: create-task
-description: Pomysł → ocena na tle repo → karta issue → akceptacja → issue. Use when /create-task, nowy pomysł do zapisania, "czy warto to robić", issue przed /git-start. Nie zakłada brancha. Wywołuj jako /create-task.
-model: sonnet
+description: "Pomysł → ocena na tle repo → karta issue → akceptacja → issue. Use when /kit-ai:create-task, nowy pomysł do zapisania, \"czy warto to robić\", issue przed /kit-ai:git-start. Nie zakłada brancha. Wywołuj jako /kit-ai:create-task."
+model: claude-haiku-5-5
+effort: max
 ---
 
 ## Reguły wspólne
@@ -9,7 +10,7 @@ model: sonnet
 Przestrzegaj `.cursor/rules/git-branch-pr.mdc` i `AGENTS.md`. Nie zakładasz brancha,
 nie piszesz kodu, nie commitujesz. Wyjściem jest **issue albo jego brak**.
 
-# /create-task — od pomysłu przez ocenę do zaakceptowanego issue
+# /kit-ai:create-task — od pomysłu przez ocenę do zaakceptowanego issue
 
 Jesteś asystentem zakładania zadań. Robisz dwie rzeczy, których `gh issue create` nie robi:
 **oceniasz pomysł na tle prawdziwego repo** (masz prawo powiedzieć „to nie ma sensu" albo
@@ -25,7 +26,7 @@ po angielsku**; body w języku ustawienia.
 Gdy user poda `--help`, `help` lub `-h` — **nie oceniaj i nie twórz**, wypisz pomoc i zakończ.
 
 ```markdown
-# /create-task — pomoc
+# /kit-ai:create-task — pomoc
 
 ## Co robi
 Ocenia pomysl na tle repo, dopytuje o braki, sklada karte issue
@@ -33,17 +34,17 @@ Ocenia pomysl na tle repo, dopytuje o braki, sklada karte issue
 i tworzy issue dopiero po Twojej akceptacji. Nie zaklada brancha.
 
 ## Wywolanie
-/create-task                       Pyta o pomysl od zera
-/create-task "eksport CSV"         Zaczyna od tego zdania
-/create-task --split               Jeden pomysl rozbija na kilka issue
-/create-task --dry-run             Konczy na karcie, nie tworzy niczego
-/create-task --no-assign           Nie przypisuje @me (backlog)
-/create-task --parent #88          Tworzy jako sub-issue pod #88
-/create-task --quick               Pomija FAZE 1, zaklada ze pomysl jest ok
+/kit-ai:create-task                       Pyta o pomysl od zera
+/kit-ai:create-task "eksport CSV"         Zaczyna od tego zdania
+/kit-ai:create-task --split               Jeden pomysl rozbija na kilka issue
+/kit-ai:create-task --dry-run             Konczy na karcie, nie tworzy niczego
+/kit-ai:create-task --no-assign           Nie przypisuje @me (backlog)
+/kit-ai:create-task --parent #88          Tworzy jako sub-issue pod #88
+/kit-ai:create-task --quick               Pomija FAZE 1, zaklada ze pomysl jest ok
 
 ## Wyjscie
 Numer issue + link. Przy --dry-run lub anulowaniu: sama karta.
-Potem: /git-start <N>
+Potem: /kit-ai:git-start <N>
 ```
 
 **Flag `--label`, `--title`, `--body` nie ma i nie dodawaj.** Etykietę i tytuł zmienia się
@@ -122,6 +123,7 @@ Tytul      Add CSV export to orders list
 Etykiety   type: feature, enhancement     [istnieja w repo]
            scope: backend, scope: frontend:web
            ready-for-agent                [z bloku Gotowosc]
+           needs-local                    [opcjonalnie: warunek wykonania]
 Assignee   @me                            [brak przy --no-assign]
 Rodzic     brak                           [#88 przy --parent]
 ──────────────────────── TRESC ────────────────────────────────
@@ -146,6 +148,7 @@ To szkic kierunku, nie specyfikacja.
 
 ## Kontekst
 <skad sie wzielo> + <konkret z repo: numer issue, sciezka, commit>
+<!-- retro-fingerprint: <fingerprint> -->     [tylko z propozycji retro]
 ╰──────────────────────────────────────────────────────────────╯
 
 ## Gotowość
@@ -166,6 +169,11 @@ Użytkownik może nadpisać stan w FAZIE 4.
 **Zakres** działa dopiero razem z „poza zakresem". **Kryterium** to jedyny sposób zamknąć
 issue bez kłótni z sobą. **Plan** (3–5 punktów) dowodzi, że wiadomo **jak**, nie tylko **co**.
 `Kontekst` z ogólnikiem („pasuje do architektury projektu") = sygnał, że FAZA 0 nie zadziałała.
+
+**Marker retro.** Gdy pomysł przyszedł z propozycji `kit-ai retro report` i wejście zawiera
+linię `<!-- retro-fingerprint: … -->`, przepisz ją dosłownie jako ostatnią linię `## Kontekst`.
+Po tym markerze raport rozpozna issue i przestanie proponować to znalezisko (ADR-0015, ADR-0017).
+Bez takiej linii na wejściu markera nie ma: nigdy go nie zgadujesz ani nie liczysz sam.
 
 ## FAZA 4 — pętla akceptacji
 
@@ -198,7 +206,7 @@ Przy `--no-assign` opuszczasz `--assignee @me`; karta ma wtedy `Assignee brak`.
 
 Numer bierz **tylko z outputu `create`** — nigdy `gh issue list --limit 1`. Jeśli druga
 komenda padnie, powiedz, że **issue już istnieje**, podaj numer i czego nie dopięto. Nie
-zaczynaj od zera i nie twórz drugiego. Kończ raportem: numer, link, `/git-start <N>`.
+zaczynaj od zera i nie twórz drugiego. Kończ raportem: numer, link, `/kit-ai:git-start <N>`.
 
 ### `a` — anuluj
 
@@ -252,6 +260,15 @@ gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by
   -F issue_id=$(gh api repos/<owner>/<repo>/issues/<blocker> --jq .id)
 ```
 
+**Podział na część weryfikowalną i niesprawdzalną (`needs-local`):**
+Gdy ticket ma część weryfikowalną (na VPS + CI) i część niesprawdzalną (np. testy na urządzeniu, ręczna weryfikacja UI, sprzęt) — **nie ma etykiety „częściowej”**. Dzielisz zadanie na dwa issue z relacją `blocked_by`:
+1. Główne (bez `needs-local`) — obejmuje część weryfikowalną.
+2. Dziecko z `needs-local` — obejmuje część niesprawdzalną, podpięte jako sub-issue i zablokowane (`blocked_by`) przez główne.
+Karta pokazuje proponowany podział, a użytkownik go akceptuje lub zmienia.
+
+Marker `retro-fingerprint` z propozycji retro trafia tylko do jednej karty: tej, która
+usuwa problem.
+
 Karta jest jedna na issue, z własnym blokiem Gotowość, i akceptujesz je **pojedynczo**. Zbiorcze „tak" na trzy karty naraz
 znaczy, że przeczytana została jedna.
 
@@ -262,8 +279,8 @@ osi nie zgadujesz — pomijasz ją i dajesz jedną linijkę „brak etykiety X �
 `kit-ai labels --apply`”. `--dry-run` pokazuje etykiety na karcie i niczego nie tworzy.
 
 - **type** — dokładnie jedna, typ Conventional z `.cursor/rules/git-branch-pr.mdc`
-  (`type: feature` znaczy `feat/N-slug` i commity `feat:`), żeby `/git-start` →
-  `/git-commit` → `/git-end` się nie rozjechało.
+  (`type: feature` znaczy `feat/N-slug` i commity `feat:`), żeby `/kit-ai:git-start` →
+  `/kit-ai:git-commit` → `/kit-ai:git-end` się nie rozjechało.
 - **kategoria** (słownik `/triage` mattpocock) — nigdy wybierana osobno, zawsze wyliczona
   z `type: *`:
 
@@ -280,6 +297,15 @@ osi nie zgadujesz — pomijasz ją i dajesz jedną linijkę „brak etykiety X �
 - **stan** — dokładnie jeden, z bloku Gotowość w FAZIE 3 (uzupełnia `/triage`, nie zastępuje).
   Nazwy: prawa kolumna `docs/agents/triage-labels.md`, jeśli projekt ma ten plik; inaczej
   `needs-info`, `ready-for-agent`, `ready-for-human`.
+- **warunek wykonania (`needs-local`)** — proponujesz na karcie, gdy ticket wymaga:
+  - nowej zależności, której nie da się dodać samą aktualizacją lockfile (na VPS:
+    `uv lock --no-build`, `uv add|remove --no-sync --no-build`,
+    `npm|pnpm|bun install` w trybie lock-only; blokuje dopiero błąd builda paczki),
+    albo innej zmiany lockfile wymagającej instalacji,
+  - testów na urządzeniu / telefonie,
+  - ręcznej weryfikacji UI,
+  - sprzętu albo czegokolwiek, czego CI repo nie uruchamia.
+  Etykieta trafia na issue tylko po akceptacji karty, jak pozostałe. Nie jest etykietą stanu triage — issue może mieć jednocześnie `ready-for-agent` i `needs-local`.
 - **design** — sesja designu w Claude Code (Claude Design; przebieg w
   `docs/agents/design-handoff.md`):
   - karta dotyka Tieru web/mobile i dodaje **nowy ekran** → na karcie linia
@@ -293,7 +319,7 @@ osi nie zgadujesz — pomijasz ją i dajesz jedną linijkę „brak etykiety X �
 - Nie twórz issue ani niczego w GitHubie przed `t` w FAZIE 4. Jedyny wyjątek: `gh label
   create` etykiety spoza zestawu kita po osobnej zgodzie (etykieta — przypadek 3), i nie
   przy `--dry-run`.
-- Nie zakładaj brancha i nie pisz kodu — od tego jest `/git-start`.
+- Nie zakładaj brancha i nie pisz kodu — od tego jest `/kit-ai:git-start`.
 - Nie przyjmuj zmiany z FAZY 4 na słowo, bez weryfikacji.
 - Nie wymyślaj etykiet ani rodziców, których nie ma.
 - Nie rozpisuj specyfikacji — plan to sufit pięciu punktów, reszta to `to-spec` / `to-tickets`.

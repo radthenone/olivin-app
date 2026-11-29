@@ -7,7 +7,9 @@
   "types": "./index.ts",
   "exports": {
     ".": "./index.ts",
-    "./auth": "./src/auth/index.ts"
+    "./auth": "./src/auth/index.ts",
+    "./catalog": "./src/catalog/index.ts",
+    "./catalog/server": "./src/catalog/server.ts"
   },
   "prettier": "@olivin/config/prettier/index.json",
   "scripts": {
@@ -18,7 +20,10 @@
   },
   "dependencies": {
     "@olivin/api": "workspace:*",
-    "@tanstack/react-query": "^5.104.5"
+    "@tanstack/react-query": "^5.107.1"
+  },
+  "peerDependencies": {
+    "react": "^19.2.3"
   },
   "devDependencies": {
     "@olivin/config": "workspace:*",

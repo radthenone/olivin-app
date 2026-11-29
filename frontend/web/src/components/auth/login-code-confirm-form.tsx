@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { AuthResponseError, useConfirmLoginCode } from "@olivin/features/auth";
+import { loginCodeErrorCode, useConfirmLoginCode } from "@olivin/features/auth";
+import { syncDeliveryCountryOnLogin } from "@olivin/features/catalog";
 import {
   confirmLoginCodeFormSchema,
   toConfirmLoginCodeBody,
@@ -22,7 +23,6 @@ import {
   AuthSubmitButton,
 } from "./auth-form-shell";
 import { authRoutes } from "./auth-routes";
-import { isTooManyAttempts } from "./login-errors";
 import { MfaForm } from "./mfa-form";
 
 /**
@@ -31,6 +31,7 @@ import { MfaForm } from "./mfa-form";
  * Kod potwierdza allauth; po sukcesie sesja jest już zalogowana, więc
  * przechodzimy do sklepu, a nagłówek pokazuje nazwę użytkownika. Gdy konto ma
  * MFA, poprawny kod dopiero otwiera drugi składnik (#409).
+ * Po udanym zalogowaniu synchronizuje kraj dostawy z profilem (ADR 0035, #363).
  */
 export function LoginCodeConfirmForm() {
   const t = useTranslations("auth");
@@ -63,8 +64,10 @@ export function LoginCodeConfirmForm() {
       );
 
       if (state.status === "authenticated") {
+        await syncDeliveryCountryOnLogin();
         form.reset();
         router.push(authRoutes.home(locale));
+        router.refresh();
         return;
       }
 
@@ -80,13 +83,23 @@ export function LoginCodeConfirmForm() {
         message: t("errors.codeInvalid"),
       });
     } catch (error) {
+      const code = loginCodeErrorCode(error);
+
+      // Etap potwierdzenia przepadł (limit prób albo wygasły kod), więc
+      // kolejne kody nic nie dadzą — wracamy do zamówienia nowego.
+      if (code === "codeExpired") {
+        router.push(authRoutes.loginCodeExpired(locale, "code"));
+        return;
+      }
+
       form.setError("root", {
         type: "server",
-        message: isTooManyAttempts(error)
-          ? t("errors.tooManyAttempts")
-          : error instanceof AuthResponseError
-            ? t("errors.codeInvalid")
-            : t("errors.generic"),
+        message:
+          code === "tooManyAttempts"
+            ? t("errors.tooManyAttempts")
+            : code === "codeInvalid"
+              ? t("errors.codeInvalid")
+              : t("errors.generic"),
       });
     }
   }

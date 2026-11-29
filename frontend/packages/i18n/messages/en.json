@@ -1,7 +1,8 @@
 {
   "home": {
     "title": "Olivin",
-    "description": "A jewellery store. The catalogue, cart and checkout will arrive in later steps."
+    "description": "A jewellery store. The catalogue, cart and checkout will arrive in later steps.",
+    "catalogLink": "Catalog"
   },
   "health": {
     "heading": "Backend status",
@@ -13,6 +14,132 @@
       "database": "Database",
       "redis": "Redis",
       "storage": "Storage"
+    }
+  },
+  "catalog": {
+    "product": {
+      "description": "Description",
+      "material": "Material",
+      "fineness": "Fineness",
+      "rating": "Rated {rating, number} out of 5",
+      "productionTime": "Production time: {days, plural, one {# day} other {# days}}",
+      "variants": "Variants",
+      "engravingAvailable": "Engraving available — {price}",
+      "priceLoading": "Loading the price…",
+      "notFound": {
+        "title": "Product not found",
+        "description": "This product does not exist or has been withdrawn from the store."
+      },
+      "availability": {
+        "available": "Available",
+        "lowStock": "Last few items",
+        "unavailable": "Unavailable"
+      },
+      "stones": "Stones",
+      "attributes": {
+        "metalColor": "Metal color",
+        "size": "Size",
+        "length": "Length",
+        "stone": "Stone"
+      },
+      "attributeNone": "None",
+      "lengthValue": "{value} cm",
+      "selectVariant": "Variant selection"
+    },
+    "category": {
+      "heading": "Categories",
+      "notFound": {
+        "title": "Category not found",
+        "description": "This category does not exist or has been removed from the store."
+      }
+    },
+    "collection": {
+      "heading": "Collections",
+      "notFound": {
+        "title": "Collection not found",
+        "description": "This collection does not exist or has been removed from the store."
+      }
+    },
+    "list": {
+      "title": "Product catalog",
+      "description": "Browse jewelry in the Olivin store.",
+      "productCount": "{count, plural, one {# product} other {# products}}",
+      "empty": "No products to display.",
+      "allProducts": "All products",
+      "emptyFiltered": "No products match the selected criteria.",
+      "clearFilters": "Clear filters"
+    },
+    "card": {
+      "fromPrice": "from {price}",
+      "viewProduct": "View product"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {totalPages}"
+    },
+    "material": {
+      "gold": "Gold",
+      "silver": "Silver",
+      "platinum": "Platinum",
+      "palladium": "Palladium"
+    },
+    "metalColor": {
+      "yellow": "Yellow gold",
+      "white": "White gold",
+      "rose": "Rose gold",
+      "bicolor": "Two-tone"
+    },
+    "stone": {
+      "diamond": "Diamond",
+      "sapphire": "Sapphire",
+      "ruby": "Ruby",
+      "emerald": "Emerald",
+      "pearl": "Pearl",
+      "amber": "Amber",
+      "topaz": "Topaz",
+      "amethyst": "Amethyst",
+      "cubic_zirconia": "Cubic zirconia",
+      "moissanite": "Moissanite"
+    },
+    "search": {
+      "label": "Search catalog",
+      "placeholder": "Search jewelry…",
+      "submit": "Search",
+      "clear": "Clear search"
+    },
+    "sort": {
+      "label": "Sort by",
+      "newest": "Newest",
+      "priceAsc": "Price: low to high",
+      "priceDesc": "Price: high to low",
+      "nameAsc": "Name: A-Z",
+      "nameDesc": "Name: Z-A"
+    },
+    "filters": {
+      "heading": "Filters",
+      "clear": "Clear filters",
+      "apply": "Apply filters",
+      "all": "All",
+      "material": "Material",
+      "fineness": "Fineness",
+      "metalColor": "Metal color",
+      "stone": "Stone",
+      "size": "Size",
+      "length": "Length",
+      "priceInCurrency": "Price ({currency})",
+      "priceFrom": "From",
+      "priceTo": "To"
+    },
+    "error": {
+      "network": "No network connection",
+      "retry": "Try again",
+      "general": "An error occurred while loading data"
+    },
+    "accessibility": {
+      "productImage": "Product photo of {name}",
+      "galleryImage": "Photo {index} of {total} of {name}"
     }
   },
   "auth": {
@@ -113,6 +240,7 @@
       "consentRequired": "Accept the terms of service and the privacy policy.",
       "codeRequired": "Enter the code from the email.",
       "codeInvalid": "The code is invalid or has expired.",
+      "codeExpired": "The code expired or the attempt limit was reached. Request a new code.",
       "invalidCredentials": "Incorrect email or password.",
       "tooManyAttempts": "Too many attempts. Wait a moment.",
       "registrationFailed": "Could not create the account. Try again.",
@@ -142,5 +270,38 @@
         "failed": "Sign-in with the provider failed. Please try again."
       }
     }
+  },
+  "delivery": {
+    "shipTo": "Ship to",
+    "countries": {
+      "PL": "Poland",
+      "DE": "Germany",
+      "FR": "France",
+      "IT": "Italy",
+      "ES": "Spain",
+      "AT": "Austria",
+      "BE": "Belgium",
+      "BG": "Bulgaria",
+      "HR": "Croatia",
+      "CY": "Cyprus",
+      "CZ": "Czechia",
+      "DK": "Denmark",
+      "EE": "Estonia",
+      "FI": "Finland",
+      "GR": "Greece",
+      "HU": "Hungary",
+      "IE": "Ireland",
+      "LV": "Latvia",
+      "LT": "Lithuania",
+      "LU": "Luxembourg",
+      "MT": "Malta",
+      "NL": "Netherlands",
+      "PT": "Portugal",
+      "RO": "Romania",
+      "SK": "Slovakia",
+      "SI": "Slovenia",
+      "SE": "Sweden"
+    },
+    "saveError": "Failed to save delivery country to profile."
   }
 }

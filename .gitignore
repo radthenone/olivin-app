@@ -116,8 +116,6 @@ _temp
 .claude/*
 !.claude/agents/
 !.claude/agents/**
-!.claude/commands/
-!.claude/commands/**
 !.claude/hooks/
 !.claude/hooks/**
 !.claude/skills/
@@ -126,11 +124,19 @@ _temp
 # w repo bylyby to linki donikad, na dodatek ze sciezka absolutna maszyny, na ktorej
 # odpalono instalator.
 .claude/skills/*
+!.claude/skills/kit-retro/
+!.claude/skills/kit-retro/**
 !.claude/skills/skill-authoring/
 !.claude/skills/skill-authoring/**
+# Plugin kit-ai (#526): cały katalog pluginu to pliki kita, więc whitelista katalogu.
+!.claude/skills/kit-ai/
+!.claude/skills/kit-ai/**
 !.claude/settings.json
 # Prywatne nadpisania: uprawnienia, włączone serwery MCP. Per maszyna, nie per repo.
 .claude/settings.local.json
+
+# Model i effort Antigravity dla /headless — agy nie ma projektowego configu. Per osoba.
+/.agents/agy.json
 
 # --- Codex CLI ---------------------------------------------------------------
 .codex/*
@@ -163,6 +169,8 @@ _temp
 .cursor/skills/*
 !.cursor/skills/compact/
 !.cursor/skills/compact/**
+!.cursor/skills/kit-retro/
+!.cursor/skills/kit-retro/**
 !.cursor/skills/skill-authoring/
 !.cursor/skills/skill-authoring/**
 
@@ -194,6 +202,71 @@ _temp
 # --- Skille spoza kita (npx skills add …) ------------------------------------
 # Instalowane globalnie w ~/.agents/skills/ i linkowane do projektu. Kopia w repo
 # to duplikat, który zaraz rozjedzie się z globalną wersją — trzymaj je globalnie.
-.agents/skills/
+# Wyjątek: agenty i skille kita dla Antigravity (.agents/skills/<nazwa>/). Katalog
+# wykluczamy gwiazdką, nie ukośnikiem: przy `.agents/skills/` git nie wejdzie do środka
+# i negacja niżej nie zadziała (tak samo jak `.cursor/skills/*`).
+.agents/skills/*
+!.agents/skills/cleanup/
+!.agents/skills/cleanup/**
+!.agents/skills/create-skill/
+!.agents/skills/create-skill/**
+!.agents/skills/create-task/
+!.agents/skills/create-task/**
+!.agents/skills/git-check/
+!.agents/skills/git-check/**
+!.agents/skills/git-commit/
+!.agents/skills/git-commit/**
+!.agents/skills/git-end/
+!.agents/skills/git-end/**
+!.agents/skills/git-start/
+!.agents/skills/git-start/**
+!.agents/skills/headless/
+!.agents/skills/headless/**
+!.agents/skills/issue-stats/
+!.agents/skills/issue-stats/**
+!.agents/skills/kit-project-begin/
+!.agents/skills/kit-project-begin/**
+!.agents/skills/kit-project-edit/
+!.agents/skills/kit-project-edit/**
+!.agents/skills/kit-retro/
+!.agents/skills/kit-retro/**
+!.agents/skills/night-run/
+!.agents/skills/night-run/**
+!.agents/skills/night-run-ticket/
+!.agents/skills/night-run-ticket/**
+!.agents/skills/pr-stats/
+!.agents/skills/pr-stats/**
+!.agents/skills/review-architecture/
+!.agents/skills/review-architecture/**
+!.agents/skills/review-backend/
+!.agents/skills/review-backend/**
+!.agents/skills/review-bugbot/
+!.agents/skills/review-bugbot/**
+!.agents/skills/review-council/
+!.agents/skills/review-council/**
+!.agents/skills/review-edge/
+!.agents/skills/review-edge/**
+!.agents/skills/review-frontend/
+!.agents/skills/review-frontend/**
+!.agents/skills/review-security/
+!.agents/skills/review-security/**
+!.agents/skills/review-tests/
+!.agents/skills/review-tests/**
+!.agents/skills/review-ui/
+!.agents/skills/review-ui/**
+!.agents/skills/skill-authoring/
+!.agents/skills/skill-authoring/**
+!.agents/skills/subagent-backend/
+!.agents/skills/subagent-backend/**
+!.agents/skills/subagent-frontend/
+!.agents/skills/subagent-frontend/**
+!.agents/skills/teacher-agent/
+!.agents/skills/teacher-agent/**
+!.agents/skills/teacher-architecture/
+!.agents/skills/teacher-architecture/**
+!.agents/skills/teacher-backend/
+!.agents/skills/teacher-backend/**
+!.agents/skills/teacher-frontend/
+!.agents/skills/teacher-frontend/**
 skills-lock.json
 # <<< instruction-kit <<<
