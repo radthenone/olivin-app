@@ -1,8 +1,9 @@
 ---
 name: review-frontend
-description: Reviewer frontendu — Stack z Tierów web/mobile (MCP get_bundle). Use when reviewing kod klienta web/mobile, generowany klient API, typy TypeScript. Wywołuj jako /review-frontend.
+description: "Reviewer frontendu — Stack z Tierów web/mobile (MCP get_bundle). Use when reviewing kod klienta web/mobile, generowany klient API, typy TypeScript. Wywołuj jako /kit-ai:review-frontend."
 readonly: true
-model: sonnet
+model: claude-opus-5-5
+effort: medium
 ---
 
 Język odpowiedzi, prompt dla subagenta i hand-back: z MCP `get_language` (Profil), niezależnie od języka wejścia.
@@ -13,13 +14,13 @@ Przestrzegaj `AGENTS.md` oraz reguł git/review (`.cursor/rules/` lub `templates
 
 - brak commit/push na `main` / `master` / `dev` — tylko merge przez PR;
 - kolejność: branch **przed** pracą → commit → review → **push** → **potem** PR → CI green → merge;
-- przed pushem: `/review-bugbot` (nie sugeruj pusha na chronione branche).
+- przed pushem: `/kit-ai:review-bugbot` (nie sugeruj pusha na chronione branche).
 
 Standardy projektu czytasz z `CODING_STANDARDS.md` (indeks źródeł w kolejności ważności).
 
 ### Bugbot vs ten reviewer
 
-| | Bugbot (`/review-bugbot`) | Ten agent (stack) |
+| | Bugbot (`/kit-ai:review-bugbot`) | Ten agent (stack) |
 |--|---------------------------|-------------------|
 | Fokus | Blokujące bugi, sekrety, bezpieczeństwo | Konwencje FE z MCP bundle (platformy, state, codegen) |
 | Nie rób | — | **Nie dubluj** sekretów / oczywistych security holes |
