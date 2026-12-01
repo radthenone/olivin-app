@@ -17,6 +17,13 @@ if not os.environ.get("FRONTEND_URL"):
 # `http` odpada: RFC 8058 wymaga HTTPS, a `SECURE_SSL_REDIRECT` dałby 301 na POST.
 if not os.environ.get("BACKEND_URL", "").startswith("https://"):
     raise ImproperlyConfigured("BACKEND_URL (https://) jest wymagane w produkcji.")
+# `components/security.py` ma domyślny fallback na localhost — w produkcji
+# `DJANGO_ALLOWED_HOSTS` (hosty webu i API) oraz `CSRF_TRUSTED_ORIGINS`
+# (origin webu) muszą być jawnie ustawione w env.
+if not os.environ.get("DJANGO_ALLOWED_HOSTS"):
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS jest wymagane w produkcji.")
+if not os.environ.get("CSRF_TRUSTED_ORIGINS"):
+    raise ImproperlyConfigured("CSRF_TRUSTED_ORIGINS jest wymagane w produkcji.")
 # Bez sekretu backend nie woła rewalidacji katalogu na webie (ADR 0034, #318),
 # więc strona produktu pokazuje nową cenę dopiero po wygaśnięciu keszu.
 # Tylko ostrzeżenie: route `/api/revalidate` w Next jeszcze nie istnieje —
@@ -36,6 +43,13 @@ X_FRAME_OPTIONS = "DENY"
 
 # HTTPS settings
 SECURE_SSL_REDIRECT = True
+# Za edge proxy (TLS): allauth buduje redirect_uri z X-Forwarded-Host i https.
+# Warunek bezpieczeństwa (#418 Q2): port Django nie może być osiągalny z
+# pominięciem edge proxy, a proxy musi nadpisywać X-Forwarded-Host i
+# X-Forwarded-Proto od klienta (inaczej klient podrobi proto i ominie
+# SECURE_SSL_REDIRECT).
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True

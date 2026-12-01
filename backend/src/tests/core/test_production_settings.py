@@ -1,4 +1,4 @@
-"""Produkcja wymaga jawnych adresów webu i API oraz sekretu rewalidacji (#313, #314, #318)."""
+"""Produkcja wymaga jawnych adresów webu i API oraz sekretu rewalidacji (#313, #314, #318, #481)."""
 
 from __future__ import annotations
 
@@ -17,6 +17,13 @@ PRODUCTION = Path(core.settings.__file__).with_name("production.py")
 def revalidate_secret(monkeypatch: pytest.MonkeyPatch):
     """Sekret rewalidacji ustawiony — testy adresów sprawdzają tylko adresy."""
     monkeypatch.setenv("REVALIDATE_SECRET", "prod-secret")
+
+
+@pytest.fixture(autouse=True)
+def security_env(monkeypatch: pytest.MonkeyPatch):
+    """Hosty i originy CSRF ustawione — pozostałe testy sprawdzają własne zmienne."""
+    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "olivin.example,api.olivin.example")
+    monkeypatch.setenv("CSRF_TRUSTED_ORIGINS", "https://olivin.example")
 
 
 class TestProductionFrontendUrl:
@@ -73,3 +80,46 @@ class TestProductionRevalidateSecret:
 
         with pytest.warns(RuntimeWarning, match="REVALIDATE_SECRET"):
             assert runpy.run_path(str(PRODUCTION))["DEBUG"] is False
+
+
+class TestProductionAllowedHosts:
+    """Brak `DJANGO_ALLOWED_HOSTS` w produkcji zatrzymuje start (#481)."""
+
+    def test_missing_allowed_hosts_raises(self, monkeypatch: pytest.MonkeyPatch):
+        """Bez `DJANGO_ALLOWED_HOSTS` ustawienia produkcyjne rzucają ImproperlyConfigured."""
+        monkeypatch.setenv("FRONTEND_URL", "https://olivin.example")
+        monkeypatch.setenv("BACKEND_URL", "https://api.olivin.example")
+        monkeypatch.delenv("DJANGO_ALLOWED_HOSTS", raising=False)
+
+        with pytest.raises(ImproperlyConfigured, match="DJANGO_ALLOWED_HOSTS"):
+            runpy.run_path(str(PRODUCTION))
+
+
+class TestProductionCsrfTrustedOrigins:
+    """Brak `CSRF_TRUSTED_ORIGINS` w produkcji zatrzymuje start (#481)."""
+
+    def test_missing_csrf_trusted_origins_raises(self, monkeypatch: pytest.MonkeyPatch):
+        """Bez `CSRF_TRUSTED_ORIGINS` ustawienia produkcyjne rzucają ImproperlyConfigured."""
+        monkeypatch.setenv("FRONTEND_URL", "https://olivin.example")
+        monkeypatch.setenv("BACKEND_URL", "https://api.olivin.example")
+        monkeypatch.delenv("CSRF_TRUSTED_ORIGINS", raising=False)
+
+        with pytest.raises(ImproperlyConfigured, match="CSRF_TRUSTED_ORIGINS"):
+            runpy.run_path(str(PRODUCTION))
+
+
+class TestProductionProxySettings:
+    """Nagłówki proxy dla allauth za edge proxy w produkcji (#481)."""
+
+    def test_proxy_ssl_headers_enabled(self, monkeypatch: pytest.MonkeyPatch):
+        """Produkcja włącza USE_X_FORWARDED_HOST i SECURE_PROXY_SSL_HEADER."""
+        monkeypatch.setenv("FRONTEND_URL", "https://olivin.example")
+        monkeypatch.setenv("BACKEND_URL", "https://api.olivin.example")
+
+        settings = runpy.run_path(str(PRODUCTION))
+
+        assert settings["USE_X_FORWARDED_HOST"] is True
+        assert settings["SECURE_PROXY_SSL_HEADER"] == (
+            "HTTP_X_FORWARDED_PROTO",
+            "https",
+        )
