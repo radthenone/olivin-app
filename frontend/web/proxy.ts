@@ -69,6 +69,7 @@ export default async function proxy(request: NextRequest) {
  * Poza routingiem językowym zostają adresy techniczne: `/api` i `/api/*`
  * (kontrakt rewalidacji z ADR 0034), `/_allauth/*` (przekazywane do Django
  * przez rewrite, żeby ciasteczka sesji i CSRF były widoczne dla webu),
+ * `/accounts/*` (callback OAuth wracający na host webu i kierowany do Django),
  * `/_next/*`, `/.well-known/*`, `robots.txt`, `sitemap.xml` i pliki statyczne
  * (kropka w ostatnim segmencie). Lookahead kotwiczy cały segment, żeby
  * `/apiary` czy `/api-docs` nadal dostawały prefiks języka.
@@ -79,5 +80,5 @@ export default async function proxy(request: NextRequest) {
  */
 export const config = {
   matcher:
-    "/((?!api(?:/|$)|_allauth(?:/|$)|_next/|\\.well-known/|robots\\.txt$|sitemap\\.xml$|.*\\.[^/]+$).*)",
+    "/((?!api(?:/|$)|_allauth(?:/|$)|accounts(?:/|$)|_next/|\\.well-known/|robots\\.txt$|sitemap\\.xml$|.*\\.[^/]+$).*)",
 };

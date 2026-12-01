@@ -83,13 +83,31 @@ class TestProductionRevalidateSecret:
 
 
 class TestProductionAllowedHosts:
-    """Brak `DJANGO_ALLOWED_HOSTS` w produkcji zatrzymuje start (#481)."""
+    """Brak `DJANGO_ALLOWED_HOSTS` lub wildcard `*` w produkcji zatrzymuje start (#481)."""
 
     def test_missing_allowed_hosts_raises(self, monkeypatch: pytest.MonkeyPatch):
         """Bez `DJANGO_ALLOWED_HOSTS` ustawienia produkcyjne rzucają ImproperlyConfigured."""
         monkeypatch.setenv("FRONTEND_URL", "https://olivin.example")
         monkeypatch.setenv("BACKEND_URL", "https://api.olivin.example")
         monkeypatch.delenv("DJANGO_ALLOWED_HOSTS", raising=False)
+
+        with pytest.raises(ImproperlyConfigured, match="DJANGO_ALLOWED_HOSTS"):
+            runpy.run_path(str(PRODUCTION))
+
+    def test_whitespace_allowed_hosts_raises(self, monkeypatch: pytest.MonkeyPatch):
+        """Same białe znaki w `DJANGO_ALLOWED_HOSTS` rzucają ImproperlyConfigured."""
+        monkeypatch.setenv("FRONTEND_URL", "https://olivin.example")
+        monkeypatch.setenv("BACKEND_URL", "https://api.olivin.example")
+        monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "   ")
+
+        with pytest.raises(ImproperlyConfigured, match="DJANGO_ALLOWED_HOSTS"):
+            runpy.run_path(str(PRODUCTION))
+
+    def test_wildcard_allowed_hosts_raises(self, monkeypatch: pytest.MonkeyPatch):
+        """Wildcard `*` w `DJANGO_ALLOWED_HOSTS` rzuca ImproperlyConfigured."""
+        monkeypatch.setenv("FRONTEND_URL", "https://olivin.example")
+        monkeypatch.setenv("BACKEND_URL", "https://api.olivin.example")
+        monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "olivin.example, *")
 
         with pytest.raises(ImproperlyConfigured, match="DJANGO_ALLOWED_HOSTS"):
             runpy.run_path(str(PRODUCTION))
@@ -103,6 +121,17 @@ class TestProductionCsrfTrustedOrigins:
         monkeypatch.setenv("FRONTEND_URL", "https://olivin.example")
         monkeypatch.setenv("BACKEND_URL", "https://api.olivin.example")
         monkeypatch.delenv("CSRF_TRUSTED_ORIGINS", raising=False)
+
+        with pytest.raises(ImproperlyConfigured, match="CSRF_TRUSTED_ORIGINS"):
+            runpy.run_path(str(PRODUCTION))
+
+    def test_whitespace_csrf_trusted_origins_raises(
+        self, monkeypatch: pytest.MonkeyPatch
+    ):
+        """Same białe znaki w `CSRF_TRUSTED_ORIGINS` rzucają ImproperlyConfigured."""
+        monkeypatch.setenv("FRONTEND_URL", "https://olivin.example")
+        monkeypatch.setenv("BACKEND_URL", "https://api.olivin.example")
+        monkeypatch.setenv("CSRF_TRUSTED_ORIGINS", "   ")
 
         with pytest.raises(ImproperlyConfigured, match="CSRF_TRUSTED_ORIGINS"):
             runpy.run_path(str(PRODUCTION))

@@ -18,11 +18,23 @@ if not os.environ.get("FRONTEND_URL"):
 if not os.environ.get("BACKEND_URL", "").startswith("https://"):
     raise ImproperlyConfigured("BACKEND_URL (https://) jest wymagane w produkcji.")
 # `components/security.py` ma domyślny fallback na localhost — w produkcji
-# `DJANGO_ALLOWED_HOSTS` (hosty webu i API) oraz `CSRF_TRUSTED_ORIGINS`
-# (origin webu) muszą być jawnie ustawione w env.
-if not os.environ.get("DJANGO_ALLOWED_HOSTS"):
-    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS jest wymagane w produkcji.")
-if not os.environ.get("CSRF_TRUSTED_ORIGINS"):
+# `DJANGO_ALLOWED_HOSTS` (hosty webu i API, bez wildcarda `*`) oraz
+# `CSRF_TRUSTED_ORIGINS` (origin webu) muszą być jawnie ustawione w env.
+allowed_hosts = [
+    host.strip()
+    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
+if not allowed_hosts or "*" in allowed_hosts:
+    raise ImproperlyConfigured(
+        "DJANGO_ALLOWED_HOSTS (bez `*`) jest wymagane w produkcji."
+    )
+csrf_trusted_origins = [
+    origin.strip()
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+if not csrf_trusted_origins:
     raise ImproperlyConfigured("CSRF_TRUSTED_ORIGINS jest wymagane w produkcji.")
 # Bez sekretu backend nie woła rewalidacji katalogu na webie (ADR 0034, #318),
 # więc strona produktu pokazuje nową cenę dopiero po wygaśnięciu keszu.
