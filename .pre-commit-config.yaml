@@ -25,3 +25,10 @@ repos:
             pass_filenames: true
             files: ^frontend/.*\.(js|jsx|ts|tsx|json|css|md)$
             exclude: ^frontend/packages/api/generated/
+
+          - id: frontend-bun-lock-duplicates
+            name: Check frontend/bun.lock for duplicate keys
+            entry: python3 scripts/check_bun_lock_duplicates.py
+            language: system
+            pass_filenames: true
+            files: ^frontend/bun\.lock$

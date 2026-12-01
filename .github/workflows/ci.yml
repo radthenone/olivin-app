@@ -96,6 +96,9 @@ jobs:
           key: ${{ runner.os }}-bun-${{ hashFiles('frontend/bun.lock') }}
           restore-keys: ${{ runner.os }}-bun-
 
+      - name: Guard bun.lock against duplicate keys
+        run: python3 scripts/check_bun_lock_duplicates.py frontend/bun.lock
+
       - name: Sync frontend dependencies
         working-directory: frontend
         run: bun install --frozen-lockfile
@@ -247,6 +250,9 @@ jobs:
       - name: Sync backend dependencies
         working-directory: backend
         run: uv sync --frozen --all-extras
+
+      - name: Guard bun.lock against duplicate keys
+        run: python3 scripts/check_bun_lock_duplicates.py frontend/bun.lock
 
       - name: Sync frontend dependencies
         working-directory: frontend
