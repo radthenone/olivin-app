@@ -4,7 +4,7 @@ Aplikacja mobilna otwiera się publicznym ekranem startowym. Start, katalog prod
 
 Grupa `(app)` zostaje pod `Stack.Protected guard={auth.isAuthenticated}`. Nowa grupa `(public)` bez guardu zawiera `products/` oraz arkusze `menu` i `account` z `presentation: "formSheet"`. Start zostaje w `app/index.tsx`, który już jest poza guardem. `(app)/home.tsx` znika. Bramka uzupełnienia profilu zostaje w `(app)/_layout.tsx` i działa tylko na ekranach za logowaniem.
 
-Strona zamówienia gościa i kasa gościa zostają na web, zgodnie z [ADR 0038](0038-linki-z-maili-na-jedna-domene-webu-auth-kodem.md). Koszyk gościa nie wchodzi do aplikacji, bo token koszyka nie przechodzi między app a web.
+Strona zamówienia gościa i kasa gościa zostają na web, zgodnie z [ADR 0038](0038-linki-z-maili-na-jedna-domene-webu-auth-kodem.md). Koszyk gościa nie wchodzi do aplikacji, bo token koszyka nie przechodzi między app a web. To odstępstwo od `CONTEXT.md` (Cart: „web i mobile”): koszyk gościa nadal żyje na backendzie, ale UI koszyka gościa w app nie istnieje. ADR 0030 mówi o miejscu przechowywania, nie o UI. ADR 0042 rozszerza 0038 o ekran startowy, którego 0038 nie wymienia.
 
 `index` przestaje kierować niezalogowanego na `/login`, a zalogowanego na `/home`. Oboje widzą start. Przepływy MFA, weryfikacji e-mail i provider-signup zostają bez zmian.
 
@@ -21,7 +21,7 @@ Strona zamówienia gościa i kasa gościa zostają na web, zgodnie z [ADR 0038](
 - Zmiana zachowania: otwarcie aplikacji nie wymusza logowania. Niezalogowany widzi start i katalog.
 - Trasy `/products` i `/products/<slug>` nie zmieniają adresów, bo nazwy grup nie wchodzą do URL. Linki z zewnątrz działają bez zmian.
 - Ikony menu i konta pojawiają się tylko na starcie i na liście katalogu. Pozostałe ekrany mają nagłówek z przyciskiem powrotu.
-- Spec [495](../design/495.md) podaje trasy arkuszy w `(app)/_layout.tsx`. Od tej decyzji arkusze są w `(public)`. Spec 498 to zmienia.
+- Spec [495](../design/495.md) podaje trasy ikon i arkuszy w `app/_layout.tsx` i `(app)/_layout.tsx`. Od tej decyzji arkusze są w `(public)`. Spec 498 to zmienia.
 - Zamówienie gościa: backend ma `GET /orders/{number}/` z parametrem `?email=`. Token dostępu z ADR 0038 jeszcze nie istnieje. Mobile go nie wymaga.
 - Ulubione są przypisane do użytkownika, więc działają tylko dla zalogowanego.
 - Motyw mobile pozostaje jasny do #494. Start dostaje ciemny motyw z ról po #494.
