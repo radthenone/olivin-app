@@ -1,0 +1,239 @@
+name: Mobile E2E (Maestro)
+
+on:
+  pull_request:
+    paths:
+      - "frontend/mobile/**"
+      - "frontend/packages/features/**"
+  # Emulator w CI jest wolny (kilkanaście minut), więc flow nie odpala się na każdym PR.
+  schedule:
+    - cron: "17 3 * * *"
+  # Ręczne uruchomienie na branchu: PR zmieniający tylko workflow nie spełnia filtra ścieżek.
+  workflow_dispatch:
+
+# Nowy push na ten sam PR ubija poprzedni przebieg — emulator jest zbyt drogi, żeby czekać na nieaktualne wyniki.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Job tylko czyta repozytorium i niczego nie publikuje.
+permissions:
+  contents: read
+
+jobs:
+  maestro:
+    name: Maestro flows (Android emulator)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      # Skrypt flow czyta MailHoga z hosta runnera, nie z emulatora (dlatego nie 10.0.2.2).
+      MAILHOG_URL: http://localhost:8025
+      # Konto i hasło tylko na potrzeby tego joba, bez sekretów.
+      MAESTRO_TEST_EMAIL: reset-e2e@olivin.test
+      MAESTRO_NEW_PASSWORD: "N0we-haslo-389!"
+      MAESTRO_VERSION: 1.39.0
+      # Flow catalog-browse-and-variant czyta ten adres z emulatora przy budowie aplikacji.
+      EXPO_PUBLIC_CATALOG_API_URL: http://10.0.2.2:3200
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Bez KVM emulator Androida działa bardzo wolno albo wcale.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-type=all --action=add
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Cache Bun packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('frontend/bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
+      # --ignore-scripts jak w ci.yml: node-datachannel nie jest potrzebny w CI.
+      - name: Sync frontend dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # Pliki .envs są w .gitignore, więc powstają tylko w tym jobie, a nie w repo.
+      - name: Write backend and app configuration
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          mkdir -p .envs/dev/backend
+          cat > .envs/dev/postgres.env <<'EOF'
+          POSTGRES_DB=olivin_db
+          POSTGRES_USER=postgres
+          POSTGRES_PASSWORD=postgres
+          EOF
+          cat > .envs/dev/s3.env <<'EOF'
+          AWS_ACCESS_KEY_ID=olivin-ci
+          AWS_SECRET_ACCESS_KEY=olivin-ci-secret
+          EOF
+          cat > .envs/dev/backend/db.env <<'EOF'
+          POSTGRES_DB=olivin_db
+          POSTGRES_USER=postgres
+          POSTGRES_PASSWORD=postgres
+          POSTGRES_HOST=olivin-postgres
+          POSTGRES_PORT=5432
+          EOF
+          cat > .envs/dev/backend/cache_broker.env <<'EOF'
+          REDIS_CACHE_URL=redis://olivin-redis:6379/1
+          EOF
+          cat > .envs/dev/backend/broker.env <<'EOF'
+          CELERY_BROKER_URL=redis://olivin-redis:6379/0
+          CELERY_RESULT_BACKEND=redis://olivin-redis:6379/0
+          EOF
+          cat > .envs/dev/backend/s3.env <<'EOF'
+          USE_S3=1
+          AWS_ACCESS_KEY_ID=olivin-ci
+          AWS_SECRET_ACCESS_KEY=olivin-ci-secret
+          AWS_S3_ENDPOINT_URL=http://olivin-s3:8333
+          AWS_S3_REGION_NAME=us-east-1
+          AWS_S3_ADDRESSING_STYLE=path
+          S3_BUCKET_PRODUCTS=products
+          S3_BUCKET_ORIGINALS=originals
+          S3_BUCKET_DOCUMENTS=documents
+          S3_SIGNED_URL_TTL=3600
+          EOF
+          cat > .envs/dev/backend/email.env <<'EOF'
+          EMAIL_HOST=olivin-mailhog
+          EMAIL_PORT=1025
+          EMAIL_USE_TLS=0
+          EMAIL_HOST_USER=
+          EMAIL_HOST_PASSWORD=
+          DEFAULT_FROM_EMAIL=noreply@olivin.test
+          SHOP_OWNER_EMAIL=owner@olivin.test
+          EOF
+          cat > .envs/dev/backend/authorization.env <<'EOF'
+          GOOGLE_OAUTH_CLIENT_ID=
+          GOOGLE_OAUTH_CLIENT_SECRET=
+          FACEBOOK_OAUTH_CLIENT_ID=
+          FACEBOOK_OAUTH_CLIENT_SECRET=
+          EOF
+          cat > .envs/dev/backend/django.env <<EOF
+          DJANGO_ENVIRONMENT=development
+          DJANGO_DEBUG=1
+          DJANGO_SECRET_KEY=$(openssl rand -hex 32)
+          DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,olivin-django
+          BACKEND_URL=http://localhost:8020
+          FRONTEND_URL=http://localhost:3000
+          FRONTEND_URLS=http://localhost:3000
+          CSRF_TRUSTED_ORIGINS=http://localhost:3000
+          LIBRETRANSLATE_URL=http://olivin-libretranslate:5000/translate
+          LIBRETRANSLATE_API_KEY=
+          REVALIDATE_SECRET=
+          FREE_SHIPPING_THRESHOLD=50000
+          STRIPE_SECRET_KEY=
+          STRIPE_WEBHOOK_SECRET=
+          EXPO_ACCESS_TOKEN=
+          EOF
+
+      # Compose wymaga sieci zewnętrznej olivin-network; profil backend zawiera MailHoga (port 8025).
+      - name: Start backend with MailHog
+        run: |
+          docker network create olivin-network
+          docker compose --profile backend up -d --wait --wait-timeout 900
+
+      # Konto dla flow resetu: istnieje i ma zweryfikowany e-mail, żeby MailHog dostał kod.
+      - name: Create test account
+        run: |
+          docker exec -i -e EMAIL="$MAESTRO_TEST_EMAIL" olivin-django python manage.py shell <<'PY'
+          import os
+
+          from allauth.account.models import EmailAddress
+          from django.contrib.auth import get_user_model
+
+          email = os.environ["EMAIL"]
+          User = get_user_model()
+          user, created = User.objects.get_or_create(email=email)
+          user.set_password("Stare-haslo-ci-389!")
+          user.save()
+          EmailAddress.objects.update_or_create(
+              user=user, email=email, defaults={"verified": True, "primary": True}
+          )
+          print(f"Konto testowe {email}: utworzone={created}")
+          PY
+
+      - name: Generate Android project
+        working-directory: frontend/mobile
+        run: bun run prebuild:android
+
+      # Release ma bundel JS w APK, więc flow startuje aplikację bez serwera Metro.
+      - name: Build release APK
+        working-directory: frontend/mobile/android
+        run: |
+          ./gradlew app:assembleRelease -x lint -x test --configure-on-demand --build-cache -PreactNativeArchitectures=x86_64
+
+      - name: Start catalog API stub
+        working-directory: frontend/web
+        run: |
+          nohup bun run e2e/catalog-stub/server.ts > "$RUNNER_TEMP/catalog-stub.log" 2>&1 &
+          timeout 60 bash -c 'until curl -s -o /dev/null http://localhost:3200/; do sleep 1; done'
+
+      - name: Install Maestro CLI
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Run Maestro flows on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none"
+          script: |
+            set -euo pipefail
+            adb install -r frontend/mobile/android/app/build/outputs/apk/release/app-release.apk
+            mkdir -p "$RUNNER_TEMP/maestro-artifacts"
+            # Nagranie ekranu: screenrecord ma limit 180 s, dłuższy przebieg zostanie ucięty.
+            adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
+            recorder=$!
+            status=0
+            (cd frontend/mobile && maestro test \
+              --debug-output "$RUNNER_TEMP/maestro-debug" \
+              --test-output-dir "$RUNNER_TEMP/maestro-artifacts" \
+              -e EMAIL="$MAESTRO_TEST_EMAIL" \
+              -e NEW_PASSWORD="$MAESTRO_NEW_PASSWORD" \
+              -e MAILHOG_URL="$MAILHOG_URL" \
+              .maestro/) || status=$?
+            adb shell 'kill -INT $(pidof screenrecord)' || true
+            wait "$recorder" || true
+            adb pull /sdcard/maestro-run.mp4 "$RUNNER_TEMP/maestro-artifacts/" || true
+            exit "$status"
+
+      - name: Collect backend logs
+        if: failure()
+        run: docker compose --profile backend logs --no-color > "$RUNNER_TEMP/backend-compose.log" 2>&1 || true
+
+      - name: Upload Maestro recordings and logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: maestro-artifacts
+          path: |
+            ${{ runner.temp }}/maestro-artifacts/
+            ${{ runner.temp }}/maestro-debug/
+            ${{ runner.temp }}/backend-compose.log
+            ${{ runner.temp }}/catalog-stub.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Stop backend
+        if: always()
+        run: docker compose --profile backend down -v || true
