@@ -246,6 +246,10 @@ OAuth wymaga **Dev Client**, nie działa w Expo Go.
 
 Komponenty w `frontend/web/src/components/ui/` są czyste: nie pobierają danych, nie nawigują i nie wołają i18n. Teksty dostają przez propsy, a style biorą wyłącznie z tokenów według modułu `stack:frontend:ui-structure` z bundla. Dowolne wartości Tailwinda z liczbą albo kolorem (`-[...]`) też są literałami. Warianty `data-[state=open]:` i `aria-[...]` z shadcn są dozwolone. Układ plików jest płaski, taki jak generuje CLI shadcn. Zmieniamy go, jeśli pierwszy `/design-sync` wymusi foldery. Komponenty złożone z domeny mieszkają w `frontend/web/src/components/<obszar>/` i nie trafiają do synchronizacji z Claude Design. Mobile (RNR) trzyma te same nazwy komponentów, warianty i tokeny (ADR 0003). Tor designu jest opisany w `docs/open-decisions.md`.
 
+## Specy layoutu (design)
+
+Każdy spec ekranu w `docs/design/<N>.md` dziedziczy `docs/design/style.md`: role z `@olivin/tokens` i ich mapowanie ze skal artefaktu, typografię, wzorce komponentów i regułę „wg style.md”. Spec opisuje tylko to, czym ekran się różni. Elementu, którego spec nie opisuje, nie improwizujesz: budujesz go z wzorców `style.md`. Gdy żaden wzorzec nie pasuje, robisz hand-back `needs-human`. Spec szkieletu sklepu (panel boczny web, ikony i arkusze mobile): `docs/design/495.md`.
+
 ## Storage
 
 - **Brak `apps/files`.** Storage w `backend/src/core/storage/` — S3 w każdym środowisku (SeaweedFS w dev, dowolny S3 w prod) przez `USE_S3`. Model trzyma **sam klucz obiektu**, bez hosta i bucketa; adres składa `core.storage.object_url` w warstwie serializacji.
