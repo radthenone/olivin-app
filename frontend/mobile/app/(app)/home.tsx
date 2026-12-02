@@ -22,8 +22,8 @@ export default function HomeRoute() {
       <View className="gap-4">
         {/* Kolor pochodzi z @olivin/tokens przez adapter w tailwind.config.js —
             jedyne miejsce w aplikacji, gdzie widać, że łańcuch tokenów działa. */}
-        <Text className="text-2xl font-semibold text-brand-600">Olivin</Text>
-        <Text className="text-base text-neutral-700">
+        <Text className="text-2xl font-semibold text-foreground">Olivin</Text>
+        <Text className="text-base text-foreground">
           {auth.user?.email ?? "Zalogowany użytkownik"}
         </Text>
         <Button onPress={() => router.push(routes.products)}>

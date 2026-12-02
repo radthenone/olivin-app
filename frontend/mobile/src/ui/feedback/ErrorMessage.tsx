@@ -14,5 +14,5 @@ type ErrorMessageProps = {
 export function ErrorMessage({ message }: ErrorMessageProps) {
   if (!message) return null;
 
-  return <Text className="text-sm text-red-600">{message}</Text>;
+  return <Text className="text-sm text-destructive">{message}</Text>;
 }

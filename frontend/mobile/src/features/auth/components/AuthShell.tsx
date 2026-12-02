@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { cn } from "@core/styles/cn";
+import { useThemeRoles } from "@core/theme/use-theme-roles";
 
 type AuthShellProps = PropsWithChildren<{
   title: string;
@@ -29,23 +30,24 @@ export function AuthShell({
   className,
   children,
 }: AuthShellProps) {
+  const roles = useThemeRoles();
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      className="flex-1 bg-white"
-      style={{ backgroundColor: "#ffffff" }}
+      className="flex-1 bg-background"
+      style={{ backgroundColor: roles.background }}
     >
       <ScrollView
         contentContainerClassName="min-h-full justify-center px-5 py-10 web:mx-auto web:w-full web:max-w-md"
-        style={{ backgroundColor: "#ffffff" }}
+        style={{ backgroundColor: roles.background }}
         keyboardShouldPersistTaps="handled"
       >
         <View className={cn("gap-7", className)}>
           <View className="gap-2">
-            <Text className="text-3xl font-semibold text-neutral-950">
+            <Text className="font-display text-3xl font-normal italic text-foreground">
               {title}
             </Text>
-            <Text className="text-base leading-6 text-neutral-600">
+            <Text className="text-base leading-6 text-muted-foreground">
               {subtitle}
             </Text>
           </View>

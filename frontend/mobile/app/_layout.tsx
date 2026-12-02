@@ -1,6 +1,10 @@
 import "../styles/global.css";
+import { useEffect } from "react";
 import { StatusBar } from "expo-status-bar";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useFonts } from "expo-font";
+import { useColorScheme } from "nativewind";
 import { Platform } from "react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -12,22 +16,45 @@ import { AuthProvider, useAuthContext } from "@core/auth/auth.provider";
 import { SafeView } from "@ui/layout/SafeView";
 import { configureMobileApi } from "@core/api/transport";
 import { AppIntlProvider } from "@core/i18n";
+import { DEFAULT_MOBILE_THEME, setMobileTheme } from "@core/theme/color-scheme";
+import { useThemeRoles } from "@core/theme/use-theme-roles";
 
 // Transport musi być podłączony, zanim którykolwiek ekran wykona żądanie —
 // stąd wywołanie w module, a nie w efekcie komponentu.
 configureMobileApi();
 
+// Motyw ustawiamy w module, zanim wyrenderuje się pierwszy ekran. Splash trzymamy
+// do czasu załadowania fontów marki (#494).
+setMobileTheme(DEFAULT_MOBILE_THEME);
+SplashScreen.preventAutoHideAsync();
+
 /**
  * Główny layout aplikacji.
  *
  * Dlaczego istnieje:
- * tu spinamy globalne providery oraz ochronę route groups w Expo Router.
+ * tu spinamy globalne providery, fonty marki oraz ochronę route groups w Expo Router.
  */
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    "Playfair Display": require("../assets/fonts/PlayfairDisplay-Italic.ttf"),
+    Inter: require("../assets/fonts/Inter.ttf"),
+  });
+  const { colorScheme } = useColorScheme();
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      void SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       {/* expo-status-bar 57 nie ma backgroundColor — tło paska wynika z edge-to-edge. */}
-      <StatusBar style="dark" />
+      <StatusBar style={colorScheme === "light" ? "dark" : "light"} />
       <QueryClientProvider client={queryClient}>
         <AppIntlProvider>
           <AuthProvider>
@@ -41,6 +68,7 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const auth = useAuthContext();
+  const roles = useThemeRoles();
 
   if (auth.isChecking) {
     return null;
@@ -56,7 +84,7 @@ function RootNavigator() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: "#ffffff" },
+        contentStyle: { backgroundColor: roles.background },
       }}
     >
       <Stack.Screen name="index" />
@@ -79,7 +107,10 @@ function RootNavigator() {
   }
 
   return (
-    <SafeView className="bg-white" style={{ backgroundColor: "#ffffff" }}>
+    <SafeView
+      className="bg-background"
+      style={{ backgroundColor: roles.background }}
+    >
       {stack}
     </SafeView>
   );

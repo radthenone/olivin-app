@@ -42,17 +42,17 @@ export function LoginScreen() {
       footer={
         <>
           <Link href="/login-code">
-            <Text className="text-center text-sm font-medium text-neutral-700 underline">
+            <Text className="text-center text-sm font-medium text-foreground underline">
               Zaloguj się kodem email
             </Text>
           </Link>
           <Link href="/forgot-password">
-            <Text className="text-center text-sm font-medium text-neutral-700 underline">
+            <Text className="text-center text-sm font-medium text-foreground underline">
               Nie pamiętasz hasła?
             </Text>
           </Link>
           <Link href="/register">
-            <Text className="text-center text-base text-neutral-950 underline">
+            <Text className="text-center text-base text-foreground underline">
               Nie masz konta? Zarejestruj się
             </Text>
           </Link>

@@ -52,10 +52,10 @@ export function MobileVariantSelector({
         if (def.values.length === 1) {
           return (
             <View key={def.name} className="flex-row items-center gap-2">
-              <Text className="text-sm font-medium text-neutral-800">
+              <Text className="text-sm font-medium text-foreground">
                 {groupLabel}:
               </Text>
-              <Text className="text-sm text-neutral-700">
+              <Text className="text-sm text-foreground">
                 {optionLabel(def.name, def.values[0] as string)}
               </Text>
             </View>
@@ -64,7 +64,7 @@ export function MobileVariantSelector({
 
         return (
           <View key={def.name} className="gap-2">
-            <Text className="text-sm font-medium text-neutral-800">
+            <Text className="text-sm font-medium text-foreground">
               {groupLabel}
             </Text>
             <View className="flex-row flex-wrap gap-2">
@@ -89,20 +89,20 @@ export function MobileVariantSelector({
                     accessibilityState={{ selected: isSelected }}
                     className={`flex-row items-center rounded-lg border px-3.5 py-2 ${
                       isSelected
-                        ? "border-brand-600 bg-brand-50"
-                        : "border-neutral-300 bg-white active:bg-neutral-50"
+                        ? "border-primary bg-muted"
+                        : "border-border bg-card active:bg-muted"
                     }`}
                     onPress={() => onSelect(def.name, val)}
                   >
                     <Text
                       className={`text-sm font-medium ${
-                        isSelected ? "text-brand-700" : "text-neutral-800"
+                        isSelected ? "text-foreground" : "text-foreground"
                       }`}
                     >
                       {label}
                     </Text>
                     {!isAvailable && (
-                      <Text className="ml-1 text-xs text-neutral-400">
+                      <Text className="ml-1 text-xs text-muted-foreground">
                         ({unavailable})
                       </Text>
                     )}
