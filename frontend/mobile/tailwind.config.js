@@ -17,7 +17,9 @@ module.exports = {
   theme: {
     screens: tokens.screens,
     extend: {
-      colors: tokens.colors,
+      // Role (bg-primary, text-muted-foreground…) potrzebne komponentom RNR.
+      // shortcut: tylko tryb jasny — tryb ciemny na mobile to osobny bilet.
+      colors: { ...tokens.colors, ...tokens.roles.light },
       fontFamily: tokens.fontFamily,
       fontSize: tokens.fontSize,
       fontWeight: tokens.fontWeight,

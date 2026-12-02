@@ -19,45 +19,21 @@ const here = dirname(fileURLToPath(import.meta.url));
 const outputPath = join(here, "..", "app", "tokens.css");
 
 /**
- * Semantyczne role shadcn/ui. Każda wskazuje na wpis z palety `@olivin/tokens`
- * — komponenty `ui/` nie znają nazw surowych skal, więc zmiana palety wystarcza,
- * żeby zmienić cały motyw.
+ * Wypisuje role jednego trybu jako zmienne CSS bez prefiksu `--color-`.
+ *
+ * Args:
+ *   roles: Mapa nazwa roli → kolor z `@olivin/tokens`.
+ *
+ * Returns:
+ *   Linie deklaracji z wcięciem.
  */
-function semanticColors(palette) {
-  return {
-    background: palette.colors.neutral[50],
-    foreground: palette.colors.neutral[900],
-    card: palette.colors.neutral[0],
-    "card-foreground": palette.colors.neutral[900],
-    popover: palette.colors.neutral[0],
-    "popover-foreground": palette.colors.neutral[900],
-    primary: palette.colors.brand[600],
-    "primary-foreground": palette.colors.neutral[0],
-    secondary: palette.colors.neutral[100],
-    "secondary-foreground": palette.colors.neutral[900],
-    muted: palette.colors.neutral[100],
-    "muted-foreground": palette.colors.neutral[600],
-    accent: palette.colors.brand[50],
-    "accent-foreground": palette.colors.brand[700],
-    destructive: palette.colors.danger[500],
-    "destructive-foreground": palette.colors.neutral[0],
-    border: palette.colors.neutral[200],
-    input: palette.colors.neutral[200],
-    ring: palette.colors.brand[500],
-    "chart-1": palette.colors.brand[500],
-    "chart-2": palette.colors.info[500],
-    "chart-3": palette.colors.success[500],
-    "chart-4": palette.colors.warning[500],
-    "chart-5": palette.colors.danger[500],
-    sidebar: palette.colors.neutral[0],
-    "sidebar-foreground": palette.colors.neutral[900],
-    "sidebar-primary": palette.colors.brand[600],
-    "sidebar-primary-foreground": palette.colors.neutral[0],
-    "sidebar-accent": palette.colors.neutral[100],
-    "sidebar-accent-foreground": palette.colors.neutral[900],
-    "sidebar-border": palette.colors.neutral[200],
-    "sidebar-ring": palette.colors.brand[500],
-  };
+function roleDeclarations(roles) {
+  return Object.entries(roles).map(([name, value]) => {
+    if (!value) {
+      throw new Error(`Brak tokenu koloru dla roli "${name}".`);
+    }
+    return `  --${name}: ${value};`;
+  });
 }
 
 /** Buduje zawartość `app/tokens.css`. Czysta funkcja — testowana bez zapisu. */
@@ -68,13 +44,6 @@ export function buildTokensCss(palette) {
     for (const [shade, value] of Object.entries(shades)) {
       lines.push(`  --color-${scale}-${shade}: ${value};`);
     }
-  }
-
-  for (const [name, value] of Object.entries(semanticColors(palette))) {
-    if (!value) {
-      throw new Error(`Brak tokenu koloru dla roli "${name}".`);
-    }
-    lines.push(`  --color-${name}: ${value};`);
   }
 
   for (const [name, stack] of Object.entries(palette.fontFamily)) {
@@ -114,6 +83,24 @@ export function buildTokensCss(palette) {
     // istnieją tylko te, które przychodzą z tokenów.
     "  --color-*: initial;",
     ...lines,
+    "}",
+    "",
+    // Semantyczne role shadcn wskazują zmienne trybu, a nie wartości — dzięki
+    // `inline` klasa `bg-primary` czyta `var(--primary)` i przełącza się z `.dark`.
+    "@theme inline {",
+    ...Object.keys(palette.roles.light).map(
+      (name) => `  --color-${name}: var(--${name});`,
+    ),
+    "}",
+    "",
+    "@custom-variant dark (&:where(.dark, .dark *));",
+    "",
+    ":root {",
+    ...roleDeclarations(palette.roles.light),
+    "}",
+    "",
+    ".dark {",
+    ...roleDeclarations(palette.roles.dark),
     "}",
     "",
   ].join("\n");
