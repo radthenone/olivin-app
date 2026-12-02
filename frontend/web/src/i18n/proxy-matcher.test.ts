@@ -18,6 +18,8 @@ const technicalPaths = [
   "/_next/static/chunks/main.js",
   "/favicon.ico",
   "/_allauth/browser/v1/auth/session",
+  "/accounts/google/login/callback/",
+  "/accounts/facebook/login/callback/",
 ];
 
 const storefrontPaths = [

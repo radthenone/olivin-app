@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
    * stronie webu: `sessionid` trzyma sesję, a `csrftoken` musi dać się odczytać
    * z `document.cookie`, żeby trafić do nagłówka `X-CSRFToken`. Proxy na tym
    * samym originie (Next → Django) spełnia oba warunki bez CORS.
+   * Callback OAuth (`/accounts/:path*`) wraca na ten sam host webu, więc też
+   * musi trafiać do Django.
    */
   async rewrites() {
     const backend = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -43,10 +45,16 @@ const nextConfig: NextConfig = {
       return [];
     }
 
+    const normalizedBackend = backend.replace(/\/$/, "");
+
     return [
       {
         source: "/_allauth/:path*",
-        destination: `${backend.replace(/\/$/, "")}/_allauth/:path*`,
+        destination: `${normalizedBackend}/_allauth/:path*`,
+      },
+      {
+        source: "/accounts/:path*",
+        destination: `${normalizedBackend}/accounts/:path*`,
       },
     ];
   },

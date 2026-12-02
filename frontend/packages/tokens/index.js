@@ -10,10 +10,24 @@
 // v4 — patrz docs/adr/0002-tokeny-designu-jako-obiekt-typescript.md
 
 /**
- * Paleta. Skala `brand` to metaliczny akcent biżuterii; `neutral` to spokojne
- * tła, które nie konkurują ze zdjęciami produktów.
+ * Paleta. Skala `olivine` to kolor główny marki, wyprowadzony w OKLCH z barwy
+ * oliwinu `#9AB973` (krok 500); `brand` to złoty, metaliczny akcent biżuterii;
+ * `neutral` to spokojne tła, które nie konkurują ze zdjęciami produktów.
  */
 const colors = {
+  olivine: {
+    50: "#F4F9EE",
+    100: "#E9F2DF",
+    200: "#D4E8BD",
+    300: "#BBD59D",
+    400: "#A9C686",
+    500: "#9AB973",
+    600: "#759151",
+    700: "#5A723A",
+    800: "#44572A",
+    900: "#2F3E1B",
+    950: "#19230C",
+  },
   brand: {
     50: "#FBF7EF",
     100: "#F4EAD5",
@@ -44,6 +58,75 @@ const colors = {
   warning: { 100: "#FBF0DA", 500: "#B57C13", 700: "#82590C" },
   danger: { 100: "#F9E3E1", 500: "#B3352C", 700: "#83231C" },
   info: { 100: "#E2ECF6", 500: "#2C6395", 700: "#1D486E" },
+};
+
+/**
+ * Buduje semantyczne role shadcn/ui i React Native Reusables dla jednego trybu.
+ * Komponenty znają tylko nazwy ról, więc zmiana tutaj przestawia cały motyw na
+ * webie i mobile naraz. Pary tekst–tło trzymają kontrast WCAG AA, co pilnuje
+ * test w `frontend/web/scripts/`.
+ *
+ * Args:
+ *   c: Paleta kolorów.
+ *   mode: "light" albo "dark".
+ *
+ * Returns:
+ *   Mapę nazwa roli → kolor z palety.
+ */
+function semanticRoles(c, mode) {
+  const light = mode === "light";
+  const surface = light ? c.neutral[0] : c.neutral[900];
+  const text = light ? c.neutral[900] : c.neutral[50];
+  const subtle = light ? c.neutral[100] : c.neutral[800];
+  // Jasny oliwin ma 2.2:1 z bielą, więc na jasnym tle przycisk dostaje ciemny
+  // krok 700 z białym tekstem, a na ciemnym czysty oliwin z ciemnym tekstem.
+  const primary = light ? c.olivine[700] : c.olivine[500];
+  const primaryText = light ? c.neutral[0] : c.neutral[950];
+  // Ring musi mieć 3:1 z tłem — krok 500 tego nie daje na jasnym tle.
+  const ring = light ? c.olivine[600] : c.olivine[500];
+  const divider = light ? c.neutral[200] : c.neutral[800];
+
+  return {
+    background: light ? c.neutral[50] : c.neutral[950],
+    foreground: text,
+    card: surface,
+    "card-foreground": text,
+    popover: surface,
+    "popover-foreground": text,
+    primary,
+    "primary-foreground": primaryText,
+    secondary: subtle,
+    "secondary-foreground": text,
+    muted: subtle,
+    "muted-foreground": light ? c.neutral[600] : c.neutral[400],
+    accent: light ? c.brand[50] : c.brand[900],
+    "accent-foreground": light ? c.brand[800] : c.brand[200],
+    destructive: c.danger[500],
+    "destructive-foreground": c.neutral[0],
+    border: divider,
+    // Ramka pola to granica kontrolki — wymaga 3:1 z tłem (WCAG 1.4.11).
+    input: c.neutral[500],
+    ring,
+    "chart-1": light ? c.olivine[600] : c.olivine[500],
+    "chart-2": light ? c.brand[500] : c.brand[400],
+    "chart-3": c.info[500],
+    "chart-4": c.warning[500],
+    "chart-5": c.danger[500],
+    sidebar: surface,
+    "sidebar-foreground": text,
+    "sidebar-primary": primary,
+    "sidebar-primary-foreground": primaryText,
+    "sidebar-accent": subtle,
+    "sidebar-accent-foreground": text,
+    "sidebar-border": divider,
+    "sidebar-ring": ring,
+  };
+}
+
+/** Role w obu trybach. Klucze obu trybów są identyczne. */
+const roles = {
+  light: semanticRoles(colors, "light"),
+  dark: semanticRoles(colors, "dark"),
 };
 
 /**
@@ -119,6 +202,7 @@ const spacing = {
 
 module.exports = {
   colors,
+  roles,
   fontFamily,
   fontSize,
   fontWeight,

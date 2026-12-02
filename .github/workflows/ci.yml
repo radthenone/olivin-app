@@ -96,9 +96,14 @@ jobs:
           key: ${{ runner.os }}-bun-${{ hashFiles('frontend/bun.lock') }}
           restore-keys: ${{ runner.os }}-bun-
 
+      - name: Guard bun.lock against duplicate keys
+        run: python3 scripts/check_bun_lock_duplicates.py frontend/bun.lock
+
+      # --ignore-scripts: node-datachannel (z trustedDependencies dla lokalnego
+      # expo-device-hub) nie jest używany w CI, a jego prebuild okresowo pada.
       - name: Sync frontend dependencies
         working-directory: frontend
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: ESLint
         run: task lints:frontend:lint:check
@@ -192,9 +197,11 @@ jobs:
           key: ${{ runner.os }}-bun-${{ hashFiles('frontend/bun.lock') }}
           restore-keys: ${{ runner.os }}-bun-
 
+      # --ignore-scripts: node-datachannel (z trustedDependencies dla lokalnego
+      # expo-device-hub) nie jest używany w CI, a jego prebuild okresowo pada.
       - name: Sync frontend dependencies
         working-directory: frontend
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Bundle web, android and ios
         run: task mobile:smoke
@@ -248,9 +255,14 @@ jobs:
         working-directory: backend
         run: uv sync --frozen --all-extras
 
+      - name: Guard bun.lock against duplicate keys
+        run: python3 scripts/check_bun_lock_duplicates.py frontend/bun.lock
+
+      # --ignore-scripts: node-datachannel (z trustedDependencies dla lokalnego
+      # expo-device-hub) nie jest używany w CI, a jego prebuild okresowo pada.
       - name: Sync frontend dependencies
         working-directory: frontend
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts
 
       # Hooki formatują w miejscu, więc `--all-files` kończy się błędem, gdy cokolwiek
       # zmieniły — to jest ten sygnał, o który chodzi.
