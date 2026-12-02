@@ -2,6 +2,7 @@
 export type ColorScale = Record<string, string>;
 
 export interface Colors {
+  olivine: ColorScale;
   brand: ColorScale;
   neutral: ColorScale;
   success: ColorScale;
@@ -13,7 +14,12 @@ export interface Colors {
 /** Para: rozmiar czcionki i wysokość linii, w zapisie akceptowanym przez Tailwind. */
 export type FontSizeEntry = readonly [size: string, lineHeight: string];
 
+/** Semantyczne role shadcn/RNR, np. `primary`, `muted-foreground`. */
+export type SemanticRoles = Record<string, string>;
+
 export declare const colors: Colors;
+/** Role w trybie jasnym i ciemnym — oba tryby mają te same klucze. */
+export declare const roles: { light: SemanticRoles; dark: SemanticRoles };
 export declare const fontFamily: Record<string, string[]>;
 export declare const fontSize: Record<string, FontSizeEntry>;
 export declare const fontWeight: Record<string, string>;
