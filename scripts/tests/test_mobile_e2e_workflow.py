@@ -112,6 +112,35 @@ class MobileE2EWorkflowTest(unittest.TestCase):
         self.assertLess(prebuild_index, cleartext_index)
         self.assertLess(cleartext_index, build_index)
 
+    def backend_start_command(self):
+        """Zwraca polecenie startu backendu z kroku `Start backend with MailHog`.
+
+        Returns:
+            str: Zawartość pola `run` kroku startu backendu.
+        """
+        index = index_of(
+            self.steps, lambda step: step.get("name") == "Start backend with MailHog"
+        )
+        self.assertNotEqual(index, -1, "brak kroku startu backendu")
+        return self.steps[index]["run"]
+
+    def test_backend_start_skips_libretranslate_dependency(self):
+        """Start backendu używa --no-deps i pomija LibreTranslate, bo jego healthcheck pada w CI."""
+        command = self.backend_start_command()
+        self.assertIn("--no-deps", command)
+        self.assertNotIn("olivin-libretranslate", command)
+        self.assertIn("olivin-django", command)
+
+    def test_backend_start_services_exist_in_compose(self):
+        """Każda usługa wymieniona przy starcie backendu istnieje w docker-compose.yml."""
+        command = self.backend_start_command()
+        self.assertIn("--no-deps", command)
+        services = command.split("--no-deps", 1)[1].replace("\\", " ").split()
+        with (REPO_ROOT / "docker-compose.yml").open(encoding="utf-8") as handle:
+            compose = yaml.safe_load(handle)
+        for service in services:
+            self.assertIn(service, compose["services"])
+
     def test_maestro_runs_whole_flow_directory_with_artifact_dirs(self):
         """Maestro uruchamia katalog `.maestro/` z katalogami artefaktów."""
         script = self.steps[self.emulator_index()]["with"]["script"]

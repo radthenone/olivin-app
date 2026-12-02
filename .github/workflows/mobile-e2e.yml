@@ -142,10 +142,14 @@ jobs:
           EOF
 
       # Compose wymaga sieci zewnętrznej olivin-network; profil backend zawiera MailHoga (port 8025).
+      # LibreTranslate ma healthcheck, który pada przy ładowaniu modeli, a depends_on (service_healthy)
+      # ciągnie go do Django i Celery. Reset hasła i katalog na stubie go nie potrzebują, więc --no-deps
+      # startuje tylko wymienione usługi. Celery beat i flower pominięte: flow ich nie używa.
       - name: Start backend with MailHog
         run: |
           docker network create olivin-network
-          docker compose --profile backend up -d --wait --wait-timeout 900
+          docker compose --profile backend up -d --wait --wait-timeout 900 --no-deps \
+            olivin-postgres olivin-redis olivin-s3 olivin-mailhog olivin-django olivin-celery-worker
 
       # Konto dla flow resetu: istnieje i ma zweryfikowany e-mail, żeby MailHog dostał kod.
       - name: Create test account
