@@ -1,9 +1,10 @@
-import { readFile } from "node:fs/promises";
 import { describe, expect, test } from "bun:test";
 
 /** Czyta kod źródłowy wariantu platformy leżącego obok tego testu. */
 function readVariantSource(fileName: string): Promise<string> {
-  return readFile(new URL(fileName, import.meta.url), "utf8");
+  return fetch(new URL(fileName, import.meta.url)).then((response) =>
+    response.text(),
+  );
 }
 
 describe("delivery country storage platform variants", () => {
