@@ -95,6 +95,23 @@ class MobileE2EWorkflowTest(unittest.TestCase):
         self.assertNotEqual(build_index, -1, "brak budowy APK release")
         self.assertLess(build_index, self.emulator_index())
 
+    def test_e2e_apk_allows_cleartext_http_between_prebuild_and_build(self):
+        """Release APK e2e dopuszcza HTTP do backendu, a krok działa po prebuildzie i przed budową."""
+        prebuild_index = index_of(
+            self.steps, lambda step: "bun run prebuild:android" in step.get("run", "")
+        )
+        cleartext_index = index_of(
+            self.steps,
+            lambda step: 'usesCleartextTraffic="true"' in step.get("run", ""),
+        )
+        build_index = index_of(
+            self.steps, lambda step: "assembleRelease" in step.get("run", "")
+        )
+        self.assertNotEqual(prebuild_index, -1, "brak kroku prebuild Androida")
+        self.assertNotEqual(cleartext_index, -1, "brak kroku z usesCleartextTraffic")
+        self.assertLess(prebuild_index, cleartext_index)
+        self.assertLess(cleartext_index, build_index)
+
     def test_maestro_runs_whole_flow_directory_with_artifact_dirs(self):
         """Maestro uruchamia katalog `.maestro/` z katalogami artefaktów."""
         script = self.steps[self.emulator_index()]["with"]["script"]

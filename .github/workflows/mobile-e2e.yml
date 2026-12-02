@@ -171,6 +171,18 @@ jobs:
         working-directory: frontend/mobile
         run: bun run prebuild:android
 
+      # Release blokuje zwykły HTTP od Androida 9 (API 28), a e2e łączy się z backendem po http://10.0.2.2:8020.
+      # Prebuild dopisuje cleartext tylko do manifestu debug, więc dopisujemy go do głównego manifestu.
+      - name: Allow cleartext HTTP in e2e APK
+        run: |
+          set -euo pipefail
+          manifest=frontend/mobile/android/app/src/main/AndroidManifest.xml
+          grep -q '<application' "$manifest" || { echo "Brak <application> w $manifest" >&2; exit 1; }
+          if ! grep -q 'usesCleartextTraffic' "$manifest"; then
+            sed -i 's/<application/<application android:usesCleartextTraffic="true"/' "$manifest"
+          fi
+          grep -q 'android:usesCleartextTraffic="true"' "$manifest"
+
       # Release ma bundel JS w APK, więc flow startuje aplikację bez serwera Metro.
       - name: Build release APK
         working-directory: frontend/mobile/android
