@@ -147,7 +147,6 @@ class MobileE2EWorkflowTest(unittest.TestCase):
         self.assertIn("maestro test", script)
         self.assertIn(".maestro/", script)
         self.assertIn("--debug-output", script)
-        self.assertIn("--test-output-dir", script)
         self.assertIn('-e MAILHOG_URL="$MAILHOG_URL"', script)
 
     def test_emulator_script_is_one_line_calling_repo_script(self):
@@ -171,6 +170,18 @@ class MobileE2EWorkflowTest(unittest.TestCase):
         """
         script = self.steps[self.emulator_index()]["with"]["script"]
         return (REPO_ROOT / script.split()[1]).read_text(encoding="utf-8")
+
+    def test_maestro_debug_output_dir_is_uploaded_as_artifact(self):
+        """Maestro zapisuje logi i zrzuty w katalogu --debug-output, który idzie do artefaktu."""
+        script = self.emulator_script_body()
+        self.assertNotIn("--test-output-dir", script)
+        self.assertIn('--debug-output "$RUNNER_TEMP/maestro-debug"', script)
+        upload = next(
+            step
+            for step in self.steps
+            if step.get("uses", "").startswith("actions/upload-artifact@")
+        )
+        self.assertIn("${{ runner.temp }}/maestro-debug/", upload["with"]["path"])
 
     def test_artifacts_are_uploaded_only_on_failure(self):
         """Logi i nagrania trafiają do artefaktów tylko przy porażce joba."""

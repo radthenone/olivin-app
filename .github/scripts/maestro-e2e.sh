@@ -4,14 +4,13 @@
 set -euo pipefail
 
 adb install -r frontend/mobile/android/app/build/outputs/apk/release/app-release.apk
-mkdir -p "$RUNNER_TEMP/maestro-artifacts"
+mkdir -p "$RUNNER_TEMP/maestro-artifacts" "$RUNNER_TEMP/maestro-debug"
 # Nagranie ekranu: screenrecord ma limit 180 s, dłuższy przebieg zostanie ucięty.
 adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 recorder=$!
 status=0
 (cd frontend/mobile && maestro test \
   --debug-output "$RUNNER_TEMP/maestro-debug" \
-  --test-output-dir "$RUNNER_TEMP/maestro-artifacts" \
   -e EMAIL="$MAESTRO_TEST_EMAIL" \
   -e NEW_PASSWORD="$MAESTRO_NEW_PASSWORD" \
   -e MAILHOG_URL="$MAILHOG_URL" \
