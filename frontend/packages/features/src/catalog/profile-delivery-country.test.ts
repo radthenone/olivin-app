@@ -150,3 +150,69 @@ describe("profile-delivery-country", () => {
     });
   });
 });
+
+describe("sync z wstrzykniętym adapterem (mobile, #366)", () => {
+  type Country = import("./delivery-country").DeliveryCountry;
+
+  /** Atrapa adaptera lokalnego zapisu: pamięta wartość i liczy zapisy. */
+  function memoryStorage(initial: Country | null) {
+    const state: { value: Country | null; writes: Country[] } = {
+      value: initial,
+      writes: [],
+    };
+    return {
+      state,
+      storage: {
+        read: async () => state.value,
+        write: async (country: Country) => {
+          state.value = country;
+          state.writes.push(country);
+        },
+      },
+    };
+  }
+
+  beforeEach(() => {
+    cookieJar = "";
+    lastPatchPayload = null;
+    patchShouldThrow = false;
+    mockProfilesListResponse = {
+      data: { results: [{ id: "prof-1", deliveryCountry: null }] },
+    };
+  });
+
+  test("kraj z profilu nadpisuje zapamiętany i zapisuje się w adapterze", async () => {
+    mockProfilesListResponse = {
+      data: { results: [{ id: "prof-1", deliveryCountry: "FR" }] },
+    };
+    const { state, storage } = memoryStorage("DE");
+
+    const result = await syncDeliveryCountryOnLogin(storage);
+
+    expect(result).toEqual({ country: "FR", source: "profile" });
+    expect(state.value).toBe("FR");
+    expect(lastPatchPayload).toBeNull();
+  });
+
+  test("pusty profil przejmuje zapamiętany kraj i zapisuje go w profilu", async () => {
+    const { storage } = memoryStorage("DE");
+
+    const result = await syncDeliveryCountryOnLogin(storage);
+
+    expect(result).toEqual({ country: "DE", source: "cookie" });
+    expect(lastPatchPayload).toEqual({
+      id: "prof-1",
+      body: { deliveryCountry: "DE" },
+    });
+  });
+
+  test("bez zapamiętanego kraju i z pustym profilem nic nie zapisuje", async () => {
+    const { state, storage } = memoryStorage(null);
+
+    const result = await syncDeliveryCountryOnLogin(storage);
+
+    expect(result).toEqual({ country: null, source: "none" });
+    expect(state.writes).toEqual([]);
+    expect(lastPatchPayload).toBeNull();
+  });
+});

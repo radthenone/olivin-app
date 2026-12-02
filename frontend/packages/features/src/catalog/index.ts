@@ -12,7 +12,10 @@ export {
   saveProfileDeliveryCountry,
   syncDeliveryCountryOnLogin,
 } from "./profile-delivery-country";
-export type { SyncDeliveryCountryResult } from "./profile-delivery-country";
+export type {
+  DeliveryCountryStorage,
+  SyncDeliveryCountryResult,
+} from "./profile-delivery-country";
 
 export {
   VARIANT_ATTRIBUTE_NAMES,
