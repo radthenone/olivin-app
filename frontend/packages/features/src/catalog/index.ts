@@ -7,6 +7,7 @@ export type { AvailabilityCategory } from "./availability";
 export * from "./server";
 
 export {
+  cookieDeliveryCountryStorage,
   readDeliveryCountryCookie,
   saveDeliveryCountryCookie,
   saveProfileDeliveryCountry,
