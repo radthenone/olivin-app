@@ -4,6 +4,7 @@ Uruchomienie lokalnie bez instalacji pakietów (PyYAML jest w systemowym Pythoni
     PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 scripts/tests/test_mobile_e2e_workflow.py
 """
 
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -149,6 +150,14 @@ class MobileE2EWorkflowTest(unittest.TestCase):
         self.assertIn("--debug-output", script)
         self.assertIn("--test-output-dir", script)
         self.assertIn('-e MAILHOG_URL="$MAILHOG_URL"', script)
+
+    def test_emulator_script_runs_in_posix_sh(self):
+        """Skrypt emulatora idzie przez sh (dash) na runnerze: bez pipefail, zaczyna się od set -eu."""
+        script = self.steps[self.emulator_index()]["with"]["script"]
+        self.assertNotIn("pipefail", script)
+        self.assertEqual(script.strip().splitlines()[0], "set -eu")
+        result = subprocess.run(["sh", "-n"], input=script.encode(), capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
 
     def test_artifacts_are_uploaded_only_on_failure(self):
         """Logi i nagrania trafiają do artefaktów tylko przy porażce joba."""
