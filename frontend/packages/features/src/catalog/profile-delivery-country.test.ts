@@ -151,7 +151,7 @@ describe("profile-delivery-country", () => {
   });
 });
 
-describe("sync z wstrzykniętym adapterem (mobile, #366)", () => {
+describe("sync with injected storage (mobile)", () => {
   type Country = import("./delivery-country").DeliveryCountry;
 
   /** Atrapa adaptera lokalnego zapisu: pamięta wartość i liczy zapisy. */
@@ -181,7 +181,8 @@ describe("sync z wstrzykniętym adapterem (mobile, #366)", () => {
     };
   });
 
-  test("kraj z profilu nadpisuje zapamiętany i zapisuje się w adapterze", async () => {
+  /** Kraj z profilu wygrywa z zapamiętanym i trafia do adaptera. */
+  test("profile country overrides the stored one and is written to storage", async () => {
     mockProfilesListResponse = {
       data: { results: [{ id: "prof-1", deliveryCountry: "FR" }] },
     };
@@ -194,7 +195,8 @@ describe("sync z wstrzykniętym adapterem (mobile, #366)", () => {
     expect(lastPatchPayload).toBeNull();
   });
 
-  test("pusty profil przejmuje zapamiętany kraj i zapisuje go w profilu", async () => {
+  /** Pusty profil przejmuje zapamiętany kraj i dostaje go przez PATCH. */
+  test("empty profile takes the stored country and saves it to the profile", async () => {
     const { storage } = memoryStorage("DE");
 
     const result = await syncDeliveryCountryOnLogin(storage);
@@ -206,7 +208,8 @@ describe("sync z wstrzykniętym adapterem (mobile, #366)", () => {
     });
   });
 
-  test("bez zapamiętanego kraju i z pustym profilem nic nie zapisuje", async () => {
+  /** Brak kraju w obu źródłach: nic nie zapisujemy. */
+  test("no stored country and empty profile writes nothing", async () => {
     const { state, storage } = memoryStorage(null);
 
     const result = await syncDeliveryCountryOnLogin(storage);

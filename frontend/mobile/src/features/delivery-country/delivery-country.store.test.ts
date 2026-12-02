@@ -25,8 +25,9 @@ function memoryStorage(initial: DeliveryCountry | null) {
   return { state, storage };
 }
 
-describe("delivery country store (#366)", () => {
-  test("domyślnie Polska i bez zapisu w adapterze", () => {
+describe("delivery country store", () => {
+  /** Domyślnie Polska i bez zapisu w adapterze. */
+  test("defaults to PL without writing to storage", () => {
     const { state, storage } = memoryStorage(null);
     const store = createDeliveryCountryStore(storage);
 
@@ -34,7 +35,8 @@ describe("delivery country store (#366)", () => {
     expect(state.writes).toEqual([]);
   });
 
-  test("setCountry zmienia stan i zapisuje kraj przez adapter", async () => {
+  /** setCountry zmienia stan i zapisuje kraj przez adapter. */
+  test("setCountry updates state and writes through the adapter", async () => {
     const { state, storage } = memoryStorage(null);
     const store = createDeliveryCountryStore(storage);
 
@@ -44,7 +46,8 @@ describe("delivery country store (#366)", () => {
     expect(state.writes).toEqual(["DE"]);
   });
 
-  test("hydrate ładuje zapamiętany kraj", async () => {
+  /** hydrate wczytuje zapamiętany kraj. */
+  test("hydrate loads the stored country", async () => {
     const { storage } = memoryStorage("FR");
     const store = createDeliveryCountryStore(storage);
 
@@ -53,7 +56,8 @@ describe("delivery country store (#366)", () => {
     expect(store.getState().country).toBe("FR");
   });
 
-  test("hydrate bez zapamiętanego kraju zostawia domyślny", async () => {
+  /** hydrate bez zapamiętanego kraju zostawia domyślny kraj. */
+  test("hydrate keeps the default when nothing is stored", async () => {
     const { storage } = memoryStorage(null);
     const store = createDeliveryCountryStore(storage);
 
