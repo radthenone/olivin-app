@@ -4,7 +4,6 @@ Uruchomienie lokalnie bez instalacji pakietów (PyYAML jest w systemowym Pythoni
     PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 scripts/tests/test_mobile_e2e_workflow.py
 """
 
-import subprocess
 import unittest
 from pathlib import Path
 
@@ -144,20 +143,34 @@ class MobileE2EWorkflowTest(unittest.TestCase):
 
     def test_maestro_runs_whole_flow_directory_with_artifact_dirs(self):
         """Maestro uruchamia katalog `.maestro/` z katalogami artefaktów."""
-        script = self.steps[self.emulator_index()]["with"]["script"]
+        script = self.emulator_script_body()
         self.assertIn("maestro test", script)
         self.assertIn(".maestro/", script)
         self.assertIn("--debug-output", script)
         self.assertIn("--test-output-dir", script)
         self.assertIn('-e MAILHOG_URL="$MAILHOG_URL"', script)
 
-    def test_emulator_script_runs_in_posix_sh(self):
-        """Skrypt emulatora idzie przez sh (dash) na runnerze: bez pipefail, zaczyna się od set -eu."""
+    def test_emulator_script_is_one_line_calling_repo_script(self):
+        """Blok script: to jedna linia z plikiem bash z repo, bo runner odpala każdą linię osobno."""
         script = self.steps[self.emulator_index()]["with"]["script"]
-        self.assertNotIn("pipefail", script)
-        self.assertEqual(script.strip().splitlines()[0], "set -eu")
-        result = subprocess.run(["sh", "-n"], input=script.encode(), capture_output=True)
-        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        lines = [line for line in script.splitlines() if line.strip()]
+        self.assertEqual(len(lines), 1, "blok script: musi mieć dokładnie jedną linię")
+        command = lines[0].split()
+        self.assertEqual(command[0], "bash")
+        path = REPO_ROOT / command[1]
+        self.assertTrue(path.is_file(), f"brak skryptu {command[1]}")
+        body = path.read_text(encoding="utf-8")
+        self.assertTrue(body.startswith("#!/usr/bin/env bash\n"))
+        self.assertIn("set -euo pipefail", body)
+
+    def emulator_script_body(self):
+        """Zwraca treść skryptu wywoływanego przez krok emulatora.
+
+        Returns:
+            str: Zawartość pliku wskazanego w bloku `script:`.
+        """
+        script = self.steps[self.emulator_index()]["with"]["script"]
+        return (REPO_ROOT / script.split()[1]).read_text(encoding="utf-8")
 
     def test_artifacts_are_uploaded_only_on_failure(self):
         """Logi i nagrania trafiają do artefaktów tylko przy porażce joba."""

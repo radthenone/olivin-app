@@ -213,25 +213,8 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none"
-          script: |
-            set -eu
-            adb install -r frontend/mobile/android/app/build/outputs/apk/release/app-release.apk
-            mkdir -p "$RUNNER_TEMP/maestro-artifacts"
-            # Nagranie ekranu: screenrecord ma limit 180 s, dłuższy przebieg zostanie ucięty.
-            adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
-            recorder=$!
-            status=0
-            (cd frontend/mobile && maestro test \
-              --debug-output "$RUNNER_TEMP/maestro-debug" \
-              --test-output-dir "$RUNNER_TEMP/maestro-artifacts" \
-              -e EMAIL="$MAESTRO_TEST_EMAIL" \
-              -e NEW_PASSWORD="$MAESTRO_NEW_PASSWORD" \
-              -e MAILHOG_URL="$MAILHOG_URL" \
-              .maestro/) || status=$?
-            adb shell 'kill -INT $(pidof screenrecord)' || true
-            wait "$recorder" || true
-            adb pull /sdcard/maestro-run.mp4 "$RUNNER_TEMP/maestro-artifacts/" || true
-            exit "$status"
+          # Runner odpala każdą linię script: osobno w sh -c, więc cały przebieg jest w skrypcie.
+          script: bash .github/scripts/maestro-e2e.sh
 
       - name: Collect backend logs
         if: failure()
