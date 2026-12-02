@@ -32,7 +32,8 @@ class SignupConsentsForm(forms.Form):
 
     `clean()` ustala bieżące wersje dokumentów, na które klient się zgodził,
     i odkłada je w `cleaned_data` — zapisuje je adapter konta w transakcji
-    zakładającej użytkownika (`record_signup_consents`).
+    zakładającej użytkownika (`record_signup_consents`). Przy provider signup
+    `clean()` odrzuca też e-mail inny niż z konta dostawcy.
     """
 
     consent_terms = forms.BooleanField(
@@ -59,6 +60,7 @@ class SignupConsentsForm(forms.Form):
 
     def clean(self) -> dict:
         cleaned_data = super().clean() or {}
+        self._check_provider_email(cleaned_data)
         documents = []
         for kind, field in CONSENT_FIELDS.items():
             if not cleaned_data.get(field):
@@ -75,6 +77,29 @@ class SignupConsentsForm(forms.Form):
             documents.append(document)
         cleaned_data[SIGNUP_DOCUMENTS_KEY] = documents
         return cleaned_data
+
+    def _check_provider_email(self, cleaned_data: dict) -> None:
+        """Przy provider signup e-mail musi być adresem z konta dostawcy.
+
+        Allauth bierze e-mail z ciała żądania, więc bez tej reguły można założyć
+        konto na cudzy adres i powiązać je z własnym kontem Google (#355).
+
+        Args:
+            cleaned_data: Oczyszczone pola formularza; `email` ma już małe litery.
+        """
+        sociallogin = getattr(self, "sociallogin", None)
+        email = cleaned_data.get("email")
+        if sociallogin is None or not email:
+            return
+        provider_email = str(sociallogin.account.extra_data.get("email") or "")
+        if email != provider_email.lower():
+            self.add_error(
+                "email",
+                forms.ValidationError(
+                    "Adres e-mail musi być tym z konta dostawcy.",
+                    code="provider_email_mismatch",
+                ),
+            )
 
     def signup(self, request: HttpRequest, user: AbstractBaseUser) -> None:
         """Wymagane przez allauth; zgody zapisuje już `record_signup_consents`."""
