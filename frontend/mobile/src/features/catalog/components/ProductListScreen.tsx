@@ -11,6 +11,7 @@ import { useRouter } from "expo-router";
 import { colors } from "@olivin/tokens";
 import type { ProductList } from "@olivin/api/generated/apps/schemas";
 import { routes } from "@core/navigation/routes";
+import { DeliveryCountrySwitch } from "@features/delivery-country/DeliveryCountrySwitch";
 import { useCatalogProductsInfinite } from "../hooks/use-catalog-products";
 import { ProductTile } from "./ProductTile";
 import { ProductErrorView } from "./ProductErrorView";
@@ -87,6 +88,7 @@ export function ProductListScreen() {
             <Text className="text-sm text-neutral-600">
               {t("list.description")}
             </Text>
+            <DeliveryCountrySwitch />
           </View>
         }
         ListEmptyComponent={

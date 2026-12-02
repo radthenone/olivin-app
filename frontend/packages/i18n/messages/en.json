@@ -302,6 +302,7 @@
       "SI": "Slovenia",
       "SE": "Sweden"
     },
-    "saveError": "Failed to save delivery country to profile."
+    "saveError": "Failed to save delivery country to profile.",
+    "close": "Close"
   }
 }
