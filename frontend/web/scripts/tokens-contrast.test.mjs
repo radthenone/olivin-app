@@ -46,6 +46,8 @@ const TEXT_PAIRS = [
   ["muted-foreground", "background"],
   ["accent-foreground", "accent"],
   ["destructive-foreground", "destructive"],
+  ["destructive", "background"],
+  ["destructive", "card"],
   ["primary", "background"],
   ["sidebar-foreground", "sidebar"],
   ["sidebar-primary-foreground", "sidebar-primary"],

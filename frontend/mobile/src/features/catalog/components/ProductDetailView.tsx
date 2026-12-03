@@ -37,14 +37,14 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
   return (
     <ScrollView
       contentContainerStyle={{ padding: 16, gap: 24, paddingBottom: 48 }}
-      className="flex-1 bg-white"
+      className="flex-1 bg-background"
     >
       <View className="gap-2">
-        <Text className="text-2xl font-bold text-brand-600">
+        <Text className="text-2xl font-bold text-foreground">
           {product.name}
         </Text>
         {product.averageRating !== null && (
-          <Text className="text-sm font-medium text-neutral-600">
+          <Text className="text-sm font-medium text-muted-foreground">
             {t("product.rating", { rating: product.averageRating })}
           </Text>
         )}
@@ -53,9 +53,9 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
       <ProductGallery images={activeImages} productName={product.name} />
 
       {activeVariant && (
-        <View className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 gap-2">
+        <View className="rounded-xl border border-border bg-card p-4 gap-2">
           <View className="flex-row items-baseline justify-between">
-            <Text className="text-2xl font-bold text-neutral-900">
+            <Text className="text-2xl font-bold text-foreground">
               {formatMoney(activeVariant.price, locale)}
             </Text>
             <Text
@@ -78,8 +78,8 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
           />
 
           {product.isEngravable && product.engravingPrice !== null && (
-            <View className="border-t border-neutral-200 pt-3 mt-1">
-              <Text className="text-xs text-neutral-600">
+            <View className="border-t border-border pt-3 mt-1">
+              <Text className="text-xs text-muted-foreground">
                 {t("product.engravingAvailable", {
                   price: formatMoney(product.engravingPrice, locale),
                 })}
@@ -90,39 +90,39 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
       )}
 
       <View className="gap-2">
-        <Text className="text-lg font-semibold text-neutral-900">
+        <Text className="text-lg font-semibold text-foreground">
           {t("product.description")}
         </Text>
-        <Text className="text-base leading-relaxed text-neutral-700">
+        <Text className="text-base leading-relaxed text-muted-foreground">
           {product.description}
         </Text>
       </View>
 
-      <View className="gap-3 rounded-xl border border-neutral-200 p-4 bg-white">
-        <View className="flex-row justify-between py-1 border-b border-neutral-100">
-          <Text className="text-sm text-neutral-500">
+      <View className="gap-3 rounded-xl border border-border p-4 bg-card">
+        <View className="flex-row justify-between py-1 border-b border-border">
+          <Text className="text-sm text-muted-foreground">
             {t("product.material")}
           </Text>
-          <Text className="text-sm font-medium text-neutral-800">
+          <Text className="text-sm font-medium text-foreground">
             {t(`material.${product.material}`)}
           </Text>
         </View>
 
-        <View className="flex-row justify-between py-1 border-b border-neutral-100">
-          <Text className="text-sm text-neutral-500">
+        <View className="flex-row justify-between py-1 border-b border-border">
+          <Text className="text-sm text-muted-foreground">
             {t("product.fineness")}
           </Text>
-          <Text className="text-sm font-medium text-neutral-800">
+          <Text className="text-sm font-medium text-foreground">
             {product.fineness}
           </Text>
         </View>
 
         {stones.length > 0 && (
-          <View className="flex-row justify-between py-1 border-b border-neutral-100">
-            <Text className="text-sm text-neutral-500">
+          <View className="flex-row justify-between py-1 border-b border-border">
+            <Text className="text-sm text-muted-foreground">
               {t("product.stones")}
             </Text>
-            <Text className="text-sm font-medium text-neutral-800">
+            <Text className="text-sm font-medium text-foreground">
               {stones.map((s) => t(`stone.${s}`)).join(", ")}
             </Text>
           </View>
@@ -130,7 +130,7 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
 
         {product.isMadeToOrder && product.productionTimeDays !== null && (
           <View className="flex-row justify-between py-1">
-            <Text className="text-sm text-neutral-500">
+            <Text className="text-sm text-muted-foreground">
               {t("product.productionTime", {
                 days: product.productionTimeDays,
               })}

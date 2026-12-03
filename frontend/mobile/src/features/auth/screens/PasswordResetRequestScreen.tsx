@@ -41,7 +41,7 @@ export function PasswordResetRequestScreen() {
       subtitle="Podaj email konta. Jeśli istnieje, wyślemy kod do ustawienia nowego hasła."
       footer={
         <Link href="/login">
-          <Text className="text-center text-base text-neutral-950 underline">
+          <Text className="text-center text-base text-foreground underline">
             Wróć do logowania
           </Text>
         </Link>

@@ -29,7 +29,7 @@ export function VerifyEmailScreen() {
       subtitle="Wpisz kod albo klucz weryfikacyjny z wiadomości email, aby dokończyć aktywację konta."
       footer={
         <Link href="/login">
-          <Text className="text-center text-base text-neutral-950 underline">
+          <Text className="text-center text-base text-foreground underline">
             Wróć do logowania
           </Text>
         </Link>

@@ -19,7 +19,7 @@ export function ProductDetailScreen() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-white p-6">
+      <View className="flex-1 items-center justify-center bg-background p-6">
         <ActivityIndicator color={colors.brand[600]} size="large" />
       </View>
     );
@@ -31,11 +31,11 @@ export function ProductDetailScreen() {
 
   if (!product) {
     return (
-      <View className="flex-1 items-center justify-center bg-white p-6 gap-3">
-        <Text className="text-xl font-semibold text-neutral-800">
+      <View className="flex-1 items-center justify-center bg-background p-6 gap-3">
+        <Text className="text-xl font-semibold text-foreground">
           {t("product.notFound.title")}
         </Text>
-        <Text className="text-center text-sm text-neutral-600">
+        <Text className="text-center text-sm text-muted-foreground">
           {t("product.notFound.description")}
         </Text>
       </View>

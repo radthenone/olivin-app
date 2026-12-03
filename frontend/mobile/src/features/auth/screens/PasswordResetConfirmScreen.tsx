@@ -48,7 +48,7 @@ export function PasswordResetConfirmScreen() {
       subtitle="Wpisz kod z wiadomości email i ustaw nowe hasło. Po poprawnej zmianie możesz wrócić do logowania."
       footer={
         <Link href="/login">
-          <Text className="text-center text-base text-neutral-950 underline">
+          <Text className="text-center text-base text-foreground underline">
             Wróć do logowania
           </Text>
         </Link>
@@ -102,7 +102,7 @@ export function PasswordResetConfirmScreen() {
 
       {failure === "codeExpired" ? (
         <Link href="/forgot-password">
-          <Text className="text-center text-base text-neutral-950 underline">
+          <Text className="text-center text-base text-foreground underline">
             Wyślij nowy kod
           </Text>
         </Link>

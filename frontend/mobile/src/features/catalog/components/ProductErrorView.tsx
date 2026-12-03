@@ -19,7 +19,7 @@ export function ProductErrorView({ onRetry, error }: ProductErrorViewProps) {
 
   return (
     <View className="flex-1 items-center justify-center gap-4 p-6">
-      <Text className="text-center text-lg font-semibold text-neutral-800">
+      <Text className="text-center text-lg font-semibold text-foreground">
         {error instanceof CatalogError && error.isNetworkError
           ? t("error.network")
           : t("error.general")}

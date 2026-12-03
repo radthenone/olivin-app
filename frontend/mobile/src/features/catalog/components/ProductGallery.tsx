@@ -14,8 +14,8 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
 
   if (images.length === 0) {
     return (
-      <View className="aspect-square w-full items-center justify-center rounded-2xl bg-neutral-100">
-        <Text className="text-sm uppercase tracking-wider text-neutral-400">
+      <View className="aspect-square w-full items-center justify-center rounded-2xl bg-muted">
+        <Text className="text-sm uppercase tracking-wider text-muted-foreground">
           Olivin
         </Text>
       </View>
@@ -35,7 +35,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
             setActiveIndex(index);
           }
         }}
-        className="w-full rounded-2xl bg-neutral-100 overflow-hidden"
+        className="w-full rounded-2xl bg-muted overflow-hidden"
       >
         {images.map((image, index) => {
           const url =
@@ -76,9 +76,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
             <View
               key={index}
               className={`h-2 rounded-full transition-all ${
-                index === activeIndex
-                  ? "w-6 bg-brand-600"
-                  : "w-2 bg-neutral-300"
+                index === activeIndex ? "w-6 bg-primary" : "w-2 bg-border"
               }`}
             />
           ))}

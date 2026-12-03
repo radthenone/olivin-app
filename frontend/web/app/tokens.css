@@ -42,6 +42,7 @@
   --color-warning-500: #B57C13;
   --color-warning-700: #82590C;
   --color-danger-100: #F9E3E1;
+  --color-danger-300: #E56356;
   --color-danger-500: #B3352C;
   --color-danger-700: #83231C;
   --color-info-100: #E2ECF6;
@@ -179,8 +180,8 @@
   --muted-foreground: #A5A099;
   --accent: #3F2B18;
   --accent-foreground: #E8D3A8;
-  --destructive: #B3352C;
-  --destructive-foreground: #FFFFFF;
+  --destructive: #E56356;
+  --destructive-foreground: #0E0D0C;
   --border: #2A2825;
   --input: #7C7770;
   --ring: #9AB973;

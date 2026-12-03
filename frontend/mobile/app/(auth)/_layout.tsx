@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { useAuthContext } from "@core/auth/auth.provider";
+import { useThemeRoles } from "@core/theme/use-theme-roles";
 
 /**
  * Layout route group dla ekranów auth.
@@ -10,6 +11,7 @@ import { useAuthContext } from "@core/auth/auth.provider";
  */
 export default function AuthLayout() {
   const auth = useAuthContext();
+  const roles = useThemeRoles();
   const canUsePrimaryAuth =
     auth.isUnauthenticated ||
     (!auth.isMfaRequired &&
@@ -22,7 +24,7 @@ export default function AuthLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: "#ffffff" },
+        contentStyle: { backgroundColor: roles.background },
       }}
     >
       <Stack.Protected guard={canUsePrimaryAuth}>

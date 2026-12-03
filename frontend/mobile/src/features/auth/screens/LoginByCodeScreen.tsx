@@ -116,7 +116,7 @@ export function LoginByCodeScreen() {
       subtitle="Podaj email, a wyślemy jednorazowy kod do szybkiego logowania."
       footer={
         <Link href="/login">
-          <Text className="text-center text-base text-neutral-950 underline">
+          <Text className="text-center text-base text-foreground underline">
             Wróć do logowania hasłem
           </Text>
         </Link>
@@ -144,13 +144,13 @@ export function LoginByCodeScreen() {
             Jeśli konto istnieje, kod logowania został wysłany.
           </Text>
 
-          <View className="gap-2 rounded-md border border-neutral-200 bg-neutral-50 p-3">
-            <Text className="text-sm font-medium text-neutral-950">
+          <View className="gap-2 rounded-md border border-border bg-card p-3">
+            <Text className="text-sm font-medium text-foreground">
               {isCodeExpired
                 ? "Kod wygasł. Wyślij nowy kod."
                 : `Kod ważny jeszcze ${formatCountdown(codeTtlSeconds)}.`}
             </Text>
-            <Text className="text-sm leading-5 text-neutral-600">
+            <Text className="text-sm leading-5 text-muted-foreground">
               Jeśli wiadomość nie dotarła, możesz poprosić o kolejny kod.
             </Text>
           </View>

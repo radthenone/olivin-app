@@ -2,6 +2,7 @@ import type { PropsWithChildren } from "react";
 import { View, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cn } from "@core/styles/cn";
+import { useThemeRoles } from "@core/theme/use-theme-roles";
 
 type Edge = "top" | "bottom" | "left" | "right";
 
@@ -27,6 +28,7 @@ export function SafeView({
   ...props
 }: SafeViewProps) {
   const insets = useSafeAreaInsets();
+  const roles = useThemeRoles();
 
   return (
     <View
@@ -34,7 +36,7 @@ export function SafeView({
       style={[
         {
           flex: 1,
-          backgroundColor: "#ffffff",
+          backgroundColor: roles.background,
           paddingTop: edges.includes("top") ? insets.top : 0,
           paddingBottom: edges.includes("bottom") ? insets.bottom : 0,
           paddingLeft: edges.includes("left") ? insets.left : 0,

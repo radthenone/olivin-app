@@ -45,11 +45,11 @@ function getApiErrorMessage(error: unknown): string | null {
 
 function FieldRow({ label, value }: { label: string; value?: string | null }) {
   return (
-    <View className="gap-1 border-b border-neutral-200 py-3">
-      <Text className="text-xs font-medium uppercase text-neutral-500">
+    <View className="gap-1 border-b border-border py-3">
+      <Text className="text-xs font-medium uppercase text-muted-foreground">
         {label}
       </Text>
-      <Text className="text-base text-neutral-950">
+      <Text className="text-base text-foreground">
         {value || "Brak danych"}
       </Text>
     </View>
@@ -94,7 +94,7 @@ function ProfileEditForm({
 
   return (
     <View className="gap-3">
-      <Text className="text-lg font-semibold text-neutral-950">
+      <Text className="text-lg font-semibold text-foreground">
         Edycja profilu
       </Text>
       <TextField
@@ -178,7 +178,7 @@ function EmailChangeForm({
 
   return (
     <View className="gap-3">
-      <Text className="text-lg font-semibold text-neutral-950">
+      <Text className="text-lg font-semibold text-foreground">
         Zmiana emaila
       </Text>
       <TextField
@@ -322,10 +322,10 @@ export function AccountSettingsScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View className="gap-2">
-          <Text className="text-2xl font-semibold text-neutral-950">
+          <Text className="text-2xl font-semibold text-foreground">
             Ustawienia konta
           </Text>
-          <Text className="text-base text-neutral-700">
+          <Text className="text-base text-foreground">
             {displayName ?? "Zalogowany użytkownik"}
           </Text>
           <Button
@@ -338,7 +338,7 @@ export function AccountSettingsScreen() {
         </View>
 
         <View className="gap-1">
-          <Text className="text-lg font-semibold text-neutral-950">
+          <Text className="text-lg font-semibold text-foreground">
             Dane użytkownika
           </Text>
           {profile.isLoading ? <Text>Ładowanie profilu...</Text> : null}
@@ -356,7 +356,7 @@ export function AccountSettingsScreen() {
           <FieldRow label="Telefon" value={profile.data?.phoneNumber} />
           <FieldRow label="Rola" value={profile.data?.role} />
           {profile.isError ? (
-            <Text className="text-sm text-red-600">
+            <Text className="text-sm text-destructive">
               Nie udało się pobrać profilu użytkownika.
             </Text>
           ) : null}
@@ -383,13 +383,13 @@ export function AccountSettingsScreen() {
         />
 
         <View className="gap-3">
-          <Text className="text-lg font-semibold text-neutral-950">
+          <Text className="text-lg font-semibold text-foreground">
             MFA / TOTP
           </Text>
           {totp.isLoading ? <Text>Sprawdzanie statusu MFA...</Text> : null}
           {totp.data?.status === "active" ? (
             <>
-              <Text className="text-base text-neutral-700">
+              <Text className="text-base text-foreground">
                 MFA jest włączone dla tego konta.
               </Text>
               <Button
@@ -403,7 +403,7 @@ export function AccountSettingsScreen() {
           ) : null}
           {totp.data?.status === "inactive" ? (
             <>
-              <Text className="text-base text-neutral-700">
+              <Text className="text-base text-foreground">
                 Dodaj ten sekret w aplikacji uwierzytelniającej, a potem wpisz
                 wygenerowany kod.
               </Text>
@@ -442,14 +442,14 @@ export function AccountSettingsScreen() {
             </>
           ) : null}
           {totp.data?.status === "unavailable" || totp.isError ? (
-            <Text className="text-sm text-red-600">
+            <Text className="text-sm text-destructive">
               Ustawienia MFA są chwilowo niedostępne.
             </Text>
           ) : null}
         </View>
 
         <View className="gap-3">
-          <Text className="text-lg font-semibold text-neutral-950">
+          <Text className="text-lg font-semibold text-foreground">
             Zmiana hasła
           </Text>
           <TextField

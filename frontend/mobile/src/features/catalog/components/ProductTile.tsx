@@ -42,10 +42,10 @@ export function ProductTile({ product, onPress }: ProductTileProps) {
         formattedPrice ? t("card.fromPrice", { price: formattedPrice }) : ""
       }`}
       accessibilityRole="button"
-      className="flex-1 rounded-xl border border-neutral-200 bg-white p-3 shadow-xs active:opacity-90"
+      className="flex-1 rounded-xl border border-border bg-card p-3 shadow-xs active:opacity-90"
       onPress={onPress}
     >
-      <View className="aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-neutral-100">
+      <View className="aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-muted">
         {imageUrl ? (
           <Image
             accessibilityLabel={imageAlt}
@@ -55,7 +55,7 @@ export function ProductTile({ product, onPress }: ProductTileProps) {
             source={{ uri: imageUrl }}
           />
         ) : (
-          <Text className="text-xs uppercase tracking-wider text-neutral-400">
+          <Text className="text-xs uppercase tracking-wider text-muted-foreground">
             Olivin
           </Text>
         )}
@@ -63,13 +63,13 @@ export function ProductTile({ product, onPress }: ProductTileProps) {
 
       <View className="mt-3 gap-1">
         <Text
-          className="text-base font-medium text-neutral-900"
+          className="text-base font-medium text-foreground"
           numberOfLines={2}
         >
           {product.name}
         </Text>
         {formattedPrice && (
-          <Text className="text-sm font-semibold text-brand-600">
+          <Text className="text-sm font-semibold text-foreground">
             {t("card.fromPrice", { price: formattedPrice })}
           </Text>
         )}

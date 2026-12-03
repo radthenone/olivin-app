@@ -13,10 +13,10 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: "border-primary bg-primary",
-        secondary: "border-neutral-200 bg-neutral-100",
-        outline: "border-neutral-300 bg-transparent",
+        secondary: "border-border bg-muted",
+        outline: "border-input bg-transparent",
         ghost: "border-transparent bg-transparent",
-        destructive: "border-red-600 bg-red-600",
+        destructive: "border-destructive bg-destructive",
       },
       size: {
         sm: "h-10 px-3",
@@ -43,10 +43,10 @@ export const buttonTextVariants = cva("font-medium", {
   variants: {
     variant: {
       primary: "text-primary-foreground",
-      secondary: "text-neutral-950",
-      outline: "text-neutral-950",
-      ghost: "text-neutral-950",
-      destructive: "text-white",
+      secondary: "text-foreground",
+      outline: "text-foreground",
+      ghost: "text-foreground",
+      destructive: "text-destructive-foreground",
     },
     size: {
       sm: "text-sm",

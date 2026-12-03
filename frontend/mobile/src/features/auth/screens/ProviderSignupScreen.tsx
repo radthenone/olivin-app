@@ -53,7 +53,7 @@ export function ProviderSignupScreen() {
       subtitle="Zakładasz konto przez zewnętrznego dostawcę. Potwierdź adres email i zaakceptuj wymagane zgody."
       footer={
         <Text
-          className="text-center text-base text-neutral-950 underline"
+          className="text-center text-base text-foreground underline"
           onPress={() => auth.logout.mutate()}
         >
           Anuluj

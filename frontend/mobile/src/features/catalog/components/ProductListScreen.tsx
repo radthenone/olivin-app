@@ -57,7 +57,7 @@ export function ProductListScreen() {
   }
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-background">
       <FlatList
         contentContainerStyle={{ padding: 16, gap: 16 }}
         columnWrapperStyle={{ gap: 16 }}
@@ -81,17 +81,17 @@ export function ProductListScreen() {
         }
         ListHeaderComponent={
           <View className="mb-2 gap-1">
-            <Text className="text-2xl font-semibold text-brand-600">
+            <Text className="text-2xl font-semibold text-foreground">
               {t("list.title")}
             </Text>
-            <Text className="text-sm text-neutral-600">
+            <Text className="text-sm text-muted-foreground">
               {t("list.description")}
             </Text>
           </View>
         }
         ListEmptyComponent={
           <View className="items-center justify-center p-8">
-            <Text className="text-base text-neutral-500">
+            <Text className="text-base text-muted-foreground">
               {t("list.empty")}
             </Text>
           </View>
