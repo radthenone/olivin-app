@@ -19,6 +19,8 @@ export const DEFAULT_MOBILE_THEME: MobileTheme = "dark";
  *     theme: Motyw do ustawienia, `"light"` albo `"dark"`.
  */
 export function setMobileTheme(theme: MobileTheme): void {
+  // Statyczny render web (expo export) działa w Node, gdzie NativeWind rzuca błąd.
+  if (typeof window === "undefined") return;
   colorScheme.set(theme);
 }
 
@@ -31,7 +33,9 @@ export function setMobileTheme(theme: MobileTheme): void {
  * Returns:
  *     Motyw ustawiony po przełączeniu.
  */
-export function toggleMobileTheme(current: MobileTheme | undefined): MobileTheme {
+export function toggleMobileTheme(
+  current: MobileTheme | undefined,
+): MobileTheme {
   const next: MobileTheme = current === "light" ? "dark" : "light";
   setMobileTheme(next);
   return next;

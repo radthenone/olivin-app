@@ -76,9 +76,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
             <View
               key={index}
               className={`h-2 rounded-full transition-all ${
-                index === activeIndex
-                  ? "w-6 bg-primary"
-                  : "w-2 bg-border"
+                index === activeIndex ? "w-6 bg-primary" : "w-2 bg-border"
               }`}
             />
           ))}
