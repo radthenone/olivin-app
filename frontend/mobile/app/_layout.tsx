@@ -26,7 +26,7 @@ configureMobileApi();
 // Motyw ustawiamy w module, zanim wyrenderuje się pierwszy ekran. Splash trzymamy
 // do czasu załadowania fontów marki (#494).
 setMobileTheme(DEFAULT_MOBILE_THEME);
-SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 /**
  * Główny layout aplikacji.
@@ -37,6 +37,8 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     "Playfair Display": require("../assets/fonts/PlayfairDisplay-Italic.ttf"),
+    // shortcut: jeden plik zmienny — Android ignoruje fontWeight własnej rodziny;
+    // statyczne wagi Inter dodać, gdy test na urządzeniu to pokaże.
     Inter: require("../assets/fonts/Inter.ttf"),
   });
   const { colorScheme } = useColorScheme();

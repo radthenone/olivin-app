@@ -44,7 +44,7 @@ export function AuthShell({
       >
         <View className={cn("gap-7", className)}>
           <View className="gap-2">
-            <Text className="font-display text-3xl font-normal italic text-foreground">
+            <Text className="font-display text-3xl font-normal text-foreground">
               {title}
             </Text>
             <Text className="text-base leading-6 text-muted-foreground">

@@ -57,7 +57,7 @@ function ProfileCompletionForm({
     <Screen>
       <View className="flex-1 justify-center gap-6 web:mx-auto web:w-full web:max-w-md">
         <View className="gap-2">
-          <Text className="font-display text-3xl font-normal italic text-foreground">
+          <Text className="font-display text-3xl font-normal text-foreground">
             Uzupełnij profil
           </Text>
           <Text className="text-base leading-6 text-muted-foreground">

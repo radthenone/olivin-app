@@ -56,7 +56,7 @@ const colors = {
   },
   success: { 100: "#E3F3E8", 500: "#2E7D4F", 700: "#1F5A38" },
   warning: { 100: "#FBF0DA", 500: "#B57C13", 700: "#82590C" },
-  danger: { 100: "#F9E3E1", 500: "#B3352C", 700: "#83231C" },
+  danger: { 100: "#F9E3E1", 300: "#E56356", 500: "#B3352C", 700: "#83231C" },
   info: { 100: "#E2ECF6", 500: "#2C6395", 700: "#1D486E" },
 };
 
@@ -101,8 +101,9 @@ function semanticRoles(c, mode) {
     "muted-foreground": light ? c.neutral[600] : c.neutral[400],
     accent: light ? c.brand[50] : c.brand[900],
     "accent-foreground": light ? c.brand[800] : c.brand[200],
-    destructive: c.danger[500],
-    "destructive-foreground": c.neutral[0],
+    // Tekst błędu stoi na tle i karcie, więc w ciemnym motywie potrzebuje jaśniejszego kroku.
+    destructive: light ? c.danger[500] : c.danger[300],
+    "destructive-foreground": light ? c.neutral[0] : c.neutral[950],
     border: divider,
     // Ramka pola to granica kontrolki — wymaga 3:1 z tłem (WCAG 1.4.11).
     input: c.neutral[500],

@@ -93,7 +93,7 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
         <Text className="text-lg font-semibold text-foreground">
           {t("product.description")}
         </Text>
-        <Text className="text-base leading-relaxed text-foreground">
+        <Text className="text-base leading-relaxed text-muted-foreground">
           {product.description}
         </Text>
       </View>
