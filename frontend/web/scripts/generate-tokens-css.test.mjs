@@ -53,4 +53,24 @@ describe("buildTokensCss", () => {
     expect(css).toContain(`--color-brand-600: ${tokens.colors.brand[600]};`);
     expect(css).toContain(`--radius-md: ${tokens.borderRadius.md};`);
   });
+
+  test("binds display and body faces to next/font variables", () => {
+    const css = buildTokensCss(tokens);
+
+    expect(css).toContain(
+      `--font-display: var(--font-playfair-display, ${tokens.fontFamily.display.join(", ")});`,
+    );
+    expect(css).toContain(
+      `--font-body: var(--font-inter, ${tokens.fontFamily.body.join(", ")});`,
+    );
+  });
+
+  test("emits the hero display size with its line height", () => {
+    const css = buildTokensCss(tokens);
+
+    expect(css).toContain(`--text-display: ${tokens.fontSize.display[0]};`);
+    expect(css).toContain(
+      `--text-display--line-height: ${tokens.fontSize.display[1]};`,
+    );
+  });
 });

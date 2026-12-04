@@ -19,6 +19,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const outputPath = join(here, "..", "app", "tokens.css");
 
 /**
+ * Zmienne, pod którymi `next/font` wystawia krój na `<html>` (ustawia je
+ * `app/[locale]/layout.tsx`). Stos z pakietu zostaje zapasem, gdy zmiennej brak.
+ */
+const WEB_FONT_VARIABLES = {
+  display: "--font-playfair-display",
+  body: "--font-inter",
+};
+
+/**
  * Wypisuje role jednego trybu jako zmienne CSS bez prefiksu `--color-`.
  *
  * Args:
@@ -47,7 +56,11 @@ export function buildTokensCss(palette) {
   }
 
   for (const [name, stack] of Object.entries(palette.fontFamily)) {
-    lines.push(`  --font-${name}: ${stack.join(", ")};`);
+    const families = stack.join(", ");
+    const face = WEB_FONT_VARIABLES[name];
+    lines.push(
+      `  --font-${name}: ${face ? `var(${face}, ${families})` : families};`,
+    );
   }
 
   for (const [name, [size, lineHeight]] of Object.entries(palette.fontSize)) {
