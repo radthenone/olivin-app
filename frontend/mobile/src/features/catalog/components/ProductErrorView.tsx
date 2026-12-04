@@ -24,7 +24,7 @@ export function ProductErrorView({ onRetry, error }: ProductErrorViewProps) {
           ? t("error.network")
           : t("error.general")}
       </Text>
-      <Button onPress={onRetry} variant="primary">
+      <Button onPress={onRetry} variant="default">
         {t("error.retry")}
       </Button>
     </View>
