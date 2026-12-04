@@ -11,6 +11,7 @@ import {
   SafeAreaProvider,
   initialWindowMetrics,
 } from "react-native-safe-area-context";
+import { PortalHost } from "@rn-primitives/portal";
 import { queryClient } from "@core/query/query-client";
 import { AuthProvider, useAuthContext } from "@core/auth/auth.provider";
 import { SafeView } from "@ui/layout/SafeView";
@@ -104,8 +105,14 @@ function RootNavigator() {
     </Stack>
   );
 
+  // PortalHost na końcu korzenia: tu renderują się Dialog i Select (RNR).
   if (Platform.OS === "web") {
-    return stack;
+    return (
+      <>
+        {stack}
+        <PortalHost />
+      </>
+    );
   }
 
   return (
@@ -114,6 +121,7 @@ function RootNavigator() {
       style={{ backgroundColor: roles.background }}
     >
       {stack}
+      <PortalHost />
     </SafeView>
   );
 }
