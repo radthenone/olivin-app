@@ -95,6 +95,9 @@ function semanticRoles(c, mode) {
     "popover-foreground": text,
     primary,
     "primary-foreground": primaryText,
+    // Hover i aktywny stan: na ciemnym tle jaśniejszy oliwin, na jasnym ciemniejszy (style.md).
+    "primary-hover": light ? c.olivine[800] : c.olivine[400],
+    highlight: light ? c.olivine[700] : c.olivine[300],
     secondary: subtle,
     "secondary-foreground": text,
     muted: subtle,
@@ -152,6 +155,8 @@ const fontSize = {
   "3xl": ["30px", "38px"],
   "4xl": ["36px", "44px"],
   "5xl": ["48px", "56px"],
+  // Wordmark hero na stronie głównej web (≥ 1024 px), spec #496.
+  display: ["76px", "76px"],
 };
 
 const fontWeight = {

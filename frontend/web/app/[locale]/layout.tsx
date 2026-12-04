@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter, Playfair_Display } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import {
   getMessages,
@@ -15,6 +16,22 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import "../globals.css";
 import { Providers } from "./providers";
+
+// Kroje z `@olivin/tokens` ładuje next/font. Zmienne trafiają na <html>, a
+// tokens.css czyta je przez `var(--font-…)`. Latin-ext to polskie znaki.
+// Playfair w tym sklepie występuje tylko kursywą (style.md, Typografia).
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin", "latin-ext"],
+  style: "italic",
+  variable: "--font-playfair-display",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 type LocaleLayoutProps = {
   children: React.ReactNode;
@@ -57,8 +74,13 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const messages = await getMessages();
 
+  // Ciemny motyw jest domyślny: klasa `dark` na <html> przełącza role z tokens.css,
+  // a jasny działa po jej zdjęciu.
   return (
-    <html lang={locale}>
+    <html
+      lang={locale}
+      className={`dark ${playfairDisplay.variable} ${inter.variable}`}
+    >
       <body className="font-body antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
