@@ -2,6 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import type { PaginatedProductListList } from "@olivin/api/generated/apps/schemas";
 import type { ProductsListFilters } from "@olivin/features/catalog";
 import { getActiveLocale } from "@core/i18n";
+import { useDeliveryCountry } from "@features/delivery-country/use-delivery-country";
 import { mobileCatalogClient } from "../services/catalog.service";
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -33,6 +34,7 @@ export function useCatalogProductsInfinite(
   filters: Omit<ProductsListFilters, "page"> = {},
 ) {
   const locale = getActiveLocale();
+  const { currency } = useDeliveryCountry();
 
   return useInfiniteQuery<
     PaginatedProductListList | null,
@@ -45,12 +47,17 @@ export function useCatalogProductsInfinite(
     ],
     number
   >({
-    queryKey: ["catalog", "products", { locale, ...filters }] as const,
+    queryKey: [
+      "catalog",
+      "products",
+      { locale, ...filters, currency },
+    ] as const,
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
       return mobileCatalogClient.fetchProductsList(
         {
           ...filters,
+          currency,
           page: pageParam,
           pageSize: filters.pageSize ?? DEFAULT_PAGE_SIZE,
         },

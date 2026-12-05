@@ -85,24 +85,51 @@ export async function saveProfileDeliveryCountry(
   });
 }
 
+/**
+ * Lokalny zapis kraju dostawy, z którego korzysta synchronizacja po zalogowaniu (ADR 0035, #366).
+ *
+ * Web trzyma kraj w ciasteczku, aplikacja mobilna w SecureStore. Oba miejsca
+ * implementują ten sam kontrakt.
+ */
+export type DeliveryCountryStorage = {
+  read(): Promise<DeliveryCountry | null>;
+  write(country: DeliveryCountry): Promise<void>;
+};
+
+/** Adapter ciasteczka dla webu; domyślny w `syncDeliveryCountryOnLogin`. */
+export const cookieDeliveryCountryStorage: DeliveryCountryStorage = {
+  async read() {
+    return readDeliveryCountryCookie();
+  },
+  async write(country) {
+    saveDeliveryCountryCookie(country);
+  },
+};
+
 export type SyncDeliveryCountryResult = {
   country: DeliveryCountry | null;
+  /** `profile` — kraj z profilu, `cookie` — kraj z lokalnego zapisu, `none` — brak kraju. */
   source: "profile" | "cookie" | "none";
 };
 
 /**
- * Synchronizuje kraj dostawy po zalogowaniu klienta (ADR 0035, #363).
+ * Synchronizuje kraj dostawy po zalogowaniu klienta (ADR 0035, #363, #366).
  *
  * Reguły:
- * - Jeśli profil klienta zawiera zapisany kraj dostawy, nadpisuje ciasteczko w przeglądarce.
- * - Jeśli profil jest pusty, przejmuje aktualną wartość z ciasteczka (jeśli istnieje).
+ * - Jeśli profil klienta zawiera zapisany kraj dostawy, nadpisuje lokalny zapis.
+ * - Jeśli profil jest pusty, przejmuje lokalny zapis (jeśli istnieje).
  * - Błędy komunikacji z API profilu nie przerywają logowania.
+ *
+ * Args:
+ *     storage: Adapter lokalnego zapisu; domyślnie ciasteczko przeglądarki.
  *
  * Returns:
  *     Obiekt z ustalonym krajem dostawy i źródłem ('profile', 'cookie' lub 'none').
  */
-export async function syncDeliveryCountryOnLogin(): Promise<SyncDeliveryCountryResult> {
-  const currentCookie = readDeliveryCountryCookie();
+export async function syncDeliveryCountryOnLogin(
+  storage: DeliveryCountryStorage = cookieDeliveryCountryStorage,
+): Promise<SyncDeliveryCountryResult> {
+  const storedCountry = await storage.read().catch(() => null);
 
   try {
     const profile = await fetchOwnProfile();
@@ -110,23 +137,23 @@ export async function syncDeliveryCountryOnLogin(): Promise<SyncDeliveryCountryR
     const profileCountry = profile?.deliveryCountry;
 
     if (profileCountry && isEuDeliveryCountry(profileCountry)) {
-      saveDeliveryCountryCookie(profileCountry);
+      await storage.write(profileCountry).catch(() => undefined);
       return { country: profileCountry, source: "profile" };
     }
 
-    if (currentCookie && profile?.id) {
+    if (storedCountry && profile?.id) {
       try {
         await customersProfilePartialUpdate(profile.id, {
-          deliveryCountry: currentCookie,
+          deliveryCountry: storedCountry,
         });
       } catch {
-        // Błąd zapisu profilu nie cofa wyboru w ciasteczku
+        // Błąd zapisu profilu nie cofa lokalnego wyboru
       }
-      return { country: currentCookie, source: "cookie" };
+      return { country: storedCountry, source: "cookie" };
     }
   } catch {
     // Niepowodzenie pobrania profilu nie powinno blokować zalogowania
   }
 
-  return { country: currentCookie ?? null, source: "none" };
+  return { country: storedCountry ?? null, source: "none" };
 }

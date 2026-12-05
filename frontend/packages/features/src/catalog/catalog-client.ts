@@ -80,6 +80,8 @@ export type ProductsListFilters = {
   priceMax?: number;
   search?: string;
   ordering?: string;
+  /** Waluta cen z `?currency=`; brak oznacza PLN (ADR 0019). */
+  currency?: CatalogCurrency;
 };
 
 export type CatalogClientOptions = {
@@ -223,6 +225,7 @@ export function createCatalogClient(
         ...(params.priceMax !== undefined ? { priceMax: params.priceMax } : {}),
         ...(params.search ? { search: params.search } : {}),
         ...(params.ordering ? { ordering: params.ordering } : {}),
+        ...(params.currency ? { currency: params.currency } : {}),
       };
 
       // 400 oznacza niepoprawny filtr: pusty wynik zamiast błędu strony.

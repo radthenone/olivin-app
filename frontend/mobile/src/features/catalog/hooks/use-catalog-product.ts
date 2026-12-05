@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ProductDetail } from "@olivin/api/generated/apps/schemas";
 import { isCatalogSlug } from "@olivin/features/catalog";
 import { getActiveLocale } from "@core/i18n";
+import { useDeliveryCountry } from "@features/delivery-country/use-delivery-country";
 import { mobileCatalogClient } from "../services/catalog.service";
 
 /**
@@ -12,16 +13,17 @@ import { mobileCatalogClient } from "../services/catalog.service";
  */
 export function useCatalogProduct(slug?: string) {
   const locale = getActiveLocale();
+  const { currency } = useDeliveryCountry();
   const isValidSlug = typeof slug === "string" && isCatalogSlug(slug);
 
   return useQuery<ProductDetail | null, Error>({
-    queryKey: ["catalog", "product", slug, { locale }] as const,
+    queryKey: ["catalog", "product", slug, { locale, currency }] as const,
     enabled: isValidSlug,
     queryFn: async () => {
       if (!slug || !isCatalogSlug(slug)) {
         return null;
       }
-      return mobileCatalogClient.fetchProduct(slug, locale);
+      return mobileCatalogClient.fetchProduct(slug, locale, currency);
     },
   });
 }

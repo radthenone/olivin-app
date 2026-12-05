@@ -302,6 +302,7 @@
       "SI": "Słowenia",
       "SE": "Szwecja"
     },
-    "saveError": "Nie udało się zapisać kraju dostawy w profilu."
+    "saveError": "Nie udało się zapisać kraju dostawy w profilu.",
+    "close": "Zamknij"
   }
 }
