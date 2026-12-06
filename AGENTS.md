@@ -15,7 +15,7 @@
 - **Overlay:** `.ai/project.md` przez `get_overlay` — pierwszeństwo przed bundlami.
 - **Komendy:** brak sekcji `## Komendy` w `.ai/project.md` — użyj `task --list`, jeśli jest Taskfile
 - **Bundle:** `backend`, `frontend`, `architecture`, `infra`, `devops`, `payments`, `full`
-- **Moduły (26):** `core:repo-first`, `core:language-pl`, `core:external-knowledge`, `core:tooling-rtk`, `arch:docker-structure`, `arch:taskfile`, `arch:ci-cd`, `arch:monorepo-layout`, `arch:fe-be-separation`, `stack:django-drf`, `stack:django-drf:structure`, `stack:django-drf:backend-standard`, `stack:django-drf:backend-instructions`, `stack:react`, `stack:react:modern`, `stack:frontend:ui-structure`, `stack:expo-router`, `stack:expo-router:structure`, `stack:expo-router:frontend-instructions`, `stack:expo-router:mobile-native`, `stack:expo-router:testing`, `pattern:capability-provider`, `pattern:webhooks`, `core:typing-python`, `core:typing-typescript`, `arch:api-contract`
+- **Moduły (27):** `core:repo-first`, `core:language-pl`, `core:external-knowledge`, `core:tooling-rtk`, `arch:docker-structure`, `arch:taskfile`, `arch:ci-cd`, `arch:monorepo-layout`, `arch:fe-be-separation`, `stack:django-drf`, `stack:django-drf:structure`, `stack:django-drf:backend-standard`, `stack:django-drf:backend-instructions`, `stack:react`, `stack:react:modern`, `stack:frontend:ui-structure`, `arch:design-link`, `stack:expo-router`, `stack:expo-router:structure`, `stack:expo-router:frontend-instructions`, `stack:expo-router:mobile-native`, `stack:expo-router:testing`, `pattern:capability-provider`, `pattern:webhooks`, `core:typing-python`, `core:typing-typescript`, `arch:api-contract`
 
 ### Mapowanie komend kita
 
@@ -135,6 +135,9 @@ Wyjście (odpowiedzi, statusy, prompty dla subagentów, hand-backi) idzie w jęz
 | `compact` | **Cursor only** — alias Summarize; nie Claude/Codex | kit → `.cursor/skills/compact/` |
 | `kit-project-begin` | Po `kit-ai install`: pytania o projekt → Profil + `.ai/project.md` → reload | kit |
 | `kit-project-edit` | Jedna zmiana konfiguracji albo odstępstwo od modułu w `.ai/project.md` | kit |
+| `design-link` | Jeden przebieg: artefakty designu → `.ai/design.json` i linki zwrotne do repo (wymaga klienta Claude z MCP artefaktów) | kit |
+| `design-audit` | Porównanie kodu z artefaktami designu → trzy listy z akcjami i raport `docs/design/audit.md` (wymaga klienta Claude z MCP artefaktów; bez niego tylko kod i spece) | kit |
+| `design-spec` | `design-spec <N>`: plansza i widok z `.ai/design.json` → spec `docs/design/<N>.md` zwykłym PR-em, po merge'u issue na `ready-for-agent` (wymaga klienta Claude z MCP artefaktów) | kit |
 | `git-*` | `git-start`, `git-check`, `git-commit`, `git-end` | kit |
 | `review-*` | `review-backend`, `review-bugbot` | kit + Cursor |
 | `subagent-*` | `subagent-backend` | kit |
