@@ -7,12 +7,16 @@ export type { AvailabilityCategory } from "./availability";
 export * from "./server";
 
 export {
+  cookieDeliveryCountryStorage,
   readDeliveryCountryCookie,
   saveDeliveryCountryCookie,
   saveProfileDeliveryCountry,
   syncDeliveryCountryOnLogin,
 } from "./profile-delivery-country";
-export type { SyncDeliveryCountryResult } from "./profile-delivery-country";
+export type {
+  DeliveryCountryStorage,
+  SyncDeliveryCountryResult,
+} from "./profile-delivery-country";
 
 export {
   VARIANT_ATTRIBUTE_NAMES,

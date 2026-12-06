@@ -194,3 +194,37 @@ describe("catalog client (public transport without session)", () => {
     expect((error as CatalogError).isNetworkError).toBe(true);
   });
 });
+
+describe("catalog list currency (delivery country, #366)", () => {
+  const baseUrl = "https://catalog.example.com";
+
+  test("fetchProductsList sends the currency query param when set", async () => {
+    let capturedUrl: URL | undefined;
+    const fetchFn = async (input: RequestInfo | URL) => {
+      capturedUrl = new URL(String(input), baseUrl);
+      return new Response(JSON.stringify({ count: 0, results: [] }), {
+        status: 200,
+      });
+    };
+
+    const client = createCatalogClient({ baseUrl, fetch: fetchFn });
+    await client.fetchProductsList({ currency: "EUR" }, "pl");
+
+    expect(capturedUrl?.searchParams.get("currency")).toBe("EUR");
+  });
+
+  test("fetchProductsList omits the currency query param when not set", async () => {
+    let capturedUrl: URL | undefined;
+    const fetchFn = async (input: RequestInfo | URL) => {
+      capturedUrl = new URL(String(input), baseUrl);
+      return new Response(JSON.stringify({ count: 0, results: [] }), {
+        status: 200,
+      });
+    };
+
+    const client = createCatalogClient({ baseUrl, fetch: fetchFn });
+    await client.fetchProductsList({ page: 1 }, "pl");
+
+    expect(capturedUrl?.searchParams.has("currency")).toBe(false);
+  });
+});

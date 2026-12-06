@@ -1,7 +1,16 @@
-import { createContext, useContext, type PropsWithChildren } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  type PropsWithChildren,
+} from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth, useLogin, useLogout } from "@olivin/features/auth";
 import { accountQueryKeys } from "@features/account/constants/account-query-keys";
+import {
+  syncDeliveryCountryWithProfile,
+  useDeliveryCountryStore,
+} from "@features/delivery-country/delivery-country.store";
 
 type AuthContextValue = ReturnType<typeof useAuth> & {
   login: ReturnType<typeof useLogin>;
@@ -28,6 +37,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
       queryClient.removeQueries({ queryKey: accountQueryKeys.all });
     },
   });
+
+  // Kraj dostawy (#366): zalogowany dostaje kraj z profilu, gość zapamiętany lokalnie.
+  const isAuthenticated = auth.isAuthenticated;
+  useEffect(() => {
+    if (isAuthenticated) {
+      void syncDeliveryCountryWithProfile();
+    } else {
+      void useDeliveryCountryStore.getState().hydrate();
+    }
+  }, [isAuthenticated]);
 
   return (
     <AuthContext.Provider value={{ ...auth, login, logout }}>
