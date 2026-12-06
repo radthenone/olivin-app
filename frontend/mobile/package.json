@@ -85,7 +85,7 @@
     "expo-device-hub": "^0.15.3",
     "prettier": "^3.9.10",
     "typescript": "~6.0.3",
-    "ws": "^8.22.2"
+    "ws": "^8.23.1"
   },
   "private": true
 }
