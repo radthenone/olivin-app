@@ -42,6 +42,28 @@ def _stripe_event(event_type: str, obj: dict) -> bytes:
     ).encode()
 
 
+class TestStripeApiVersion:
+    """Wersja API Stripe jest przypięta w kodzie, nie w SDK."""
+
+    def test_client_is_created_with_pinned_api_version(self):
+        """Klient Stripe dostaje przypiętą wersję API, a nie domyślną z SDK."""
+        client = MagicMock()
+        client.v1.payment_intents.create.return_value = MagicMock(
+            id="pi_1", client_secret="cs_1"
+        )
+        with patch("stripe.StripeClient", return_value=client) as client_class:
+            StripeProvider("sk_test", SECRET).create_intent(
+                amount=1000,
+                currency="PLN",
+                reference="ORD-1",
+                idempotency_key="key-1",
+            )
+
+        client_class.assert_called_once_with(
+            "sk_test", stripe_version="2026-10-28.endive"
+        )
+
+
 class TestStripe:
     """Adapter operatora płatności Stripe."""
 
