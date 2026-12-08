@@ -12,6 +12,9 @@ from core.integrations.payments.base import (
     ProviderEvent,
 )
 
+# Wersja API Stripe przypięta w kodzie: bump SDK nie zmienia jej po cichu.
+STRIPE_API_VERSION: str = "2026-10-28.endive"
+
 # Zdarzenia Stripe, na które sklep reaguje; pozostałe zapisuje i pomija.
 _EVENT_KINDS = {
     "payment_intent.succeeded": EventKind.PAYMENT_SUCCEEDED,
@@ -135,7 +138,7 @@ class StripeProvider:
                 "Brak klucza Stripe — ustaw STRIPE_SECRET_KEY albo wybierz innego "
                 "dostawcę przez PAYMENT_PROVIDER."
             )
-        return stripe.StripeClient(self.api_key)
+        return stripe.StripeClient(self.api_key, stripe_version=STRIPE_API_VERSION)
 
 
 def _intent_id_of(obj: dict) -> str:
