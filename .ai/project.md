@@ -13,7 +13,6 @@
 | Znaczenie pojęcia domenowego                          | `CONTEXT.md`                            |
 | Dlaczego zdecydowano tak, a nie inaczej               | `docs/adr/`                             |
 | Co ma powstać                                         | zgłoszenia na trackerze                 |
-| Wzorzec implementacji sklepu (referencja, nie prawda) | `backend/src/_temp/`, `frontend/_temp/` |
 
 ## Codegen
 
