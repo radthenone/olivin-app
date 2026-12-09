@@ -116,6 +116,7 @@ class TestOrderStatusChangeNotifies:
 
 
 @pytest.mark.django_db
+@pytest.mark.s3
 class TestDocumentReadyNotifies:
     """Wystawienie dokumentu sprzedaży wysyła powiadomienie."""
 
@@ -159,6 +160,7 @@ class TestDocumentReadyNotifies:
 
 
 @pytest.mark.django_db
+@pytest.mark.s3
 class TestCouponPaidOrderNotifiesOnce:
     """Zamówienie opłacone kuponem powiadamia raz."""
 
@@ -199,6 +201,7 @@ class TestCouponPaidOrderNotifiesOnce:
 
 
 @pytest.mark.django_db
+@pytest.mark.s3
 class TestWebhookDoesNotDuplicateNotification:
     """Webhook płatności nie dubluje powiadomienia."""
 
