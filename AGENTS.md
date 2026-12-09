@@ -13,7 +13,7 @@
 - **Codegen:** `orval` (efektywny; para backend + klient: tak)
 - **Klienci:** `claude,codex,vscode,antigravity,opencode` → `claude`, `codex`, `vscode`, `antigravity`, `opencode`
 - **Overlay:** `.ai/project.md` przez `get_overlay` — pierwszeństwo przed bundlami.
-- **Komendy:** brak sekcji `## Komendy` w `.ai/project.md` — użyj `task --list`, jeśli jest Taskfile
+- **Komendy:** test-fast backend: `task test:backend-fast -- <ścieżki>`; test-full backend: `task test:backend-local -- -n auto`
 - **Bundle:** `backend`, `frontend`, `architecture`, `infra`, `devops`, `payments`, `full`
 - **Moduły (27):** `core:repo-first`, `core:language-pl`, `core:external-knowledge`, `core:tooling-rtk`, `arch:docker-structure`, `arch:taskfile`, `arch:ci-cd`, `arch:monorepo-layout`, `arch:fe-be-separation`, `stack:django-drf`, `stack:django-drf:structure`, `stack:django-drf:backend-standard`, `stack:django-drf:backend-instructions`, `stack:react`, `stack:react:modern`, `stack:frontend:ui-structure`, `arch:design-link`, `stack:expo-router`, `stack:expo-router:structure`, `stack:expo-router:frontend-instructions`, `stack:expo-router:mobile-native`, `stack:expo-router:testing`, `pattern:capability-provider`, `pattern:webhooks`, `core:typing-python`, `core:typing-typescript`, `arch:api-contract`
 
