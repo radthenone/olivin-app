@@ -12,6 +12,7 @@ export const accountQueryKeys = {
   security: () => [...accountQueryKeys.all, "security"] as const,
   totpAuthenticator: () =>
     [...accountQueryKeys.security(), "totp-authenticator"] as const,
+  totpSetup: () => [...accountQueryKeys.security(), "totp-setup"] as const,
   addresses: () => [...accountQueryKeys.all, "addresses"] as const,
   address: (id: string) => [...accountQueryKeys.addresses(), id] as const,
 };

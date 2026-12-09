@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Linking, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { z } from "zod";
 import { useAuthContext } from "@core/auth/auth.provider";
@@ -18,7 +18,10 @@ import { useCurrentProfile } from "../hooks/use-current-profile";
 import { useDeactivateTotp } from "../hooks/use-deactivate-totp";
 import { useRequestEmailChange } from "../hooks/use-request-email-change";
 import { useSaveProfile } from "../hooks/use-save-profile";
-import { useTotpAuthenticator } from "../hooks/use-totp-authenticator";
+import {
+  useTotpAuthenticator,
+  useTotpSetup,
+} from "../hooks/use-totp-authenticator";
 
 const emailChangeSchema = z.object({
   email: z.email("Podaj poprawny adres email."),
@@ -43,13 +46,21 @@ function getApiErrorMessage(error: unknown): string | null {
   return responseData?.errors?.[0]?.message ?? null;
 }
 
-function FieldRow({ label, value }: { label: string; value?: string | null }) {
+function FieldRow({
+  label,
+  value,
+  selectable = false,
+}: {
+  label: string;
+  value?: string | null;
+  selectable?: boolean;
+}) {
   return (
     <View className="gap-1 border-b border-border py-3">
       <Text className="text-xs font-medium uppercase text-muted-foreground">
         {label}
       </Text>
-      <Text className="text-base text-foreground">
+      <Text className="text-base text-foreground" selectable={selectable}>
         {value || "Brak danych"}
       </Text>
     </View>
@@ -231,6 +242,10 @@ export function AccountSettingsScreen() {
   const auth = useAuthContext();
   const profile = useCurrentProfile();
   const totp = useTotpAuthenticator();
+  const [isConfiguringMfa, setIsConfiguringMfa] = useState(false);
+  const totpSetup = useTotpSetup(
+    isConfiguringMfa && totp.data?.status === "inactive",
+  );
   const activateTotp = useActivateTotp();
   const deactivateTotp = useDeactivateTotp();
   const changePassword = useChangePassword();
@@ -248,6 +263,7 @@ export function AccountSettingsScreen() {
   );
   const [passwordSuccess, setPasswordSuccess] = useState(false);
 
+  const hasUsablePassword = auth.user?.has_usable_password !== false;
   const displayName =
     profile.data?.fullName || auth.user?.display || auth.user?.email;
 
@@ -271,6 +287,25 @@ export function AccountSettingsScreen() {
     });
   }
 
+  function handleCancelMfaSetup() {
+    setIsConfiguringMfa(false);
+    setMfaCode("");
+    setMfaFormError(null);
+  }
+
+  function handleOpenTotpApp(totpUrl?: string | null) {
+    if (!totpUrl) {
+      return;
+    }
+
+    setMfaFormError(null);
+    void Linking.openURL(totpUrl).catch(() => {
+      setMfaFormError(
+        "Nie znaleziono aplikacji 2FA — skopiuj sekret TOTP ręcznie.",
+      );
+    });
+  }
+
   function handleActivateTotp() {
     const parsed = setupMfaSchema.safeParse({ code: mfaCode });
 
@@ -283,13 +318,19 @@ export function AccountSettingsScreen() {
     activateTotp.mutate(parsed.data, {
       onSuccess: () => {
         setMfaCode("");
+        setIsConfiguringMfa(false);
       },
     });
   }
 
   function handleChangePassword() {
+    if (hasUsablePassword && !currentPassword.trim()) {
+      setPasswordFormError("Podaj aktualne hasło.");
+      return;
+    }
+
     const parsed = changePasswordSchema.safeParse({
-      currentPassword,
+      currentPassword: hasUsablePassword ? currentPassword : undefined,
       newPassword,
     });
 
@@ -312,7 +353,7 @@ export function AccountSettingsScreen() {
   }
 
   const inactiveTotpSetup =
-    totp.data?.status === "inactive" ? totp.data.setup : null;
+    totpSetup.data?.status === "setup" ? totpSetup.data.setup : null;
 
   return (
     <Screen>
@@ -386,7 +427,11 @@ export function AccountSettingsScreen() {
           <Text className="text-lg font-semibold text-foreground">
             MFA / TOTP
           </Text>
-          {totp.isLoading ? <Text>Sprawdzanie statusu MFA...</Text> : null}
+          {totp.isLoading ? (
+            <Text className="text-sm text-muted-foreground">
+              Sprawdzanie statusu MFA...
+            </Text>
+          ) : null}
           {totp.data?.status === "active" ? (
             <>
               <Text className="text-base text-foreground">
@@ -401,44 +446,96 @@ export function AccountSettingsScreen() {
               </Button>
             </>
           ) : null}
-          {totp.data?.status === "inactive" ? (
+          {totp.data?.status === "inactive" && !isConfiguringMfa ? (
             <>
-              <Text className="text-base text-foreground">
-                Dodaj ten sekret w aplikacji uwierzytelniającej, a potem wpisz
-                wygenerowany kod.
+              <Text className="text-base text-muted-foreground">
+                Uwierzytelnianie dwuskładnikowe (MFA) jest wyłączone.
               </Text>
-              <TotpQrCode uri={inactiveTotpSetup?.totp_url} />
-              <FieldRow label="Sekret TOTP" value={inactiveTotpSetup?.secret} />
-              <FieldRow label="URI TOTP" value={inactiveTotpSetup?.totp_url} />
-              <TextField
-                autoCapitalize="none"
-                editable={!activateTotp.isPending}
-                keyboardType="number-pad"
-                label="Kod z aplikacji"
-                onChangeText={(value) => {
-                  setMfaCode(value);
-                  setMfaFormError(null);
-                }}
-                onSubmitEditing={handleActivateTotp}
-                placeholder="123456"
-                returnKeyType="done"
-                value={mfaCode}
-              />
-              <ErrorMessage
-                message={
-                  mfaFormError ??
-                  (activateTotp.isError
-                    ? (getApiErrorMessage(activateTotp.error) ??
-                      "Nie udało się włączyć MFA.")
-                    : null)
-                }
-              />
               <Button
-                disabled={activateTotp.isPending}
-                onPress={handleActivateTotp}
+                onPress={() => {
+                  setMfaFormError(null);
+                  setIsConfiguringMfa(true);
+                }}
               >
-                {activateTotp.isPending ? "Włączanie..." : "Włącz MFA"}
+                Skonfiguruj MFA
               </Button>
+            </>
+          ) : null}
+          {totp.data?.status === "inactive" && isConfiguringMfa ? (
+            <>
+              {totpSetup.isLoading ? (
+                <Text className="text-sm text-muted-foreground">
+                  Pobieranie klucza konfiguracji...
+                </Text>
+              ) : null}
+              {inactiveTotpSetup ? (
+                <>
+                  <Text className="text-base text-foreground">
+                    Dodaj klucz w aplikacji uwierzytelniającej, a potem wpisz
+                    wygenerowany kod.
+                  </Text>
+                  <TotpQrCode uri={inactiveTotpSetup.totp_url} />
+                  <FieldRow
+                    label="Sekret TOTP"
+                    selectable
+                    value={inactiveTotpSetup.secret}
+                  />
+                  <Button
+                    onPress={() =>
+                      handleOpenTotpApp(inactiveTotpSetup.totp_url)
+                    }
+                    variant="outline"
+                  >
+                    Otwórz w aplikacji 2FA
+                  </Button>
+                  <TextField
+                    autoCapitalize="none"
+                    editable={!activateTotp.isPending}
+                    keyboardType="number-pad"
+                    label="Kod z aplikacji"
+                    onChangeText={(value) => {
+                      setMfaCode(value);
+                      setMfaFormError(null);
+                    }}
+                    onSubmitEditing={handleActivateTotp}
+                    placeholder="123456"
+                    returnKeyType="done"
+                    value={mfaCode}
+                  />
+                  <ErrorMessage
+                    message={
+                      mfaFormError ??
+                      (activateTotp.isError
+                        ? (getApiErrorMessage(activateTotp.error) ??
+                          "Nie udało się włączyć MFA.")
+                        : null)
+                    }
+                  />
+                  <Button
+                    disabled={activateTotp.isPending}
+                    onPress={handleActivateTotp}
+                  >
+                    {activateTotp.isPending ? "Włączanie..." : "Włącz MFA"}
+                  </Button>
+                  <Button
+                    disabled={activateTotp.isPending}
+                    onPress={handleCancelMfaSetup}
+                    variant="outline"
+                  >
+                    Anuluj
+                  </Button>
+                </>
+              ) : null}
+              {totpSetup.isError || totpSetup.data?.status === "unavailable" ? (
+                <>
+                  <Text className="text-sm text-destructive">
+                    Nie udało się pobrać konfiguracji MFA.
+                  </Text>
+                  <Button onPress={handleCancelMfaSetup} variant="outline">
+                    Anuluj
+                  </Button>
+                </>
+              ) : null}
             </>
           ) : null}
           {totp.data?.status === "unavailable" || totp.isError ? (
@@ -450,21 +547,23 @@ export function AccountSettingsScreen() {
 
         <View className="gap-3">
           <Text className="text-lg font-semibold text-foreground">
-            Zmiana hasła
+            {hasUsablePassword ? "Zmiana hasła" : "Ustaw hasło"}
           </Text>
-          <TextField
-            autoComplete="current-password"
-            editable={!changePassword.isPending}
-            label="Aktualne hasło"
-            onChangeText={(value) => {
-              setCurrentPassword(value);
-              setPasswordFormError(null);
-              setPasswordSuccess(false);
-            }}
-            placeholder="Aktualne hasło"
-            secureTextEntry
-            value={currentPassword}
-          />
+          {hasUsablePassword ? (
+            <TextField
+              autoComplete="current-password"
+              editable={!changePassword.isPending}
+              label="Aktualne hasło"
+              onChangeText={(value) => {
+                setCurrentPassword(value);
+                setPasswordFormError(null);
+                setPasswordSuccess(false);
+              }}
+              placeholder="Aktualne hasło"
+              secureTextEntry
+              value={currentPassword}
+            />
+          ) : null}
           <TextField
             autoComplete="new-password"
             editable={!changePassword.isPending}
@@ -483,19 +582,29 @@ export function AccountSettingsScreen() {
           <ErrorMessage
             message={
               passwordFormError ??
-              (changePassword.isError ? "Nie udało się zmienić hasła." : null)
+              (changePassword.isError
+                ? hasUsablePassword
+                  ? "Nie udało się zmienić hasła."
+                  : "Nie udało się ustawić hasła."
+                : null)
             }
           />
           {passwordSuccess ? (
             <Text className="text-sm text-green-700">
-              Hasło zostało zmienione.
+              {hasUsablePassword
+                ? "Hasło zostało zmienione."
+                : "Hasło zostało ustawione."}
             </Text>
           ) : null}
           <Button
             disabled={changePassword.isPending}
             onPress={handleChangePassword}
           >
-            {changePassword.isPending ? "Zapisywanie..." : "Zmień hasło"}
+            {changePassword.isPending
+              ? "Zapisywanie..."
+              : hasUsablePassword
+                ? "Zmień hasło"
+                : "Ustaw hasło"}
           </Button>
         </View>
 
