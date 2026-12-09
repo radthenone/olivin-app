@@ -2,6 +2,10 @@
 
 version: "3"
 
+vars:
+    # Pokrycie tylko w pełnych przebiegach; `addopts` w pyproject go nie włącza.
+    COV_ARGS: --cov=apps --cov=core --cov=common --cov-report=term-missing --cov-report=lcov:coverage/lcov.info --cov-report=html:coverage/html
+
 tasks:
     backend-build:
         desc: Zbuduj obraz backendu dla środowiska testowego
@@ -9,15 +13,32 @@ tasks:
             - docker-compose -f docker-compose.yml -f docker-compose.test.yml --profile test build olivin-django-test
 
     backend:
-        desc: Uruchom wszystkie testy backendu wraz z generowaniem pokrycia (default command z compose)
+        desc: Uruchom wszystkie testy backendu w kontenerze z pokryciem i progiem 60%
         cmds:
-            - docker-compose -f docker-compose.yml -f docker-compose.test.yml --profile test run --rm olivin-django-test
+            - docker-compose -f docker-compose.yml -f docker-compose.test.yml --profile test run --rm olivin-django-test pytest -q --cov=. --cov-report=xml --cov-report=html --cov-fail-under=60 {{.COV_ARGS}}
 
     backend-local:
         desc: Szybkie testy in-memory bez używania kontenerów Dockera (za pomocą uv). Uruchamia domyślnie wszystko poza integracyjnymi.
         dir: backend
         cmds:
-            - uv run pytest src/ -m "not integration" {{.CLI_ARGS}}
+            # Bez `src/`: pytest bierze `testpaths`, a ścieżka podana po `--` zawęża przebieg.
+            - uv run pytest -m "not integration" {{.COV_ARGS}} {{.CLI_ARGS}}
+
+    backend-fast:
+        desc: Testy in-memory równolegle (pytest-xdist), bez pokrycia — dla agentów i pracy lokalnej. Na słabym serwerze (nproc ≤ 2 albo RAM ≤ 8 GB) jeden proces.
+        dir: backend
+        vars:
+            # Na Windows zawsze `auto`: `nproc` istnieje tylko z Git Bash w PATH, a VPS nigdy nie jest Windowsem.
+            WORKERS:
+                sh: |
+                    {{if eq OS "windows"}}echo auto{{else}}
+                    cpus=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
+                    mem_kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null)
+                    if [ "$cpus" -le 2 ] || { [ -n "$mem_kb" ] && [ "$mem_kb" -le 8388608 ]; }; then echo 0; else echo auto; fi
+                    {{end}}
+        cmds:
+            # Bez `src/`: pytest bierze `testpaths`, a ścieżka podana po `--` zawęża przebieg.
+            - uv run pytest -m "not integration" -n {{.WORKERS}} --no-cov {{.CLI_ARGS}}
 
     backend-local-unit:
         desc: Szybkie testy in-memory - tylko testy jednostkowe

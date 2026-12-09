@@ -207,13 +207,9 @@ addopts = """
   --strict-markers
   --no-header
   --no-migrations
-  --cov=apps
-  --cov=core
-  --cov=common
-  --cov-report=term-missing
-  --cov-report=lcov:coverage/lcov.info
-  --cov-report=html:coverage/html
 """
+# Pokrycie włączają jawnie `task test:backend-local` i `task test:backend`
+# (`taskfiles/test.yml`), żeby szybkie przebiegi nie płaciły za pomiar.
 
 # Test environment variable to distinguish test settings in Django
 env = [

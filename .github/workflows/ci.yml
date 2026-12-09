@@ -68,7 +68,7 @@ jobs:
         run: task backend:schema:check
 
       - name: Backend tests
-        run: task test:backend-local -- src/ -m "not integration"
+        run: task test:backend-local -- src/ -m "not integration" -n auto
 
   frontend:
     name: Frontend
