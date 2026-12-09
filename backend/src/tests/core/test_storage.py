@@ -150,6 +150,7 @@ class TestStorageReadsAndWrites:
     @pytest.mark.parametrize(
         "storage_class", [ProductStorage, OriginalStorage, DocumentStorage]
     )
+    @pytest.mark.s3
     def test_write_and_read_return_same_content(self, storage_class):
         """Zapis i odczyt zwracają tę samą treść."""
         from django.core.files.base import ContentFile
@@ -201,6 +202,7 @@ class TestObjectUrl:
 
 
 @pytest.mark.django_db
+@pytest.mark.s3
 class TestSyncBuckets:
     """Bootstrap zakłada buckety i nakłada polityki — i niczego nie kasuje."""
 
@@ -325,3 +327,14 @@ class TestS3ProviderNeutralSettings:
 
         with pytest.raises(Exception, match="AWS_ACCESS_KEY_ID"):
             runpy.run_path(str(storage_path), run_name="__test_s3_settings__")
+
+
+class TestS3MarkerGuard:
+    """Bezpiecznik z `tests/conftest.py` dla testów bez markera `s3`."""
+
+    def test_s3_call_without_marker_fails_fast(self):
+        """Wywołanie API S3 bez markera pada od razu z instrukcją, bez sieci."""
+        from core.storage.bucket_manager import S3BucketManager
+
+        with pytest.raises(RuntimeError, match="markera `s3`"):
+            S3BucketManager().bucket_exists(PRODUCTS.name)

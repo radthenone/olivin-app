@@ -226,4 +226,5 @@ markers = [
     "unit: szybkie testy jednostkowe",
     "integration: testy integracyjne wymagające żywych usług",
     "slow: wolniejsze testy",
+    "s3: test dotyka storage — dostaje mock S3 (moto) z bucketami ADR 0025",
 ]

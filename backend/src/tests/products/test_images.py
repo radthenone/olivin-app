@@ -22,6 +22,9 @@ from apps.products.models.image import MAX_ORIGINAL_BYTES, validate_original_siz
 from core.storage.storages import ProductStorage
 from tests.factories.products import ProductVariantFactory, PublishedProductFactory
 
+# Zdjęcia: oryginał w `originals`, rendycje w `products`.
+pytestmark = pytest.mark.s3
+
 
 def make_png(width: int = 2000, height: int = 1000) -> ContentFile:
     """Mała fixture: jednolity prostokąt, tani do zapisania i do policzenia."""

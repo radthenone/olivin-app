@@ -224,6 +224,7 @@ class TestThrottling:
         )
 
     @pytest.mark.django_db
+    @pytest.mark.s3
     def test_anonymous_gets_429_when_exceeded(self, api_client: APIClient):
         """Podmieniamy stawkę, żeby nie wysyłać 61 żądań dla jednej asercji."""
 
@@ -280,6 +281,7 @@ class TestPermissions:
             status.HTTP_403_FORBIDDEN,
         )
 
+    @pytest.mark.s3
     def test_health_stays_open(self, api_client: APIClient):
         """Endpoint `health` zostaje otwarty."""
         response = cast(Response, api_client.get("/health/"))

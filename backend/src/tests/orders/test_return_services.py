@@ -815,6 +815,7 @@ class TestExchange:
 
 
 @pytest.mark.django_db
+@pytest.mark.s3
 class TestReturnNotifications:
     """Transakcyjne powiadomienie o zmianie stanu zgłoszenia."""
 
