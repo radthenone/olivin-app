@@ -78,6 +78,11 @@ Web: `task web:run` (dev, port 3000), `task web:build`, `task web:tokens` (regen
 
 Komendy w **bash** (Git Bash na Windowsie). Nie PowerShell.
 
+## Komendy
+
+- test-fast backend: `task test:backend-fast -- <ścieżki>`
+- test-full backend: `task test:backend-local -- -n auto`
+
 ## Docker (dev)
 
 `docker-compose.yml` definiuje **dziewięć** usług backendu (plus `olivin-web`):
@@ -118,7 +123,7 @@ Zmienne ładowane z `.env` oraz `.envs/dev/**` przez `dotenv:` w `Taskfile.yml` 
 Dotyczy pracy na zdalnym serwerze (VPS, np. Mikrus), a nie na lokalnej maszynie dewelopera. Rozpoznasz go po Linuksie bez desktopu z małymi zasobami (`nproc` ≤ 2 albo `free -g` ≤ 8 GB) albo po kontenerze LXC (`systemd-detect-virt` → `lxc`). Na takim serwerze mogą działać cudze usługi produkcyjne, które nie mogą paść.
 
 - **Nie** uruchamiaj: `docker compose up/build/run`, `task test:backend`, `test:backend-cmd`, `test:backend-watch`, `test:backend-integration`, `test:backend-build`, `task web:run` (`next dev`), `web:build`, `web:e2e`.
-- **Wolno**: `task test:backend-local`, `test:backend-local-unit`, `lints:backend:ruff:check`, `lints:backend:typecheck`, `lints:frontend:lint:check`, `lints:frontend:typecheck`, `db:migrations:check`, `backend:schema:check`.
+- **Wolno**: `task test:backend-local`, `test:backend-fast`, `test:backend-local-unit`, `lints:backend:ruff:check`, `lints:backend:typecheck`, `lints:frontend:lint:check`, `lints:frontend:typecheck`, `db:migrations:check`, `backend:schema:check`.
 - Resztę weryfikuje CI na GitHubie (ten sam zestaw bez Dockera + e2e) — push brancha i sprawdź checki PR.
 - Nie restartuj `dockerd` i nie czyść cudzych kontenerów ani obrazów (żadnego `docker system prune`).
 
@@ -299,7 +304,7 @@ Adaptery w **`core/integrations/`** — kurs kruszcu (`metal_rate/`, dostawca pr
 
 ## CI (`.github/workflows/ci.yml`)
 
-**Backend:** uv sync → Ruff → Pyrefly → `task db:migrations:check` → `task backend:schema:check` → `task test:backend-local -- src/ -m "not integration"`.
+**Backend:** uv sync → Ruff → Pyrefly → `task db:migrations:check` → `task backend:schema:check` → `task test:backend-local -- src/ -m "not integration" -n auto`.
 
 **Frontend:** bun frozen → ESLint → tsc → Prettier.
 
@@ -311,5 +316,5 @@ Adaptery w **`core/integrations/`** — kurs kruszcu (`metal_rate/`, dostawca pr
 
 ## Kontrole po zmianach
 
-- Backend: `task test:backend-local -- <ścieżka>`, `task lints:backend:ruff:check`, `task lints:backend:typecheck`
+- Backend: `task test:backend-fast -- <ścieżka>`, `task lints:backend:ruff:check`, `task lints:backend:typecheck`
 - Frontend: `task lints:frontend:lint:check`, `task lints:frontend:typecheck`

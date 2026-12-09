@@ -1,13 +1,69 @@
 from __future__ import annotations
 
+import functools
 import os
+from collections.abc import Generator
 
 import pytest
+
+# Import przed pierwszym `freeze_time`: `SimpleRateThrottle.timer = time.time`
+# wykonany pod zamrożonym czasem łapie `fake_time` jako metodę i każdy request
+# pada na `TypeError` (widoczne przy przebiegu samego `src/tests/orders/`).
+import rest_framework.throttling  # noqa: F401
 from django.core.cache import cache
 from moto import mock_aws
 from rest_framework.test import APIClient
 
 from apps.accounts.models import CustomUser
+
+
+PDF_LIBRARIES_SKIP_REASON = (
+    "WeasyPrint nie ładuje Pango/GObject (np. Windows bez GTK) — poza CI test "
+    "PDF jest pomijany; w CI brak bibliotek dalej oblewa build"
+)
+
+
+@functools.cache
+def _pdf_libraries_missing() -> bool:
+    """Czy WeasyPrint nie może załadować bibliotek systemowych (ADR 0026).
+
+    Returns:
+        bool: `True`, gdy import WeasyPrint pada na ładowaniu Pango/GObject.
+    """
+    try:
+        import weasyprint  # noqa: F401
+    except OSError:
+        return True
+    return False
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(
+    item: pytest.Item, call: pytest.CallInfo[None]
+) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    """Porażkę z braku bibliotek PDF zamienia na skip, ale tylko poza CI.
+
+    PDF powstaje pośrednio (wystawienie dokumentu po zapłacie, korekta przy
+    zwrocie), więc testów nie da się oznaczyć z góry. Błąd przychodzi też
+    opakowany, np. w `celery.exceptions.Retry`, dlatego liczy się treść
+    raportu, nie typ wyjątku. Przy `CI=true` porażka zostaje, żeby zniknięcie
+    bibliotek z obrazu CI było widoczne.
+    """
+    report = yield
+    if (
+        report.failed
+        and os.environ.get("CI", "").lower() != "true"
+        and "cannot load library" in report.longreprtext
+        and _pdf_libraries_missing()
+    ):
+        report.outcome = "skipped"
+        line = item.location[1]
+        report.longrepr = (
+            str(item.path),
+            line + 1 if line is not None else 0,
+            f"Skipped: {PDF_LIBRARIES_SKIP_REASON}",
+        )
+    return report
 
 
 @pytest.fixture(autouse=True)
