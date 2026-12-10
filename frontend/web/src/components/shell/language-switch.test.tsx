@@ -1,10 +1,13 @@
-import { describe, expect, mock, test } from "bun:test";
+import { beforeEach, describe, expect, mock, test } from "bun:test";
 
 const actualNavigation = await import("next/navigation");
+
+let mockSearch = "";
 
 mock.module("next/navigation", () => ({
   ...actualNavigation,
   usePathname: () => "/pl/products/gold-ring",
+  useSearchParams: () => new URLSearchParams(mockSearch),
 }));
 
 const { LanguageSwitch } = await import("./language-switch");
@@ -15,6 +18,10 @@ const { renderShell } = await import("./test-utils");
  * (`/pl/…` ↔ `/en/…`), a bieżący język oznacza bez linku.
  */
 describe("LanguageSwitch", () => {
+  beforeEach(() => {
+    mockSearch = "";
+  });
+
   test("segments mark the current language and link the other to the same route", () => {
     const html = renderShell(<LanguageSwitch variant="segments" />);
 
@@ -34,5 +41,16 @@ describe("LanguageSwitch", () => {
     expect(html).toContain('aria-label="Zmień język na English"');
     expect(html).toContain('href="/en/products/gold-ring"');
     expect(html).toMatch(/>PL<\/a>/);
+  });
+
+  test("keeps the query string in the link to the other language", () => {
+    mockSearch = "x=1";
+
+    expect(renderShell(<LanguageSwitch variant="segments" />)).toContain(
+      'href="/en/products/gold-ring?x=1"',
+    );
+    expect(renderShell(<LanguageSwitch variant="compact" />)).toContain(
+      'href="/en/products/gold-ring?x=1"',
+    );
   });
 });

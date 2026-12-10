@@ -63,14 +63,47 @@ export function applyPanelState(state: PanelState): void {
 }
 
 /**
+ * Stosuje zapamiętane preferencje do `<html>`: zdejmuje `dark` przy
+ * `theme=light` i wpisuje `data-panel` z ciasteczka. Nieznane wartości
+ * zostawiają domyślne (`class="dark"`, `data-panel="auto"` z serwera).
+ *
+ * Funkcja jest samowystarczalna (bez odwołań do zmiennych modułu), bo
+ * `PREFERENCES_SCRIPT` wkleja jej źródło do `<head>`; `PreferencesSync`
+ * woła ją po miękkiej zmianie języka.
+ *
+ * Args:
+ *     themeCookie: Nazwa ciasteczka motywu.
+ *     panelCookie: Nazwa ciasteczka stanu panelu.
+ */
+export function applyCookiePreferences(
+  themeCookie: string,
+  panelCookie: string,
+): void {
+  try {
+    const root = document.documentElement;
+    const cookies = document.cookie;
+    if (new RegExp(`(?:^|; )${themeCookie}=light(?:;|$)`).test(cookies)) {
+      root.classList.remove("dark");
+    }
+    const panel = cookies.match(
+      new RegExp(`(?:^|; )${panelCookie}=(expanded|collapsed)(?:;|$)`),
+    );
+    if (panel) {
+      root.setAttribute("data-panel", panel[1]);
+    }
+  } catch {
+    // Brak dostępu do ciasteczek zostawia domyślny stan z serwera.
+  }
+}
+
+/**
  * Skrypt w `<head>` uruchamiany przed pierwszym malowaniem.
  *
  * Serwer renderuje `class="dark"` (ciemny jest domyślny) i
- * `data-panel="auto"` (stan z breakpointów). Skrypt zdejmuje `dark` przy
- * `theme=light` i wpisuje `data-panel` z ciasteczka. Nieznane wartości
- * zostawiają domyślne.
+ * `data-panel="auto"` (stan z breakpointów); skrypt nakłada na to
+ * ciasteczka przez `applyCookiePreferences`.
  */
-export const PREFERENCES_SCRIPT = `(function(){try{var d=document.documentElement,c=document.cookie;if(/(?:^|; )${THEME_COOKIE}=light(?:;|$)/.test(c))d.classList.remove("dark");var m=c.match(/(?:^|; )${PANEL_COOKIE}=(expanded|collapsed)(?:;|$)/);if(m)d.setAttribute("data-panel",m[1])}catch(e){}})()`;
+export const PREFERENCES_SCRIPT = `(${applyCookiePreferences.toString()})(${JSON.stringify(THEME_COOKIE)},${JSON.stringify(PANEL_COOKIE)})`;
 
 /**
  * Ta sama trasa w innym języku (`/pl/…` ↔ `/en/…`).
@@ -78,13 +111,20 @@ export const PREFERENCES_SCRIPT = `(function(){try{var d=document.documentElemen
  * Args:
  *     pathname: Bieżąca ścieżka z prefiksem języka, np. `/pl/products`.
  *     locale: Język docelowy.
+ *     search: Query bez `?` (np. z `URLSearchParams.toString()`); puste
+ *         pomija query.
  *
  * Returns:
  *     Ścieżka z podmienionym prefiksem; bez prefiksu języka — dopisany.
  */
-export function switchLocalePath(pathname: string, locale: Locale): string {
+export function switchLocalePath(
+  pathname: string,
+  locale: Locale,
+  search = "",
+): string {
   const segments = pathname.split("/").filter(Boolean);
   const rest = isLocale(segments[0]) ? segments.slice(1) : segments;
+  const query = search ? `?${search}` : "";
 
-  return `/${[locale, ...rest].join("/")}`;
+  return `/${[locale, ...rest].join("/")}${query}`;
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import type { Route } from "next";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { locales } from "@olivin/i18n";
 
@@ -18,8 +18,10 @@ const FOCUS_CLASS =
 /**
  * Przełącznik języka PL/EN (#495) przez routing next-intl (`/pl/…` ↔ `/en/…`).
  *
- * Link prowadzi do tej samej trasy w drugim języku; proxy next-intl zapamiętuje
- * wybór w ciasteczku języka.
+ * Link prowadzi do tej samej trasy w drugim języku, z tym samym query; proxy
+ * next-intl zapamiętuje wybór w ciasteczku języka. `useSearchParams` przy
+ * prerenderze (Cache Components) wymaga granicy `<Suspense>`, więc statyczny
+ * HTML ma link bez query, a pełny adres pojawia się po hydracji.
  *
  * Args:
  *     variant: `segments` — dwa segmenty tekstowe „PL” i „EN” 44 × 44 px
@@ -27,10 +29,30 @@ const FOCUS_CLASS =
  *         przycisk-ikona z bieżącym językiem, klik przechodzi na drugi
  *         (panel zwinięty).
  */
-export function LanguageSwitch({
+export function LanguageSwitch({ variant }: { variant: SwitchVariant }) {
+  return (
+    <Suspense fallback={<LanguageLinks search="" variant={variant} />}>
+      <LanguageLinksWithQuery variant={variant} />
+    </Suspense>
+  );
+}
+
+type SwitchVariant = "segments" | "compact";
+
+/** Linki języka z bieżącym query (czyta `useSearchParams`). */
+function LanguageLinksWithQuery({ variant }: { variant: SwitchVariant }) {
+  const search = useSearchParams().toString();
+
+  return <LanguageLinks search={search} variant={variant} />;
+}
+
+/** Właściwy przełącznik; `search` to query bez `?`, puste — bez query. */
+function LanguageLinks({
   variant,
+  search,
 }: {
-  variant: "segments" | "compact";
+  variant: SwitchVariant;
+  search: string;
 }) {
   const t = useTranslations("shell");
   const locale = useLocale();
@@ -43,7 +65,7 @@ export function LanguageSwitch({
       <Link
         aria-label={t(`switchLanguage.${target}`)}
         className={cn(ICON_BUTTON_CLASS, "text-sm font-medium")}
-        href={switchLocalePath(pathname, target) as Route}
+        href={switchLocalePath(pathname, target, search) as Route}
         hrefLang={target}
       >
         {locale.toUpperCase()}
@@ -73,7 +95,7 @@ export function LanguageSwitch({
                 "inline-flex size-11 items-center justify-center rounded-md text-sm text-muted-foreground transition-colors hover:text-highlight",
                 FOCUS_CLASS,
               )}
-              href={switchLocalePath(pathname, code) as Route}
+              href={switchLocalePath(pathname, code, search) as Route}
               hrefLang={code}
               lang={code}
             >

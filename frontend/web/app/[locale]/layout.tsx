@@ -12,6 +12,7 @@ import { Suspense } from "react";
 import { routing } from "@/i18n/routing";
 import { DeliveryCountrySwitchLoader } from "@/components/shell/delivery-country-switch-loader";
 import { PREFERENCES_SCRIPT } from "@/components/shell/preferences";
+import { PreferencesSync } from "@/components/shell/preferences-sync";
 import {
   ShellCategories,
   ShellCategoriesSkeleton,
@@ -84,7 +85,8 @@ export default async function LocaleLayout({
   // breakpointom. Ciasteczka `theme` i `panel` czyta skrypt w <head> przed
   // pierwszym malowaniem — odczyt cookie tutaj zrobiłby dynamiczną każdą
   // stronę pod layoutem (Cache Components, ADR 0034). Skrypt zmienia <html>
-  // przed hydracją, stąd `suppressHydrationWarning`.
+  // przed hydracją, stąd `suppressHydrationWarning`. Po miękkiej zmianie
+  // języka <html> się remontuje bez skryptu, więc to samo robi `PreferencesSync`.
   return (
     <html
       className={`dark ${playfairDisplay.variable} ${inter.variable}`}
@@ -96,6 +98,7 @@ export default async function LocaleLayout({
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
       </head>
       <body className="font-body antialiased">
+        <PreferencesSync />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
             <StorefrontShell

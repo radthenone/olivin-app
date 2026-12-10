@@ -88,7 +88,9 @@ test.describe("Delivery country saved in customer profile (#363)", () => {
     // więc czekamy na ikonę konta zalogowanego klienta w panelu.
     await expectSignedIn(page);
 
-    const countrySelect = page.locator("#delivery-country-select");
+    const countrySelect = page
+      .getByLabel(/^(Wysyłka do|Ship to)$/)
+      .filter({ visible: true });
     await expect(countrySelect).toBeVisible();
     await expect(countrySelect).toHaveValue("PL");
 
@@ -138,7 +140,9 @@ test.describe("Delivery country saved in customer profile (#363)", () => {
     // więc czekamy na ikonę konta zalogowanego klienta w panelu.
     await expectSignedIn(page);
 
-    const countrySelect = page.locator("#delivery-country-select");
+    const countrySelect = page
+      .getByLabel(/^(Wysyłka do|Ship to)$/)
+      .filter({ visible: true });
     await countrySelect.selectOption("DE");
 
     await expect(
@@ -203,7 +207,9 @@ test.describe("Delivery country saved in customer profile (#363)", () => {
     await page.getByRole("button", { name: "Zaloguj" }).click();
 
     // 3. Po zalogowaniu przełącznik kraju przejmuje DE z profilu
-    const countrySelect = page.locator("#delivery-country-select");
+    const countrySelect = page
+      .getByLabel(/^(Wysyłka do|Ship to)$/)
+      .filter({ visible: true });
     await expect(countrySelect).toHaveValue("DE");
 
     // 4. W katalogu ceny przełączyły się na EUR

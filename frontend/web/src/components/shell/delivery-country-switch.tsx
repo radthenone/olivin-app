@@ -40,6 +40,8 @@ export function DeliveryCountrySwitch({
   const { isAuthenticated } = useSession();
   const [country, setCountry] = React.useState<DeliveryCountry>(initialCountry);
   const [error, setError] = React.useState<string | null>(null);
+  // Przełącznik stoi i w panelu, i w menu mobilnym, więc id musi być unikalne.
+  const selectId = React.useId();
   const [syncedInitial, setSyncedInitial] =
     React.useState<DeliveryCountry>(initialCountry);
 
@@ -75,13 +77,13 @@ export function DeliveryCountrySwitch({
     <div className="flex flex-col gap-1.5">
       <Label
         className="text-sm font-normal text-muted-foreground"
-        htmlFor="delivery-country-select"
+        htmlFor={selectId}
       >
         {t("shipTo")}
       </Label>
       <Select
         className="h-11 bg-background/40 px-3.5 text-base text-foreground md:text-base"
-        id="delivery-country-select"
+        id={selectId}
         name="deliveryCountry"
         onChange={handleChange}
         value={country}

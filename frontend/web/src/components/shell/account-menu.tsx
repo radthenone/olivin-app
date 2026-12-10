@@ -16,7 +16,8 @@ import { ICON_BUTTON_CLASS } from "./icon-button";
  *
  * Niezalogowany widzi przycisk-ikonę z linkiem do logowania. Zalogowany
  * otwiera kartę z „Zalogowano jako …” i przyciskiem obrysowym „Wyloguj”.
- * Karta zamyka się klawiszem Escape i kliknięciem poza nią. Sesja pochodzi
+ * Karta zamyka się klawiszem Escape (fokus wraca na przycisk „Konto”)
+ * i kliknięciem poza nią. Sesja pochodzi
  * z `useSession`, więc login i logout odświeżają ikonę przez unieważnienie
  * klucza Orvala.
  *
@@ -36,6 +37,7 @@ export function AccountMenu({
   const { logout, isPending } = useLogout();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const cardId = useId();
 
   // Nasłuch na dokumencie to synchronizacja z DOM poza komponentem, więc efekt.
@@ -52,6 +54,8 @@ export function AccountMenu({
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
+        // Fokus mógł być w karcie, która znika; oddajemy go przyciskowi.
+        buttonRef.current?.focus();
       }
     };
 
@@ -88,6 +92,7 @@ export function AccountMenu({
         aria-label={tShell("account")}
         className={ICON_BUTTON_CLASS}
         onClick={() => setOpen((value) => !value)}
+        ref={buttonRef}
         type="button"
       >
         <UserIcon className="size-5" />

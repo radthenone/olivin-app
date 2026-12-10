@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import { usePathname } from "next/navigation";
@@ -171,6 +171,24 @@ function MobileBar({ categories, countrySwitch }: ShellSlots) {
   // (także wordmarkiem w pasku) zamyka je bez efektu.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const isOpen = openedOn === pathname;
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Nasłuch na dokumencie to synchronizacja z DOM poza komponentem, więc efekt.
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpenedOn(null);
+        toggleRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [isOpen]);
 
   return (
     <div className="relative z-40 border-b border-border bg-background sm:hidden">
@@ -181,6 +199,7 @@ function MobileBar({ categories, countrySwitch }: ShellSlots) {
           aria-label={isOpen ? t("collapseMenu") : t("expandMenu")}
           className={ICON_BUTTON_CLASS}
           onClick={() => setOpenedOn(isOpen ? null : pathname)}
+          ref={toggleRef}
           type="button"
         >
           {isOpen ? (
@@ -244,12 +263,30 @@ export function StorefrontShell({
   countrySwitch,
   children,
 }: ShellSlots & { children: ReactNode }) {
+  const t = useTranslations("shell");
+
   return (
-    <div className="flex min-h-dvh flex-col sm:flex-row">
-      <MobileBar categories={categories} countrySwitch={countrySwitch} />
-      <SidePanel categories={categories} countrySwitch={countrySwitch} />
-      {/* Strony renderują własny <main>, więc tu zwykły kontener. */}
-      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
-    </div>
+    <>
+      {/* Pierwszy element fokusowalny: pomija panel z nawigacją. */}
+      <a
+        className="sr-only focus:not-sr-only focus:block focus:bg-background focus:px-4 focus:py-3 focus:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        href="#content"
+      >
+        {t("skipToContent")}
+      </a>
+      <div className="flex min-h-dvh flex-col sm:flex-row">
+        <MobileBar categories={categories} countrySwitch={countrySwitch} />
+        <SidePanel categories={categories} countrySwitch={countrySwitch} />
+        {/* Strony renderują własny <main>, więc tu zwykły kontener;
+            `tabIndex={-1}` pozwala skip linkowi przenieść na niego fokus. */}
+        <div
+          className="flex min-w-0 flex-1 flex-col outline-none"
+          id="content"
+          tabIndex={-1}
+        >
+          {children}
+        </div>
+      </div>
+    </>
   );
 }

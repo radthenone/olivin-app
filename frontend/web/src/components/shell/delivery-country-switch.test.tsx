@@ -46,13 +46,37 @@ describe("DeliveryCountrySwitch", () => {
 
     expect(html).toContain("Wysyłka do");
     expect(html).toContain("<select");
-    expect(html).toContain('id="delivery-country-select"');
     expect(html).toContain("Polska");
     expect(html).toContain("Niemcy");
     expect(html).toContain("Francja");
     // Ensure non-EU countries are not in the select
     expect(html).not.toContain("Stany Zjednoczone");
     expect(html).not.toContain("Wielka Brytania");
+  });
+
+  test("gives each instance its own select id bound to its label", () => {
+    // Panel boczny i menu mobilne renderują przełącznik jednocześnie.
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider
+        locale="pl"
+        messages={messages}
+        onError={() => {}}
+      >
+        <DeliveryCountrySwitch initialCountry="PL" />
+        <DeliveryCountrySwitch initialCountry="PL" />
+      </NextIntlClientProvider>,
+    );
+
+    const selectIds = [...html.matchAll(/<select[^>]* id="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    const labelTargets = [...html.matchAll(/<label[^>]* for="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+
+    expect(selectIds).toHaveLength(2);
+    expect(selectIds[0]).not.toBe(selectIds[1]);
+    expect(labelTargets).toEqual(selectIds);
   });
 
   test("renders with selected country", () => {

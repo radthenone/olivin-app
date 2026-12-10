@@ -19,7 +19,9 @@ test.describe("Delivery country switch with currency", () => {
     await page.goto("/pl/products");
     await expect(page.getByText(/od 2.?450,00.?zł/).first()).toBeVisible();
 
-    const countrySelect = page.locator("#delivery-country-select");
+    const countrySelect = page
+      .getByLabel(/^(Wysyłka do|Ship to)$/)
+      .filter({ visible: true });
     await expect(countrySelect).toBeVisible();
     await expect(countrySelect).toHaveValue("PL");
 

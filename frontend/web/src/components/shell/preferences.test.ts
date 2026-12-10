@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 import {
   PREFERENCES_SCRIPT,
+  applyCookiePreferences,
   applyPanelState,
   applyTheme,
   preferenceCookie,
@@ -79,6 +80,18 @@ describe("PREFERENCES_SCRIPT", () => {
   });
 });
 
+describe("applyCookiePreferences", () => {
+  test("reapplies the cookies to the html element after a remount", () => {
+    const doc = fakeDocument("theme=light; panel=collapsed");
+    globals.document = doc;
+
+    applyCookiePreferences("theme", "panel");
+
+    expect(doc.classes.has("dark")).toBe(false);
+    expect(doc.attributes["data-panel"]).toBe("collapsed");
+  });
+});
+
 describe("applyTheme", () => {
   test("switches the html class and remembers the theme in a cookie", () => {
     const doc = fakeDocument("");
@@ -123,5 +136,13 @@ describe("switchLocalePath", () => {
     expect(switchLocalePath("/pl", "en")).toBe("/en");
     expect(switchLocalePath("/", "en")).toBe("/en");
     expect(switchLocalePath("/products", "pl")).toBe("/pl/products");
+  });
+
+  test("carries the query string over to the other language", () => {
+    expect(switchLocalePath("/pl/login", "en", "x=1")).toBe("/en/login?x=1");
+    expect(switchLocalePath("/en/products", "pl", "page=2&sort=price")).toBe(
+      "/pl/products?page=2&sort=price",
+    );
+    expect(switchLocalePath("/pl/login", "en", "")).toBe("/en/login");
   });
 });
