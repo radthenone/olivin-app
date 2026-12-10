@@ -18,12 +18,13 @@ const WIDE_SRC_SET =
 const WIDE_SIZES =
   "(min-width: 1024px) calc(100vw - 320px), calc(100vw - 76px)";
 
-// ≥ 640: gradient od lewej z czterema punktami — Tailwind ma tylko from/via/to,
-// więc gradient składa styl z roli `background` (bez literału koloru).
+// ≥ 640: gradient od lewej z czterema punktami — Tailwind ma tylko from/via/to.
+// Czyta `--background`, nie `--color-background`: ten z `:root` nie zmienia się
+// w sekcji `.dark`, a sekcja hero jest zawsze ciemna.
 const WIDE_GRADIENT = [
-  "var(--color-background) 0%",
-  "color-mix(in oklab, var(--color-background) 85%, transparent) 22%",
-  "color-mix(in oklab, var(--color-background) 30%, transparent) 40%",
+  "var(--background) 0%",
+  "color-mix(in oklab, var(--background) 85%, transparent) 22%",
+  "color-mix(in oklab, var(--background) 30%, transparent) 40%",
   "transparent 55%",
 ].join(", ");
 
