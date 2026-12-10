@@ -184,6 +184,7 @@
       "consentTerms": "Akceptuję regulamin.",
       "consentPrivacy": "Akceptuję politykę prywatności.",
       "consentMarketing": "Chcę otrzymywać informacje marketingowe e-mailem (opcjonalnie).",
+      "required": "(wymagane)",
       "submit": "Utwórz konto",
       "submitting": "Tworzenie konta…",
       "haveAccount": "Masz już konto?",
