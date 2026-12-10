@@ -1,4 +1,4 @@
-import { DeliveryCountrySwitch } from "@/components/delivery-country-switch";
+import { DeliveryCountrySwitch } from "./delivery-country-switch";
 import { getRequestDeliveryCountry } from "@/lib/catalog-api";
 
 /**

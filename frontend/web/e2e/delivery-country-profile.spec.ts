@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { expectSignedIn } from "./account-menu";
+
 /**
  * Kraj dostawy w profilu zalogowanego klienta na webie (#363, ADR 0035).
  *
@@ -83,10 +85,12 @@ test.describe("Delivery country saved in customer profile (#363)", () => {
 
     await page.goto("/pl/products");
     // Zapis profilu idzie tylko po załadowaniu sesji (isAuthenticated),
-    // więc czekamy na przycisk „Wyloguj” w nagłówku.
-    await expect(page.getByRole("button", { name: "Wyloguj" })).toBeVisible();
+    // więc czekamy na ikonę konta zalogowanego klienta w panelu.
+    await expectSignedIn(page);
 
-    const countrySelect = page.locator("#delivery-country-select");
+    const countrySelect = page
+      .getByLabel(/^(Wysyłka do|Ship to)$/)
+      .filter({ visible: true });
     await expect(countrySelect).toBeVisible();
     await expect(countrySelect).toHaveValue("PL");
 
@@ -133,10 +137,12 @@ test.describe("Delivery country saved in customer profile (#363)", () => {
 
     await page.goto("/pl/products");
     // Zapis profilu idzie tylko po załadowaniu sesji (isAuthenticated),
-    // więc czekamy na przycisk „Wyloguj” w nagłówku.
-    await expect(page.getByRole("button", { name: "Wyloguj" })).toBeVisible();
+    // więc czekamy na ikonę konta zalogowanego klienta w panelu.
+    await expectSignedIn(page);
 
-    const countrySelect = page.locator("#delivery-country-select");
+    const countrySelect = page
+      .getByLabel(/^(Wysyłka do|Ship to)$/)
+      .filter({ visible: true });
     await countrySelect.selectOption("DE");
 
     await expect(
@@ -201,7 +207,9 @@ test.describe("Delivery country saved in customer profile (#363)", () => {
     await page.getByRole("button", { name: "Zaloguj" }).click();
 
     // 3. Po zalogowaniu przełącznik kraju przejmuje DE z profilu
-    const countrySelect = page.locator("#delivery-country-select");
+    const countrySelect = page
+      .getByLabel(/^(Wysyłka do|Ship to)$/)
+      .filter({ visible: true });
     await expect(countrySelect).toHaveValue("DE");
 
     // 4. W katalogu ceny przełączyły się na EUR

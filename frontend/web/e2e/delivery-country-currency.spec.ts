@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /**
  * Przełącznik kraju dostawy i waluta z kraju (ADR 0035, #362).
  *
- * Klient spoza Polski wybiera w nagłówku swój kraj Unii i widzi ceny w euro
+ * Klient spoza Polski wybiera w panelu swój kraj Unii i widzi ceny w euro
  * w całym katalogu. Bez wyboru widzi złote. Wybór przetrwa przeładowanie,
  * a zmiana języka nie zmienia waluty.
  */
@@ -19,7 +19,9 @@ test.describe("Delivery country switch with currency", () => {
     await page.goto("/pl/products");
     await expect(page.getByText(/od 2.?450,00.?zł/).first()).toBeVisible();
 
-    const countrySelect = page.locator("#delivery-country-select");
+    const countrySelect = page
+      .getByLabel(/^(Wysyłka do|Ship to)$/)
+      .filter({ visible: true });
     await expect(countrySelect).toBeVisible();
     await expect(countrySelect).toHaveValue("PL");
 

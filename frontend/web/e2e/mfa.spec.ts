@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { openAccountMenu } from "./account-menu";
+
 /**
  * Drugi składnik logowania na webie (#354).
  *
@@ -153,8 +155,8 @@ test.describe("MFA step after password on the web", () => {
     await page.getByLabel("Kod MFA").fill(MFA_CODE);
     await page.getByRole("button", { name: "Potwierdź" }).click();
 
+    await openAccountMenu(page);
     await expect(page.getByText(stubUser.display)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Wyloguj" })).toBeVisible();
     expect(seen.mfaCode).toBe(MFA_CODE);
   });
 

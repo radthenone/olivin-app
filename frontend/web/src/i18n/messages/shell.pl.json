@@ -1,0 +1,22 @@
+{
+  "skipToContent": "Przejdź do treści",
+  "menu": "Menu",
+  "expandMenu": "Rozwiń menu",
+  "collapseMenu": "Zwiń menu",
+  "home": "Olivin — strona główna",
+  "mainNavigation": "Menu główne",
+  "categories": "Kategorie",
+  "collections": "Kolekcje",
+  "newArrivals": "Nowości",
+  "account": "Konto",
+  "lightTheme": "Włącz jasny motyw",
+  "darkTheme": "Włącz ciemny motyw",
+  "language": {
+    "pl": "Polski",
+    "en": "English"
+  },
+  "switchLanguage": {
+    "pl": "Zmień język na polski",
+    "en": "Zmień język na English"
+  }
+}

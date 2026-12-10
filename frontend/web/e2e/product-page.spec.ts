@@ -103,8 +103,9 @@ test("variant selector is accessible via keyboard", async ({ page }) => {
   await expect(yellowGold).toHaveAttribute("tabindex", "0");
   await expect(whiteGold).toHaveAttribute("tabindex", "-1");
 
-  // Tabulator dociera do grupy (liczba elementów przed nią zależy od nagłówka).
-  for (let i = 0; i < 40; i++) {
+  // Tabulator dociera do grupy (liczba elementów przed nią zależy od panelu
+  // sklepu z kategoriami, linkami i przełącznikami).
+  for (let i = 0; i < 60; i++) {
     if (await yellowGold.evaluate((el) => el === document.activeElement)) {
       break;
     }
