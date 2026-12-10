@@ -1,0 +1,43 @@
+{
+  "visual": "design",
+  "artifacts": {
+    "system": "TpPcCt6VbCbQpciMXd2J36",
+    "canvas": {
+      "home": "EXzMn9oVStQsm6WStn9Yrs"
+    }
+  },
+  "assets": {
+    "assets/Marka web/glyph-on-dark.svg": "frontend/web/public/brand/glyph-on-dark.svg",
+    "assets/Marka web/glyph-on-light.svg": "frontend/web/public/brand/glyph-on-light.svg",
+    "assets/Marka web/gold-line.svg": "frontend/web/public/brand/gold-line.svg",
+    "assets/Marka web/mark-on-dark.svg": "frontend/web/public/brand/mark-on-dark.svg",
+    "assets/Marka web/mark-on-light.svg": "frontend/web/public/brand/mark-on-light.svg",
+    "assets/Marka web/wordmark-on-dark.svg": "frontend/web/public/brand/wordmark-on-dark.svg",
+    "assets/Marka web/wordmark-on-light.svg": "frontend/web/public/brand/wordmark-on-light.svg",
+    "assets/Marka web/hero-portrait-461.webp": "frontend/web/public/brand/hero-portrait-461.webp",
+    "assets/Marka web/hero-wide-1280.webp": "frontend/web/public/brand/hero-wide-1280.webp",
+    "assets/Marka web/hero-wide-1856.webp": "frontend/web/public/brand/hero-wide-1856.webp",
+    "assets/Marka web/icon.svg": "frontend/web/app/icon.svg",
+    "assets/Marka mobile/icon.png": "frontend/mobile/assets/brand/icon.png",
+    "assets/Marka mobile/splash-icon.png": "frontend/mobile/assets/brand/splash-icon.png",
+    "assets/Marka mobile/favicon.png": "frontend/mobile/assets/brand/favicon.png",
+    "assets/Marka mobile/android-icon-background.png": "frontend/mobile/assets/brand/android-icon-background.png",
+    "assets/Marka mobile/android-icon-foreground.png": "frontend/mobile/assets/brand/android-icon-foreground.png",
+    "assets/Marka mobile/android-icon-monochrome.png": "frontend/mobile/assets/brand/android-icon-monochrome.png"
+  },
+  "screens": {
+    "shell-web": { "canvas": "home", "board": "Main.dc.html", "view": "*" },
+    "home-web": { "canvas": "home", "board": "Main.dc.html", "view": null },
+    "category-web": { "canvas": "home", "board": "Main.dc.html", "view": "cat" },
+    "collections-web": { "canvas": "home", "board": "Main.dc.html", "view": "colls" },
+    "news-web": { "canvas": "home", "board": "Main.dc.html", "view": "news" },
+    "about-web": { "canvas": "home", "board": "Main.dc.html", "view": "about" },
+    "contact-web": { "canvas": "home", "board": "Main.dc.html", "view": "contact" },
+    "orders-web": { "canvas": "home", "board": "Main.dc.html", "view": "orders" },
+    "login-web": { "canvas": "home", "board": "Main.dc.html", "view": "login" },
+    "register-web": { "canvas": "home", "board": "Main.dc.html", "view": "register" },
+    "cart-web": { "canvas": "home", "board": "Main.dc.html", "view": "cart" },
+    "favorites-web": { "canvas": "home", "board": "Main.dc.html", "view": "fav" },
+    "start-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": null }
+  }
+}
