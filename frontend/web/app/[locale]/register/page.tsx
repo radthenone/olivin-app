@@ -7,7 +7,7 @@ import { RegisterForm } from "@/components/auth/register-form";
  */
 export default function RegisterPage() {
   return (
-    <main className="mx-auto w-full max-w-md px-6 py-16">
+    <main className="w-full p-5 sm:px-10 sm:py-7">
       <RegisterForm />
     </main>
   );

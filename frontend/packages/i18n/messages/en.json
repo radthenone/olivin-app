@@ -184,6 +184,7 @@
       "consentTerms": "I accept the terms of service.",
       "consentPrivacy": "I accept the privacy policy.",
       "consentMarketing": "I want to receive marketing information by email (optional).",
+      "required": "(required)",
       "submit": "Create an account",
       "submitting": "Creating an account…",
       "haveAccount": "Already have an account?",

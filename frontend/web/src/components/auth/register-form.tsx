@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { Route } from "next";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -23,6 +22,15 @@ import {
 } from "@olivin/schemas";
 
 import {
+  AUTH_FIELD_CLASS,
+  AuthFormCard,
+  AuthFormError,
+  AuthFormLink,
+  AuthFormSeparator,
+  AuthSubmitButton,
+} from "./auth-form-shell";
+import { authRoutes } from "./auth-routes";
+import {
   registerErrorsFromFailure,
   registerValidationErrors,
   signupErrorKey,
@@ -30,14 +38,6 @@ import {
 import { SignupConsents } from "./signup-consents";
 import { ProviderButtons } from "./provider-buttons";
 
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -144,17 +144,12 @@ export function RegisterForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h1 className="text-2xl font-semibold text-neutral-900">
-            {t("register.title")}
-          </h1>
-        </CardTitle>
-        <CardDescription>{t("register.description")}</CardDescription>
-      </CardHeader>
-
-      <CardContent>
+    <AuthFormCard
+      description={t("register.description")}
+      eyebrow={t("eyebrow")}
+      title={t("register.title")}
+    >
+      <div className="flex flex-col gap-4">
         <Form {...form}>
           <form
             className="flex flex-col gap-4"
@@ -170,6 +165,7 @@ export function RegisterForm() {
                   <FormControl>
                     <Input
                       autoComplete="email"
+                      className={AUTH_FIELD_CLASS}
                       disabled={isPending}
                       type="email"
                       {...field}
@@ -190,13 +186,14 @@ export function RegisterForm() {
                     <Input
                       autoCapitalize="none"
                       autoComplete="username"
+                      className={AUTH_FIELD_CLASS}
                       disabled={isPending}
                       maxLength={USERNAME_MAX_LENGTH}
                       minLength={USERNAME_MIN_LENGTH}
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     {t("register.usernameHint")}
                   </FormDescription>
                   <FormMessage />
@@ -213,13 +210,14 @@ export function RegisterForm() {
                   <FormControl>
                     <Input
                       autoComplete="new-password"
+                      className={AUTH_FIELD_CLASS}
                       disabled={isPending}
                       minLength={PASSWORD_MIN_LENGTH}
                       type="password"
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     {t("register.passwordHint")}
                   </FormDescription>
                   <FormMessage />
@@ -236,6 +234,7 @@ export function RegisterForm() {
                   <FormControl>
                     <Input
                       autoComplete="new-password"
+                      className={AUTH_FIELD_CLASS}
                       disabled={isPending}
                       type="password"
                       {...field}
@@ -248,32 +247,28 @@ export function RegisterForm() {
 
             <SignupConsents disabled={isPending} />
 
-            {rootError && (
-              <p className="text-sm text-destructive" role="alert">
-                {rootError}
-              </p>
-            )}
+            <AuthFormError message={rootError} />
 
-            <Button disabled={isPending} type="submit">
-              {isPending ? t("register.submitting") : t("register.submit")}
-            </Button>
-
-            <p className="text-sm text-neutral-700">
-              {t("register.haveAccount")}{" "}
-              <Link
-                className="underline underline-offset-4"
-                href={`/${locale}/login` as Route}
-              >
-                {t("register.loginLink")}
-              </Link>
-            </p>
+            <AuthSubmitButton
+              className="mt-1"
+              isPending={isPending}
+              label={t("register.submit")}
+              pendingLabel={t("register.submitting")}
+            />
           </form>
         </Form>
 
-        <div className="mt-6">
-          <ProviderButtons />
-        </div>
-      </CardContent>
-    </Card>
+        <AuthFormSeparator label={t("login.or")} />
+
+        <ProviderButtons />
+
+        <p className="text-center text-sm text-muted-foreground">
+          {t("register.haveAccount")}{" "}
+          <AuthFormLink href={authRoutes.login(locale)}>
+            {t("register.loginLink")}
+          </AuthFormLink>
+        </p>
+      </div>
+    </AuthFormCard>
   );
 }
