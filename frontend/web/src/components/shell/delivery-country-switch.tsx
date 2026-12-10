@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 
 /**
- * Przełącznik kraju dostawy w nagłówku strony (ADR 0035, #363).
+ * Przełącznik kraju dostawy na dole panelu sklepu (ADR 0035, #363, #495).
  *
  * Prezentuje listę wyłącznie 27 państw członkowskich Unii Europejskiej.
  * Wybór zapisuje się w ciasteczku `delivery_country` i natychmiast odświeża
@@ -69,31 +69,31 @@ export function DeliveryCountrySwitch({
     }
   };
 
+  // Kontrolka wg wzorca pola ze style.md: etykieta nad polem, pole `h-11`
+  // na pełną szerokość panelu.
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-2">
-        <Label
-          className="whitespace-nowrap text-xs text-neutral-600"
-          htmlFor="delivery-country-select"
-        >
-          {t("shipTo")}
-        </Label>
-        <Select
-          className="h-8 w-auto min-w-28 border-neutral-300 bg-neutral-0 py-0 pl-2 pr-6 text-xs text-neutral-800"
-          id="delivery-country-select"
-          name="deliveryCountry"
-          onChange={handleChange}
-          value={country}
-        >
-          {EU_DELIVERY_COUNTRIES.map((c) => (
-            <option key={c} value={c}>
-              {t(`countries.${c}`)}
-            </option>
-          ))}
-        </Select>
-      </div>
+    <div className="flex flex-col gap-1.5">
+      <Label
+        className="text-sm font-normal text-muted-foreground"
+        htmlFor="delivery-country-select"
+      >
+        {t("shipTo")}
+      </Label>
+      <Select
+        className="h-11 bg-background/40 px-3.5 text-base text-foreground md:text-base"
+        id="delivery-country-select"
+        name="deliveryCountry"
+        onChange={handleChange}
+        value={country}
+      >
+        {EU_DELIVERY_COUNTRIES.map((c) => (
+          <option key={c} value={c}>
+            {t(`countries.${c}`)}
+          </option>
+        ))}
+      </Select>
       {error && (
-        <p className="text-xs text-destructive" role="alert">
+        <p className="text-sm text-destructive" role="alert">
           {error}
         </p>
       )}

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /**
  * Przełącznik kraju dostawy i waluta z kraju (ADR 0035, #362).
  *
- * Klient spoza Polski wybiera w nagłówku swój kraj Unii i widzi ceny w euro
+ * Klient spoza Polski wybiera w panelu swój kraj Unii i widzi ceny w euro
  * w całym katalogu. Bez wyboru widzi złote. Wybór przetrwa przeładowanie,
  * a zmiana języka nie zmienia waluty.
  */

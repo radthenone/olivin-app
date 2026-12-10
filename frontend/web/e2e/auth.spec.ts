@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { openAccountMenu } from "./account-menu";
+
 /**
  * Logowanie hasłem, sesja i wylogowanie na webie (#349).
  *
@@ -150,10 +152,10 @@ test.describe("password login on the web", () => {
     await fillLoginForm(page, email, password);
 
     const display = expectedDisplay();
+    await openAccountMenu(page);
     if (display) {
       await expect(page.getByText(display)).toBeVisible();
     }
-    await expect(page.getByRole("button", { name: "Wyloguj" })).toBeVisible();
 
     if (!liveBackend) {
       expect(seen.email).toBe(email);
@@ -164,10 +166,10 @@ test.describe("password login on the web", () => {
 
     await page.reload();
 
+    await openAccountMenu(page);
     if (display) {
       await expect(page.getByText(display)).toBeVisible();
     }
-    await expect(page.getByRole("button", { name: "Wyloguj" })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Zaloguj się", exact: true }),
     ).toBeHidden();
@@ -198,7 +200,7 @@ test.describe("password login on the web", () => {
 
     await page.goto("/pl/login");
     await fillLoginForm(page, email, password);
-    await expect(page.getByRole("button", { name: "Wyloguj" })).toBeVisible();
+    await openAccountMenu(page);
 
     await page.getByRole("button", { name: "Wyloguj" }).click();
 

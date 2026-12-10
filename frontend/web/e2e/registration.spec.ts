@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { openAccountMenu } from "./account-menu";
+
 /**
  * Rejestracja e-mailem ze zgodami i potwierdzenie e-maila kodem (#351).
  *
@@ -248,7 +250,8 @@ test.describe("email verification by code on the web", () => {
     await expect(
       page.getByText("E-mail potwierdzony. Konto jest gotowe."),
     ).toBeVisible();
-    // Potwierdzony e-mail oznacza zalogowaną sesję, więc nagłówek zna konto.
+    // Potwierdzony e-mail oznacza zalogowaną sesję, więc panel zna konto.
+    await openAccountMenu(page);
     await expect(
       page.getByText(`Zalogowano jako ${stubUser.display}`),
     ).toBeVisible();

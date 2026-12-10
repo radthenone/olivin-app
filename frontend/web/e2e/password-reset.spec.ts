@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { openAccountMenu } from "./account-menu";
+
 /**
  * Reset hasła kodem z e-maila na webie (#353, ADR 0038).
  *
@@ -189,6 +191,7 @@ test.describe("password reset by code on the web", () => {
     await page.getByRole("button", { name: "Ustaw hasło" }).click();
 
     await expect(page).toHaveURL(/\/pl$/);
+    await openAccountMenu(page);
     await expect(
       page.getByText(`Zalogowano jako ${stubUser.display}`),
     ).toBeVisible();

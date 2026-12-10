@@ -1,0 +1,21 @@
+{
+  "menu": "Menu",
+  "expandMenu": "Expand menu",
+  "collapseMenu": "Collapse menu",
+  "home": "Olivin — home page",
+  "mainNavigation": "Main menu",
+  "categories": "Categories",
+  "collections": "Collections",
+  "newArrivals": "New arrivals",
+  "account": "Account",
+  "lightTheme": "Switch to light theme",
+  "darkTheme": "Switch to dark theme",
+  "language": {
+    "pl": "Polski",
+    "en": "English"
+  },
+  "switchLanguage": {
+    "pl": "Change language to Polish",
+    "en": "Change language to English"
+  }
+}

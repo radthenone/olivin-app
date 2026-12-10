@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { openAccountMenu } from "./account-menu";
+
 /**
  * Logowanie jednorazowym kodem na webie (#352).
  *
@@ -221,8 +223,8 @@ test.describe("login by email code on the web", () => {
     await page.getByLabel("Kod logowania").fill(validCode);
     await page.getByRole("button", { name: "Zaloguj kodem" }).click();
 
+    await openAccountMenu(page);
     await expect(page.getByText(stubUser.display)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Wyloguj" })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Zaloguj się", exact: true }),
     ).toBeHidden();
@@ -319,8 +321,8 @@ test.describe("login by email code on the web", () => {
     await expect(
       page.getByText("Kod przyjęty. Jesteś zalogowany."),
     ).toBeVisible();
+    await openAccountMenu(page);
     await expect(page.getByText(stubUser.display)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Wyloguj" })).toBeVisible();
     expect(seen.code).toBe(validCode);
     expect(seen.mfaCode).toBe(mfaCode);
   });

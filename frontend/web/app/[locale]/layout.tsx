@@ -10,8 +10,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { routing } from "@/i18n/routing";
-import { DeliveryCountrySwitchLoader } from "@/components/delivery-country-switch-loader";
-import { SiteHeader } from "@/components/site-header";
+import { DeliveryCountrySwitchLoader } from "@/components/shell/delivery-country-switch-loader";
+import { PREFERENCES_SCRIPT } from "@/components/shell/preferences";
+import {
+  ShellCategories,
+  ShellCategoriesSkeleton,
+} from "@/components/shell/shell-categories";
+import { StorefrontShell } from "@/components/shell/storefront-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import "../globals.css";
@@ -75,23 +80,38 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   // Ciemny motyw jest domyślny: klasa `dark` na <html> przełącza role z tokens.css,
-  // a jasny działa po jej zdjęciu.
+  // a jasny działa po jej zdjęciu. `data-panel="auto"` oddaje stan panelu
+  // breakpointom. Ciasteczka `theme` i `panel` czyta skrypt w <head> przed
+  // pierwszym malowaniem — odczyt cookie tutaj zrobiłby dynamiczną każdą
+  // stronę pod layoutem (Cache Components, ADR 0034). Skrypt zmienia <html>
+  // przed hydracją, stąd `suppressHydrationWarning`.
   return (
     <html
-      lang={locale}
       className={`dark ${playfairDisplay.variable} ${inter.variable}`}
+      data-panel="auto"
+      lang={locale}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
+      </head>
       <body className="font-body antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
-            <SiteHeader
+            <StorefrontShell
+              categories={
+                <Suspense fallback={<ShellCategoriesSkeleton />}>
+                  <ShellCategories locale={locale} />
+                </Suspense>
+              }
               countrySwitch={
-                <Suspense fallback={<Skeleton className="h-8 w-44" />}>
+                <Suspense fallback={<Skeleton className="h-18 w-full" />}>
                   <DeliveryCountrySwitchLoader />
                 </Suspense>
               }
-            />
-            {children}
+            >
+              {children}
+            </StorefrontShell>
           </Providers>
         </NextIntlClientProvider>
       </body>
