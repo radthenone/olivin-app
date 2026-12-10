@@ -106,7 +106,9 @@ export function VerifyEmailForm() {
     >
       {isVerified ? (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-foreground">{t("verifyEmail.success")}</p>
+          <p className="text-sm text-foreground" role="status">
+            {t("verifyEmail.success")}
+          </p>
           <Button
             asChild
             className={AUTH_OUTLINE_BUTTON_CLASS}

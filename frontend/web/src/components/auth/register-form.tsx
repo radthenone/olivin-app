@@ -26,6 +26,7 @@ import {
   AuthFormCard,
   AuthFormError,
   AuthFormLink,
+  AuthFormSeparator,
   AuthSubmitButton,
 } from "./auth-form-shell";
 import { authRoutes } from "./auth-routes";
@@ -256,6 +257,8 @@ export function RegisterForm() {
             />
           </form>
         </Form>
+
+        <AuthFormSeparator label={t("login.or")} />
 
         <ProviderButtons />
 

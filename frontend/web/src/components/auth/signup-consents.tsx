@@ -58,6 +58,7 @@ export function SignupConsents({ disabled }: { disabled?: boolean }) {
                 <div className="flex items-start gap-2">
                   <FormControl>
                     <Checkbox
+                      aria-required={REQUIRED_CONSENTS.has(name) || undefined}
                       checked={field.value}
                       disabled={disabled}
                       name={field.name}
