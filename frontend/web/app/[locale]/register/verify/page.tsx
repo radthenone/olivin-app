@@ -7,7 +7,7 @@ import { VerifyEmailForm } from "@/components/auth/verify-email-form";
  */
 export default function VerifyEmailPage() {
   return (
-    <main className="mx-auto w-full max-w-md px-6 py-16">
+    <main className="w-full p-5 sm:px-10 sm:py-7">
       <VerifyEmailForm />
     </main>
   );
