@@ -18,11 +18,11 @@ test.describe("Catalog product list, category and collection pages", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Katalog produktów" }),
     ).toBeVisible();
+    // Panel boczny też ma linki kategorii, więc lokator zawężamy do drzewa.
+    const categoryTree = page.getByRole("navigation", { name: "Kategorie" });
+    await expect(categoryTree).toBeVisible();
     await expect(
-      page.getByRole("navigation", { name: "Kategorie" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Pierścionki", exact: true }),
+      categoryTree.getByRole("link", { name: "Pierścionki", exact: true }),
     ).toBeVisible();
 
     // Kafelki produktów z nazwą i ceną
@@ -48,7 +48,10 @@ test.describe("Catalog product list, category and collection pages", () => {
     test.skip(liveBackend, "Struktura kategorii dotyczy fixture stubu.");
 
     await page.goto("/pl/products");
-    await page.getByRole("link", { name: "Kolczyki", exact: true }).click();
+    const categoryTree = page.getByRole("navigation", { name: "Kategorie" });
+    await categoryTree
+      .getByRole("link", { name: "Kolczyki", exact: true })
+      .click();
 
     await expect(page).toHaveURL(/\/pl\/categories\/kolczyki$/);
     await expect(

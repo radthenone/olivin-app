@@ -55,14 +55,19 @@ test.describe("storefront shell", () => {
   }) => {
     await page.goto("/pl/login");
 
-    await page.getByRole("button", { name: "Zwiń menu" }).click();
-    const expand = page.getByRole("button", { name: "Rozwiń menu" });
+    await page.getByRole("button", { name: "Zwiń menu", exact: true }).click();
+    const expand = page.getByRole("button", {
+      name: "Rozwiń menu",
+      exact: true,
+    });
     await expect(expand).toBeVisible();
     await expect(expand).toHaveAttribute("aria-expanded", "false");
 
     await page.reload();
     await expect(expand).toBeVisible();
-    await expect(page.getByRole("button", { name: "Zwiń menu" })).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Zwiń menu", exact: true }),
+    ).toBeHidden();
   });
 
   test("keeps the theme and panel state after a soft language switch", async ({
@@ -72,7 +77,7 @@ test.describe("storefront shell", () => {
     const html = page.locator("html");
 
     await page.getByRole("button", { name: "Włącz jasny motyw" }).click();
-    await page.getByRole("button", { name: "Zwiń menu" }).click();
+    await page.getByRole("button", { name: "Zwiń menu", exact: true }).click();
     // Zwinięty panel ma kompaktowy przełącznik języka.
     await page.getByRole("link", { name: "Zmień język na English" }).click();
 
@@ -140,7 +145,9 @@ test.describe("storefront shell below 640 px", () => {
   }) => {
     await page.goto("/pl/login");
 
-    await page.getByRole("button", { name: "Rozwiń menu" }).click();
+    await page
+      .getByRole("button", { name: "Rozwiń menu", exact: true })
+      .click();
     const menu = page.locator("#storefront-mobile-menu");
     await expect(menu).toBeVisible();
 
@@ -148,7 +155,7 @@ test.describe("storefront shell below 640 px", () => {
 
     await expect(menu).toBeHidden();
     await expect(
-      page.getByRole("button", { name: "Rozwiń menu" }),
+      page.getByRole("button", { name: "Rozwiń menu", exact: true }),
     ).toBeFocused();
   });
 });
