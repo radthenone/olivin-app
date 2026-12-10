@@ -5,28 +5,49 @@ import {
   AuthFormCard,
   AuthFormError,
   AuthFormLink,
+  AuthFormSeparator,
   AuthSubmitButton,
 } from "./auth-form-shell";
 
 /**
- * Wspólny szkielet ekranów auth (#406).
+ * Wspólny szkielet ekranów auth (#406, #486).
  *
- * Karta z nagłówkiem h1, błąd formularza z `role="alert"` i link pomocniczy
- * mają jeden wygląd we wszystkich formularzach kodu. Testujemy markup, bo
+ * Nagłówek panelu (nadtytuł, h1, opis) bez karty, błąd formularza
+ * z `role="alert"` i link w tekście mają jeden wygląd we wszystkich
+ * formularzach auth. Testujemy markup, bo
  * komponenty są czyste i nie potrzebują przeglądarki.
  */
 describe("AuthFormCard", () => {
-  test("renders the title as an h1 with the description below it", () => {
+  test("renders the eyebrow, the title as an h1 and the description", () => {
     const markup = renderToStaticMarkup(
-      <AuthFormCard title="Zaloguj kodem" description="Podaj adres e-mail">
+      <AuthFormCard
+        description="Podaj adres e-mail"
+        eyebrow="Konto"
+        title="Zaloguj kodem"
+      >
         <p>treść</p>
       </AuthFormCard>,
     );
 
+    expect(markup).toContain("Konto");
     expect(markup).toContain("<h1");
     expect(markup).toContain("Zaloguj kodem");
     expect(markup).toContain("Podaj adres e-mail");
     expect(markup).toContain("<p>treść</p>");
+    expect(markup.indexOf("Konto")).toBeLessThan(markup.indexOf("<h1"));
+  });
+
+  test("styles the title as a display heading without a card wrapper", () => {
+    const markup = renderToStaticMarkup(
+      <AuthFormCard description="Opis" eyebrow="Konto" title="Zaloguj się">
+        <p>treść</p>
+      </AuthFormCard>,
+    );
+
+    expect(markup).toContain(
+      'class="font-display text-3xl italic text-foreground sm:text-4xl"',
+    );
+    expect(markup).not.toContain('data-slot="card');
   });
 });
 
@@ -60,6 +81,7 @@ describe("AuthSubmitButton", () => {
     expect(markup).toContain("Wysyłanie...");
     expect(markup).toContain('disabled=""');
     expect(markup).toContain('type="submit"');
+    expect(markup).toContain("w-full");
   });
 
   test("shows the idle label when not pending", () => {
@@ -77,15 +99,24 @@ describe("AuthSubmitButton", () => {
 });
 
 describe("AuthFormLink", () => {
-  test("renders a helper link with the shared text classes", () => {
+  test("renders an in-text link with the shared highlight classes", () => {
     const markup = renderToStaticMarkup(
       <AuthFormLink href="/pl/login">Wróć do hasła</AuthFormLink>,
     );
 
     expect(markup).toContain('href="/pl/login"');
     expect(markup).toContain(
-      "text-center text-sm text-neutral-700 underline underline-offset-4",
+      "text-center text-sm text-highlight underline underline-offset-3",
     );
     expect(markup).toContain("Wróć do hasła");
+  });
+});
+
+describe("AuthFormSeparator", () => {
+  test("renders the label between two decorative lines", () => {
+    const markup = renderToStaticMarkup(<AuthFormSeparator label="lub" />);
+
+    expect(markup).toContain("lub");
+    expect(markup.match(/aria-hidden="true"/g)).toHaveLength(2);
   });
 });

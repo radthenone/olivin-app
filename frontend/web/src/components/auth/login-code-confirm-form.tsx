@@ -117,6 +117,7 @@ export function LoginCodeConfirmForm() {
   return (
     <AuthFormCard
       description={t("loginCode.confirmDescription")}
+      eyebrow={t("eyebrow")}
       title={t("loginCode.confirmTitle")}
     >
       <Form {...form}>

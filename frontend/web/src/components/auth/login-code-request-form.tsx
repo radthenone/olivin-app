@@ -23,6 +23,7 @@ import {
 import { Input } from "@/components/ui/input";
 
 import {
+  AUTH_FIELD_CLASS,
   AuthFormCard,
   AuthFormError,
   AuthFormLink,
@@ -100,6 +101,7 @@ export function LoginCodeRequestForm({
   return (
     <AuthFormCard
       description={t("loginCode.description")}
+      eyebrow={t("eyebrow")}
       title={t("loginCode.title")}
     >
       <Form {...form}>
@@ -117,6 +119,7 @@ export function LoginCodeRequestForm({
                 <FormControl>
                   <Input
                     autoComplete="email"
+                    className={AUTH_FIELD_CLASS}
                     disabled={isPending}
                     type="email"
                     {...field}

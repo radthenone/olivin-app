@@ -100,6 +100,7 @@ export function VerifyEmailForm() {
     return (
       <AuthFormCard
         description={t("verifyEmail.success")}
+        eyebrow={t("eyebrow")}
         title={t("verifyEmail.title")}
       >
         <Button asChild>
@@ -114,6 +115,7 @@ export function VerifyEmailForm() {
   return (
     <AuthFormCard
       description={t("verifyEmail.description")}
+      eyebrow={t("eyebrow")}
       title={t("verifyEmail.title")}
     >
       <Form {...form}>
