@@ -103,7 +103,7 @@ export function Hero() {
 
         <Button
           asChild
-          className="h-12 self-start px-7 text-base hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
+          className="h-12 self-start px-7 text-base hover:bg-primary-hover"
         >
           <Link href={`/${locale}/collections` as Route}>{t("cta")}</Link>
         </Button>

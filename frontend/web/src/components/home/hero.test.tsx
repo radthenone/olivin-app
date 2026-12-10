@@ -13,7 +13,8 @@ describe("Hero", () => {
     const html = renderShell(<Hero />);
 
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toMatch(/<h1><span aria-label="Olivin"/);
+    const heading = html.match(/<h1>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+    expect(heading).toContain('aria-label="Olivin"');
     expect(html).toContain("Blask oliwinu. <br");
     expect(html).toContain("Na zawsze Twój.");
     expect(html).toMatch(
