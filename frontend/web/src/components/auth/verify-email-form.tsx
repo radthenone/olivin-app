@@ -13,6 +13,7 @@ import {
 } from "@olivin/schemas";
 
 import {
+  AUTH_OUTLINE_BUTTON_CLASS,
   AuthCodeField,
   AuthFormCard,
   AuthFormError,
@@ -31,7 +32,8 @@ import { Form } from "@/components/ui/form";
  * Potwierdzenie e-maila kodem z wiadomości (#351).
  *
  * Allauth przyjmuje kod jako `key`; po sukcesie sesja jest już zalogowana,
- * więc strona pokazuje potwierdzenie i prowadzi do sklepu.
+ * więc w miejscu formularza zostaje komunikat i przycisk obrysowy do sklepu
+ * pod tym samym nagłówkiem panelu (#487).
  */
 export function VerifyEmailForm() {
   const t = useTranslations("auth");
@@ -96,50 +98,49 @@ export function VerifyEmailForm() {
     }
   }
 
-  if (isVerified) {
-    return (
-      <AuthFormCard
-        description={t("verifyEmail.success")}
-        eyebrow={t("eyebrow")}
-        title={t("verifyEmail.title")}
-      >
-        <Button asChild>
-          <Link href={authRoutes.home(locale)}>
-            {t("verifyEmail.backToHome")}
-          </Link>
-        </Button>
-      </AuthFormCard>
-    );
-  }
-
   return (
     <AuthFormCard
       description={t("verifyEmail.description")}
       eyebrow={t("eyebrow")}
       title={t("verifyEmail.title")}
     >
-      <Form {...form}>
-        <form
-          className="flex flex-col gap-4"
-          noValidate
-          onSubmit={form.handleSubmit(onSubmit)}
-        >
-          <AuthCodeField
-            control={form.control}
-            disabled={isPending}
-            label={t("verifyEmail.code")}
-            name="key"
-          />
+      {isVerified ? (
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-foreground">{t("verifyEmail.success")}</p>
+          <Button
+            asChild
+            className={AUTH_OUTLINE_BUTTON_CLASS}
+            variant="outline"
+          >
+            <Link href={authRoutes.home(locale)}>
+              {t("verifyEmail.backToHome")}
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <Form {...form}>
+          <form
+            className="flex flex-col gap-4"
+            noValidate
+            onSubmit={form.handleSubmit(onSubmit)}
+          >
+            <AuthCodeField
+              control={form.control}
+              disabled={isPending}
+              label={t("verifyEmail.code")}
+              name="key"
+            />
 
-          <AuthFormError message={rootError} />
+            <AuthFormError message={rootError} />
 
-          <AuthSubmitButton
-            isPending={isPending}
-            label={t("verifyEmail.submit")}
-            pendingLabel={t("verifyEmail.submitting")}
-          />
-        </form>
-      </Form>
+            <AuthSubmitButton
+              isPending={isPending}
+              label={t("verifyEmail.submit")}
+              pendingLabel={t("verifyEmail.submitting")}
+            />
+          </form>
+        </Form>
+      )}
     </AuthFormCard>
   );
 }
