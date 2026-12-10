@@ -2,7 +2,12 @@
   "home": {
     "title": "Olivin",
     "description": "A jewellery store. The catalogue, cart and checkout will arrive in later steps.",
-    "catalogLink": "Catalog"
+    "catalogLink": "Catalog",
+    "hero": {
+      "slogan": "The glow of olivine. <br></br>Forever yours.",
+      "cta": "View the collection",
+      "imageAlt": "Woman in a black dress wearing a gold pendant necklace and a ring"
+    }
   },
   "health": {
     "heading": "Backend status",

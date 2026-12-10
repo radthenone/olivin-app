@@ -2,7 +2,12 @@
   "home": {
     "title": "Olivin",
     "description": "Sklep jubilerski. Katalog, koszyk i kasa powstaną w kolejnych krokach.",
-    "catalogLink": "Katalog"
+    "catalogLink": "Katalog",
+    "hero": {
+      "slogan": "Blask oliwinu. <br></br>Na zawsze Twój.",
+      "cta": "Zobacz kolekcję",
+      "imageAlt": "Kobieta w czarnej sukni ze złotym naszyjnikiem z zawieszką i pierścionkiem"
+    }
   },
   "health": {
     "heading": "Stan backendu",
