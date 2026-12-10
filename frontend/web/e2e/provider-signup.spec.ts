@@ -121,9 +121,11 @@ async function stubProviderFlow(page: Page): Promise<SeenProviderRequests> {
 }
 
 async function acceptRequiredConsents(page: Page) {
-  await page.getByLabel("Akceptuję regulamin.", { exact: true }).check();
   await page
-    .getByLabel("Akceptuję politykę prywatności.", { exact: true })
+    .getByLabel("Akceptuję regulamin. (wymagane)", { exact: true })
+    .check();
+  await page
+    .getByLabel("Akceptuję politykę prywatności. (wymagane)", { exact: true })
     .check();
 }
 

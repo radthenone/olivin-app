@@ -132,9 +132,11 @@ async function fillRegistrationForm(page: Page) {
 }
 
 async function acceptRequiredConsents(page: Page) {
-  await page.getByLabel("Akceptuję regulamin.", { exact: true }).check();
   await page
-    .getByLabel("Akceptuję politykę prywatności.", { exact: true })
+    .getByLabel("Akceptuję regulamin. (wymagane)", { exact: true })
+    .check();
+  await page
+    .getByLabel("Akceptuję politykę prywatności. (wymagane)", { exact: true })
     .check();
 }
 
@@ -199,7 +201,7 @@ test.describe("registration on the web", () => {
       page.getByText("Zaakceptuj regulamin i politykę prywatności.").first(),
     ).toBeVisible();
     await expect(
-      page.getByLabel("Akceptuję regulamin.", { exact: true }),
+      page.getByLabel("Akceptuję regulamin. (wymagane)", { exact: true }),
     ).toHaveAttribute("aria-invalid", "true");
     await expect(page).toHaveURL(/\/pl\/register$/);
     expect(seen.signupCalls).toBe(0);
