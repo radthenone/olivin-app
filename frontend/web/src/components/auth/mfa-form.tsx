@@ -14,25 +14,17 @@ import {
 } from "@olivin/features/auth";
 import { syncDeliveryCountryOnLogin } from "@olivin/features/catalog";
 
+import {
+  AUTH_OUTLINE_BUTTON_CLASS,
+  AuthCodeField,
+  AuthFormCard,
+  AuthFormError,
+  AuthSubmitButton,
+} from "./auth-form-shell";
 import { mfaErrorsFromFailure } from "./mfa-errors";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { Form } from "@/components/ui/form";
 
 type MfaFormValues = {
   code: string;
@@ -120,74 +112,48 @@ export function MfaForm({ onExpired }: { onExpired: () => void }) {
 
   if (isDone) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h1 className="text-2xl font-semibold text-neutral-900">
-              {t("mfa.title")}
-            </h1>
-          </CardTitle>
-          <CardDescription>{t("mfa.success")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild>
-            <Link href={`/${locale}` as Route}>{t("mfa.backToHome")}</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <AuthFormCard
+        description={t("mfa.success")}
+        eyebrow={t("eyebrow")}
+        title={t("mfa.title")}
+      >
+        <Button asChild className={AUTH_OUTLINE_BUTTON_CLASS} variant="outline">
+          <Link href={`/${locale}` as Route}>{t("mfa.backToHome")}</Link>
+        </Button>
+      </AuthFormCard>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h1 className="text-2xl font-semibold text-neutral-900">
-            {t("mfa.title")}
-          </h1>
-        </CardTitle>
-        <CardDescription>{t("mfa.description")}</CardDescription>
-      </CardHeader>
+    <AuthFormCard
+      description={t("mfa.description")}
+      eyebrow={t("eyebrow")}
+      title={t("mfa.title")}
+    >
+      <Form {...form}>
+        <form
+          className="flex flex-col gap-4"
+          noValidate
+          onSubmit={form.handleSubmit(onSubmit)}
+        >
+          <AuthCodeField
+            control={form.control}
+            disabled={isPending}
+            inputMode="numeric"
+            label={t("mfa.code")}
+            name="code"
+            rules={{ required: t("errors.mfaCodeRequired") }}
+          />
 
-      <CardContent>
-        <Form {...form}>
-          <form
-            className="flex flex-col gap-4"
-            noValidate
-            onSubmit={form.handleSubmit(onSubmit)}
-          >
-            <FormField
-              control={form.control}
-              name="code"
-              rules={{ required: t("errors.mfaCodeRequired") }}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("mfa.code")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      autoComplete="one-time-code"
-                      disabled={isPending}
-                      inputMode="numeric"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <AuthFormError message={rootError} />
 
-            {rootError && (
-              <p className="text-sm text-destructive" role="alert">
-                {rootError}
-              </p>
-            )}
-
-            <Button disabled={isPending} type="submit">
-              {isPending ? t("mfa.submitting") : t("mfa.submit")}
-            </Button>
-          </form>
-        </Form>
-      </CardContent>
-    </Card>
+          <AuthSubmitButton
+            isPending={isPending}
+            label={t("mfa.submit")}
+            pendingLabel={t("mfa.submitting")}
+          />
+        </form>
+      </Form>
+    </AuthFormCard>
   );
 }

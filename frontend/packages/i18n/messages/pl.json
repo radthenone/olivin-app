@@ -143,6 +143,7 @@
     }
   },
   "auth": {
+    "eyebrow": "Konto",
     "login": {
       "title": "Zaloguj się",
       "description": "Wejdź do konta Olivin, żeby zarządzać profilem i zamówieniami.",
@@ -151,7 +152,10 @@
       "submit": "Zaloguj",
       "submitting": "Logowanie…",
       "forgotPassword": "Nie pamiętasz hasła?",
-      "codeLink": "Zaloguj się kodem"
+      "codeLink": "Zaloguj się kodem",
+      "or": "lub",
+      "noAccount": "Nie masz konta?",
+      "registerLink": "Załóż konto"
     },
     "loginCode": {
       "title": "Zaloguj się kodem",

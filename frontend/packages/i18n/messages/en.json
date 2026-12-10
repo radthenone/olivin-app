@@ -143,6 +143,7 @@
     }
   },
   "auth": {
+    "eyebrow": "Account",
     "login": {
       "title": "Sign in",
       "description": "Sign in to your Olivin account to manage your profile and orders.",
@@ -151,7 +152,10 @@
       "submit": "Sign in",
       "submitting": "Signing in…",
       "forgotPassword": "Forgot your password?",
-      "codeLink": "Sign in with a code"
+      "codeLink": "Sign in with a code",
+      "or": "or",
+      "noAccount": "No account yet?",
+      "registerLink": "Create an account"
     },
     "loginCode": {
       "title": "Sign in with a code",

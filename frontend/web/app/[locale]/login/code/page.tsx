@@ -20,7 +20,7 @@ export default function LoginCodePage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-md px-6 py-16">
+    <main className="w-full p-5 sm:px-10 sm:py-7">
       <Suspense fallback={null}>
         <LoginCodeContent searchParams={searchParams} />
       </Suspense>

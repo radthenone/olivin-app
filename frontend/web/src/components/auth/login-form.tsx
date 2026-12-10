@@ -15,18 +15,19 @@ import {
 } from "@olivin/features/auth";
 import { syncDeliveryCountryOnLogin } from "@olivin/features/catalog";
 
+import {
+  AUTH_FIELD_CLASS,
+  AUTH_OUTLINE_BUTTON_CLASS,
+  AuthFormCard,
+  AuthFormError,
+  AuthFormSeparator,
+  AuthSubmitButton,
+} from "./auth-form-shell";
 import { loginErrorsFromFailure } from "./login-errors";
 import { MfaForm } from "./mfa-form";
 import { ProviderButtons } from "./provider-buttons";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -46,7 +47,9 @@ type LoginFormValues = {
  * Formularz logowania e-mailem i hasłem.
  *
  * Sekcja domenowa: zna hooki auth i katalog tekstów, a wygląd składa wyłącznie
- * z komponentów `ui/`. Plik trasy tylko ją umieszcza na stronie.
+ * z komponentów `ui/`. Plik trasy tylko ją umieszcza na stronie. Układ wg
+ * `docs/design/486.md`: pola, przycisk główny, separator „lub”, logowanie kodem,
+ * logowanie społecznościowe (#355) i link do rejestracji.
  * Po poprawnym zalogowaniu synchronizuje kraj dostawy z profilem (ADR 0035, #363).
  */
 export function LoginForm() {
@@ -126,17 +129,12 @@ export function LoginForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h1 className="text-2xl font-semibold text-neutral-900">
-            {t("login.title")}
-          </h1>
-        </CardTitle>
-        <CardDescription>{t("login.description")}</CardDescription>
-      </CardHeader>
-
-      <CardContent>
+    <AuthFormCard
+      description={t("login.description")}
+      eyebrow={t("eyebrow")}
+      title={t("login.title")}
+    >
+      <div className="flex flex-col gap-4">
         <Form {...form}>
           <form
             className="flex flex-col gap-4"
@@ -159,6 +157,7 @@ export function LoginForm() {
                   <FormControl>
                     <Input
                       autoComplete="email"
+                      className={AUTH_FIELD_CLASS}
                       disabled={isPending}
                       type="email"
                       {...field}
@@ -175,10 +174,19 @@ export function LoginForm() {
               rules={{ required: t("errors.passwordRequired") }}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("login.password")}</FormLabel>
+                  <div className="flex items-center justify-between gap-2">
+                    <FormLabel>{t("login.password")}</FormLabel>
+                    <Link
+                      className="rounded-sm text-sm text-highlight focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
+                      href={`/${locale}/reset-password` as Route}
+                    >
+                      {t("login.forgotPassword")}
+                    </Link>
+                  </div>
                   <FormControl>
                     <Input
                       autoComplete="current-password"
+                      className={AUTH_FIELD_CLASS}
                       disabled={isPending}
                       type="password"
                       {...field}
@@ -189,35 +197,37 @@ export function LoginForm() {
               )}
             />
 
-            {rootError && (
-              <p className="text-sm text-destructive" role="alert">
-                {rootError}
-              </p>
-            )}
+            <AuthFormError message={rootError} />
 
-            <Button disabled={isPending} type="submit">
-              {isPending ? t("login.submitting") : t("login.submit")}
-            </Button>
-
-            <Link
-              className="text-center text-sm text-neutral-700 underline underline-offset-4"
-              href={`/${locale}/reset-password` as Route}
-            >
-              {t("login.forgotPassword")}
-            </Link>
-            <Link
-              className="text-center text-sm text-neutral-700 underline underline-offset-4"
-              href={`/${locale}/login/code` as Route}
-            >
-              {t("login.codeLink")}
-            </Link>
+            <AuthSubmitButton
+              className="mt-1"
+              isPending={isPending}
+              label={t("login.submit")}
+              pendingLabel={t("login.submitting")}
+            />
           </form>
         </Form>
 
-        <div className="mt-6">
-          <ProviderButtons />
-        </div>
-      </CardContent>
-    </Card>
+        <AuthFormSeparator label={t("login.or")} />
+
+        <Button asChild className={AUTH_OUTLINE_BUTTON_CLASS} variant="outline">
+          <Link href={`/${locale}/login/code` as Route}>
+            {t("login.codeLink")}
+          </Link>
+        </Button>
+
+        <ProviderButtons />
+
+        <p className="text-center text-sm text-muted-foreground">
+          {t("login.noAccount")}{" "}
+          <Link
+            className="rounded-sm text-highlight underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
+            href={`/${locale}/register` as Route}
+          >
+            {t("login.registerLink")}
+          </Link>
+        </p>
+      </div>
+    </AuthFormCard>
   );
 }

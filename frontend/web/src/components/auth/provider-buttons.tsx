@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { getGetAllauthClientV1AuthSessionUrl } from "@olivin/api/generated/auth/authentication-current-session/authentication-current-session";
 
+import { AUTH_OUTLINE_BUTTON_CLASS } from "./auth-form-shell";
+
 import { Button } from "@/components/ui/button";
 import { ensureCsrfToken } from "@/lib/csrf";
 
@@ -51,7 +53,7 @@ export function ProviderButtons() {
   }, [locale]);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       {PROVIDERS.map(({ id, labelKey }) => (
         <form action={REDIRECT_PATH} key={id} method="post">
           <input
@@ -67,7 +69,7 @@ export function ProviderButtons() {
             value={fields?.callbackUrl ?? ""}
           />
           <Button
-            className="w-full"
+            className={AUTH_OUTLINE_BUTTON_CLASS}
             disabled={!fields}
             type="submit"
             variant="outline"
