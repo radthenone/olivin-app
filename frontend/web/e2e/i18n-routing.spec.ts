@@ -98,39 +98,42 @@ test.describe("API client language", () => {
     await stubHealth(page);
     const healthRequest = page.waitForRequest("**/health/");
 
-    await page.goto("/en");
+    await page.goto("/en/status");
 
     const request = await healthRequest;
     expect(request.headers()["accept-language"]).toBe("en");
   });
 });
 
+// Stan backendu mieszka pod `/status` (#496); strona główna to hero.
 test.describe("health page translations", () => {
-  test("shows Polish texts under /pl", async ({ page }) => {
+  test("shows Polish texts under /pl/status", async ({ page }) => {
     await stubHealth(page);
 
-    await page.goto("/pl");
+    await page.goto("/pl/status");
 
+    const main = page.getByRole("main");
     await expect(
-      page.getByRole("heading", { level: 2, name: "Stan backendu" }),
+      main.getByRole("heading", { level: 2, name: "Stan backendu" }),
     ).toBeVisible();
-    await expect(page.getByRole("status")).toContainText(
+    await expect(main.getByRole("status")).toContainText(
       "Backend odpowiada: healthy",
     );
-    await expect(page.getByText("Baza danych")).toBeVisible();
+    await expect(main.getByText("Baza danych")).toBeVisible();
   });
 
-  test("shows English texts under /en", async ({ page }) => {
+  test("shows English texts under /en/status", async ({ page }) => {
     await stubHealth(page);
 
-    await page.goto("/en");
+    await page.goto("/en/status");
 
+    const main = page.getByRole("main");
     await expect(
-      page.getByRole("heading", { level: 2, name: "Backend status" }),
+      main.getByRole("heading", { level: 2, name: "Backend status" }),
     ).toBeVisible();
-    await expect(page.getByRole("status")).toContainText(
+    await expect(main.getByRole("status")).toContainText(
       "Backend is responding: healthy",
     );
-    await expect(page.getByText("Database")).toBeVisible();
+    await expect(main.getByText("Database")).toBeVisible();
   });
 });

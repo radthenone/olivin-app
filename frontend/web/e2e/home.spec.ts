@@ -1,44 +1,45 @@
 import { expect, test } from "@playwright/test";
 
-const liveBackend = process.env.E2E_LIVE_BACKEND === "1";
-
 /**
- * Strona główna pokazuje stan zdrowia backendu.
+ * Strona główna pokazuje hero (#496).
  *
- * Test patrzy na to, co widzi użytkownik: nagłówek i komunikat o stanie —
- * nie na strukturę komponentów ani nazwy klas. Odpowiedź /health/ jest
- * podstawiana, chyba że E2E_LIVE_BACKEND=1; wtedy sprawdzany jest cały
- * łańcuch aż do Django.
+ * Test patrzy na to, co widzi użytkownik: wordmark jako `h1`, hasło, zdjęcie
+ * i CTA do kolekcji. Lokatory są zawężone do `main`, bo panel szkieletu ma
+ * własny wordmark i link „Kolekcje”. Stan backendu mieszka pod `/status`
+ * (`status.spec.ts`).
  */
-test("home page shows the backend health status", async ({ page }) => {
-  if (!liveBackend) {
-    await page.route("**/health/", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          status: "healthy",
-          services: {
-            database: "healthy",
-            redis: "healthy",
-            storage: "healthy",
-          },
-        }),
+test.describe("home page hero", () => {
+  test("shows the wordmark, slogan and the collection link in Polish", async ({
+    page,
+  }) => {
+    // Strona klienta żyje pod prefiksem języka (ADR 0035); `/` tylko przekierowuje.
+    await page.goto("/pl");
+
+    const main = page.getByRole("main");
+    await expect(
+      main.getByRole("heading", { level: 1, name: "Olivin" }),
+    ).toBeVisible();
+    await expect(main.getByText("Na zawsze Twój.")).toBeVisible();
+    await expect(
+      main.getByRole("img", {
+        name: "Kobieta w czarnej sukni ze złotym naszyjnikiem z zawieszką i pierścionkiem",
       }),
-    );
-  }
+    ).toBeVisible();
 
-  // Strona klienta żyje pod prefiksem języka (ADR 0035); `/` tylko przekierowuje.
-  await page.goto("/pl");
+    const cta = main.getByRole("link", {
+      name: "Zobacz kolekcję",
+      exact: true,
+    });
+    await expect(cta).toHaveAttribute("href", "/pl/collections");
+  });
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Olivin" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Stan backendu" }),
-  ).toBeVisible();
+  test("shows English texts under /en", async ({ page }) => {
+    await page.goto("/en");
 
-  const status = page.getByRole("status");
-  await expect(status).toBeVisible();
-  await expect(status).toContainText("Backend odpowiada: healthy");
+    const main = page.getByRole("main");
+    await expect(main.getByText("Forever yours.")).toBeVisible();
+    await expect(
+      main.getByRole("link", { name: "View the collection", exact: true }),
+    ).toHaveAttribute("href", "/en/collections");
+  });
 });
