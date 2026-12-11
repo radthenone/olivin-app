@@ -29,7 +29,7 @@
     "shell-web": { "canvas": "home", "board": "Main.dc.html", "view": "*" },
     "home-web": { "canvas": "home", "board": "Main.dc.html", "view": "start" },
     "category-web": { "canvas": "home", "board": "Main.dc.html", "view": "cat" },
-    "collections-web": { "canvas": "home", "board": "Main.dc.html", "view": "colls" },
+    "collections-web": { "canvas": "home", "board": "Main.dc.html", "view": "colls", "spec": 549 },
     "news-web": { "canvas": "home", "board": "Main.dc.html", "view": "news" },
     "about-web": { "canvas": "home", "board": "Main.dc.html", "view": "about" },
     "contact-web": { "canvas": "home", "board": "Main.dc.html", "view": "contact" },
