@@ -1,30 +1,26 @@
-# Design audit — 2026-12-10
+# Design audit — 2026-12-12
 
-- Design system: TpPcCt6VbCbQpciMXd2J36 (wersja 1796920003-33f5); canvasy: home: EXzMn9oVStQsm6WStn9Yrs (kopia DS: stara — kopia 1796918172-85ae, ale `tokens.json` identyczny po sha256; odśwież kopię DS na canvasie)
+- Design system: TpPcCt6VbCbQpciMXd2J36 (wersja 1796923015-1f9f); canvasy: home: EXzMn9oVStQsm6WStn9Yrs (wersja 1797029970-0547, kopia DS: aktualna)
 - Sync: aktualny (`meta.ref` = `dev@aacf7a7`; od tego commita bez zmian w `frontend/packages/tokens` i `frontend/web/src/components/ui`)
-- Kod: ae2d22f
-- `.ai/design.json` niekompletny: plansza `Mobile.dc.html` ma stan `sheet` z widokami `login`, `register`, `cart`, `fav`, `colls`, `collprod`, `news`, `about`, `contact`, `orders`, a `screens` ma dla niej tylko `start-mobile`. Do uzupełnienia ponownym `/kit-ai:design-link`.
+- Kod: fa921ba
+- `.ai/design.json` niekompletny: `Mobile.dc.html` ma w `screen` wartość `collprod` (produkty kolekcji), bez wpisu w `screens`. Do uzupełnienia ponownym `/kit-ai:design-link`.
 
 ## Jest w kodzie, brakuje w designie
-- Karta produktu (web, mobile): brak widoku na planszach — `frontend/web/app/[locale]/products/[slug]/page.tsx`, `frontend/mobile/app/(app)/products/[slug].tsx` — notatka na planszy: dopisana
-- login-web: ekran wpisania kodu z e-maila; plansza ma tylko przycisk „Wyślij mi kod logowania” — `frontend/web/app/[locale]/login/code/page.tsx`, `login/code/confirm/page.tsx`, `frontend/mobile/app/(auth)/login-code.tsx` — notatka na planszy: dopisana
-- login-web: reset hasła; plansza ma tylko link „Nie pamiętasz hasła?” — `frontend/web/app/[locale]/reset-password/page.tsx`, `reset-password/confirm/page.tsx`, `frontend/mobile/app/(auth)/forgot-password.tsx`, `reset-password.tsx` — notatka na planszy: dopisana
-- register-web: weryfikacja e-maila po rejestracji — `frontend/web/app/[locale]/register/verify/page.tsx`, `frontend/mobile/app/(auth)/verify-email.tsx` — notatka na planszy: dopisana
-- register-web: dokończenie rejestracji po Google/Facebook — `frontend/web/app/[locale]/auth/provider/callback/page.tsx`, `frontend/web/src/components/auth/provider-signup-form.tsx`, `frontend/mobile/app/(auth)/provider-signup.tsx` — notatka na planszy: dopisana
-- start-mobile: profil, ustawienia konta, uzupełnienie profilu, MFA — `frontend/mobile/app/(app)/profile.tsx`, `account-settings.tsx`, `profile-completion.tsx`, `frontend/mobile/app/(auth)/mfa.tsx` — notatka na planszy: dopisana
-- Strony „nie znaleziono” (kategoria, kolekcja, produkt) — `frontend/web/app/[locale]/*-not-found/page.tsx` — notatka na planszy: dopisana
-- Komponenty Card, Checkbox, Form, Label, Select, Skeleton bez odpowiednika w DS (DS ma Button i Input) — `frontend/web/src/components/ui/` — tylko w raporcie (dojdą przez `/design-sync`, uruchamia człowiek)
+- Komponenty Card, Checkbox, Form, Label, Select, Skeleton bez odpowiednika w DS (DS ma Button i Input, `meta.components` w `project/tokens.json`) — `frontend/web/src/components/ui/` — tylko w raporcie (dojdą przez `/design-sync`, uruchamia człowiek)
 
 Pominięte: `frontend/web/app/[locale]/status/page.tsx` (techniczna strona health checku).
 
+Pozycje z audytu 2026-12-10 (karta produktu, logowanie kodem, reset hasła, weryfikacja e-maila, rejestracja po Google/Facebook, MFA, profil, ustawienia i uzupełnienie profilu na mobile, strony „nie znaleziono”) mają teraz ekrany na planszach (`product`, `code`, `codeConfirm`, `forgot`, `resetConfirm`, `verify`, `verified`, `social`, `mfa`, `complete`, `profile`, `settings`, `nfCat`, `nfColl`, `nfProd`).
+
 ## Jest w designie, brakuje w kodzie
-- collections-web: lista wszystkich kolekcji; link `/{locale}/collections` prowadzi na 404 — `Main.dc.html` widok `colls`; `frontend/web/src/components/shell/shell-links.tsx:22`, brak `frontend/web/app/[locale]/collections/page.tsx` — issue #549
-- cart-web (i mobile `sheet: cart`): ekran koszyka — `Main.dc.html` widok `cart`, `Mobile.dc.html` arkusz `cart`; backend `cart/` — issue #550
-- favorites-web (i mobile `sheet: fav`): ekran ulubionych — `Main.dc.html` widok `fav`, `Mobile.dc.html` arkusz `fav`; backend `favorites/` — issue #551
-- orders-web (i mobile `sheet: orders`): lista zamówień — `Main.dc.html` widok `orders`, `Mobile.dc.html` arkusz `orders`; backend `orders/` — issue #552
-- login-web: przycisk Apple — `Main.dc.html` widok `login`; backend ma tylko Google i Facebook (`backend/src/core/settings/components/allauth/socialaccount.py:45`) — bez issue: reguła stała „Zachowanie wyznacza kod”, istnieje #205 (future-idea)
-- about-web, contact-web: strony „O nas” i „Kontakt” — `Main.dc.html` widoki `about`, `contact` — bez issue: brak backendu i stron, tak też w `docs/design/495.md` i `498.md`
-- Mobile kolekcje i nowości (`colls`, `collprod`, `news`) — `Mobile.dc.html` — bez nowego issue: pokrywa #365
+- collections-web: lista wszystkich kolekcji; link `/{locale}/collections` prowadzi na 404 — `Main.dc.html` ekran `colls`; `frontend/web/src/components/shell/shell-links.tsx:22`, brak `frontend/web/app/[locale]/collections/page.tsx` — issue #549
+- cart-web, cart-mobile: ekran koszyka — `Main.dc.html` i `Mobile.dc.html` ekran `cart`; backend `cart/` — issue #550
+- favorites-web, favorites-mobile: ekran ulubionych — ekran `fav` na obu planszach; backend `favorites/` — issue #551
+- orders-web, orders-mobile: lista zamówień — ekran `orders` na obu planszach; backend `orders/` — issue #552
+- verified-mobile: stan potwierdzenia po weryfikacji e-maila — `Mobile.dc.html` ekran `verified`; `frontend/mobile/src/features/auth/screens/VerifyEmailScreen.tsx` ma tylko formularz kodu (web ma stan sukcesu w `frontend/web/src/components/auth/verify-email-form.tsx:107`) — issue #558
+- collections-mobile, nf-cat-mobile, nf-coll-mobile oraz `collprod`: kolekcje i kategorie na mobile — `Mobile.dc.html` ekrany `colls`, `collprod`, `nfCat`, `nfColl`; w `frontend/mobile/app/` brak ekranów kategorii i kolekcji — bez nowego issue: pokrywa #365
+- login-web, social-web (i mobile): przycisk Apple — `Main.dc.html`, `Mobile.dc.html`; backend ma tylko Google i Facebook (`backend/src/core/settings/components/allauth/socialaccount.py:45`) — bez issue: reguła stała „Zachowanie wyznacza kod”, istnieje #205 (future-idea)
+- about-web, contact-web (i mobile): strony „O nas” i „Kontakt” — ekrany `about`, `contact` — bez issue: brak backendu i stron, tak też w `docs/design/495.md` i `498.md`
 
 ## Konflikty
 - shell-web: „Nowości” prowadzi do `/products`, „O nas” i „Kontakt” pominięte, ikony koszyka, ulubionych i zamówień poza zakresem — reguła stała „Układ wyznacza spec” (`docs/design/495.md`)
@@ -55,8 +51,45 @@ Spece istnieją, ale pola `screens.*.spec` w `.ai/design.json` są puste: do pod
 | cart-web | draft |
 | favorites-web | draft |
 | start-mobile | draft |
+| product-web | draft |
+| code-web | draft |
+| code-confirm-web | draft |
+| forgot-web | draft |
+| reset-confirm-web | draft |
+| verify-web | draft |
+| verified-web | draft |
+| social-web | draft |
+| mfa-web | draft |
+| nf-cat-web | draft |
+| nf-coll-web | draft |
+| nf-prod-web | draft |
+| shell-mobile | draft |
+| collections-mobile | draft |
+| news-mobile | draft |
+| about-mobile | draft |
+| contact-mobile | draft |
+| orders-mobile | draft |
+| login-mobile | draft |
+| register-mobile | draft |
+| cart-mobile | draft |
+| favorites-mobile | draft |
+| product-mobile | draft |
+| code-mobile | draft |
+| code-confirm-mobile | draft |
+| forgot-mobile | draft |
+| reset-confirm-mobile | draft |
+| verify-mobile | draft |
+| verified-mobile | draft |
+| social-mobile | draft |
+| mfa-mobile | draft |
+| complete-mobile | draft |
+| profile-mobile | draft |
+| settings-mobile | draft |
+| nf-cat-mobile | draft |
+| nf-coll-mobile | draft |
+| nf-prod-mobile | draft |
 
-Wszystkie ekrany są w stanie `draft`, bo żaden nie ma `spec`. Po podpięciu speców: shell-web (#495), home-web (#496), login-web (#486) i register-web (#487) będą `implemented` (issue zamknięte), start-mobile (#498) będzie `spec` (issue otwarte).
+Wszystkie 50 ekranów jest w stanie `draft`, bo żaden nie ma `spec`. Po podpięciu speców: shell-web (#495), home-web (#496), login-web (#486) i register-web (#487) będą `implemented` (issue zamknięte), start-mobile (#498) będzie `spec` (issue otwarte).
 
 ## Do polishu
 - brak
