@@ -53,6 +53,7 @@
     "nf-prod-web": { "canvas": "home", "board": "Main.dc.html", "view": "nfProd" },
     "shell-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "*" },
     "collections-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "colls" },
+    "collprod-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "collprod" },
     "news-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "news" },
     "about-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "about" },
     "contact-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "contact" },

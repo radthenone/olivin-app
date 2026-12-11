@@ -6,7 +6,9 @@
 - `.ai/design.json` niekompletny: `Mobile.dc.html` ma w `screen` wartość `collprod` (produkty kolekcji), bez wpisu w `screens`. Do uzupełnienia ponownym `/kit-ai:design-link`.
 
 ## Jest w kodzie, brakuje w designie
-- Komponenty Card, Checkbox, Form, Label, Select, Skeleton bez odpowiednika w DS (DS ma Button i Input, `meta.components` w `project/tokens.json`) — `frontend/web/src/components/ui/` — tylko w raporcie (dojdą przez `/design-sync`, uruchamia człowiek)
+- brak
+
+Komponenty UI web (`frontend/web/src/components/ui/`): Button, Card, Checkbox, Form, Input, Label, Select i Skeleton są w DS (`project/components/*`, wersja 1796923015-1f9f). Poprawka z 2026-12-12: pierwsza wersja raportu błędnie zgłaszała tu Card, Checkbox, Form, Label, Select i Skeleton jako brakujące, bo audyt czytał z wersji 1796923015-1f9f tylko `meta.components` w `project/tokens.json` i karty `project/api/components/*` (obie wymieniają tylko Button i Input; karty `api/*` strona generuje dopiero przy zapisie na stronie), a nie katalog `project/components/`.
 
 Pominięte: `frontend/web/app/[locale]/status/page.tsx` (techniczna strona health checku).
 
