@@ -68,7 +68,7 @@
     "forgot-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "forgot" },
     "reset-confirm-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "resetConfirm" },
     "verify-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "verify" },
-    "verified-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "verified" },
+    "verified-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "verified", "spec": 558 },
     "social-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "social" },
     "mfa-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "mfa" },
     "complete-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "complete" },
