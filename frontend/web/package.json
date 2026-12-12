@@ -23,7 +23,7 @@
     "@olivin/money": "workspace:*",
     "@olivin/schemas": "workspace:*",
     "@olivin/tokens": "workspace:*",
-    "@radix-ui/react-slot": "^1.5.0",
+    "@radix-ui/react-slot": "^1.5.3",
     "@tanstack/react-query": "^5.107.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
