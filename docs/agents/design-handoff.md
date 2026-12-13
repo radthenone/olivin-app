@@ -6,9 +6,9 @@ w Claude Code i wraca do wspólnej ścieżki, którą implementuje dowolny klien
 
 Komendy designu (wymagają klienta Claude z MCP artefaktów):
 
-- `/design-link` — łączy repo z design systemem i canvasami (`.ai/design.json`).
-- `/design-audit` — porównuje kod z artefaktami i zakłada issue na różnice.
-- `/design-spec <N>` — zamienia planszę i widok w spec `docs/design/<N>.md`.
+- `/kit-ai:design-link` — łączy repo z design systemem i canvasami (`.ai/design.json`).
+- `/kit-ai:design-audit` — porównuje kod z artefaktami i zakłada issue na różnice.
+- `/kit-ai:design-spec <N>` — zamienia planszę i widok w spec `docs/design/<N>.md`.
 
 ## Design system
 
@@ -29,22 +29,22 @@ Człowiek:
 1. Modeluje layout na planszy w artefakcie Design / panelu design systemu (Claude Design,
    claude.ai/design). Tokeny w design systemie pochodzą z kodu: `/design-sync` wysyła do niego
    paczkę tokenów, nigdy w drugą stronę.
-2. Nowa plansza albo nowy widok → uruchamia `/design-link`, żeby ekran trafił do
+2. Nowa plansza albo nowy widok → uruchamia `/kit-ai:design-link`, żeby ekran trafił do
    `screens` w `.ai/design.json`.
-3. Uruchamia `/design-spec <N>` (w sesji albo z komentarza na planszy) i akceptuje PR.
+3. Uruchamia `/kit-ai:design-spec <N>` (w sesji albo z komentarza na planszy) i akceptuje PR.
 
-Komenda `/design-spec`:
+Komenda `/kit-ai:design-spec`:
 
 - pisze `docs/design/<N>.md` według formatu speca z bundla frontendu
   (`stack:frontend:ui-structure`) z linią planszy i widoku;
 - ustawia `screens.<ekran>.spec = N` w `.ai/design.json`;
-- prowadzi `/git-start` → commit `docs(design): layout spec for #<N>` → review →
-  `/git-end` (gałąź bazowa jest chroniona — spec idzie zwykłym PR-em);
+- prowadzi `/kit-ai:git-start` → commit `docs(design): layout spec for #<N>` → review →
+  `/kit-ai:git-end` (gałąź bazowa jest chroniona — spec idzie zwykłym PR-em);
 - po merge'u przełącza issue na `ready-for-agent`.
 
-Od tej chwili issue wraca do wspólnej ścieżki: `/night-run` albo `/headless` w dowolnym kliencie
+Od tej chwili issue wraca do wspólnej ścieżki: `/kit-ai:night-run` albo `/kit-ai:headless` w dowolnym kliencie
 implementuje ekran wyłącznie według speca. Rozjazd kodu i planszy po implementacji wykrywa
-`/design-audit`.
+`/kit-ai:design-audit`.
 
 ## `design: tokens` — wygląd całej aplikacji
 
@@ -53,6 +53,6 @@ w kodzie (klucz `design-tokens` w `.ai/project.md ## Ścieżki`). Zmiana zrobion
 design systemu nie trafia do repo — trzeba ją przenieść do paczki tokenów.
 
 1. Claude Code aktualizuje źródło tokenów według decyzji z issue.
-2. Mały PR (`/git-start` → `/git-end`). Bez zmian w komponentach — tokeny niosą wygląd.
+2. Mały PR (`/kit-ai:git-start` → `/kit-ai:git-end`). Bez zmian w komponentach — tokeny niosą wygląd.
 3. Po merge'u człowiek uruchamia `/design-sync` (narzędzie działa tylko w jego sesji), który
    wysyła paczkę tokenów do design systemu.
