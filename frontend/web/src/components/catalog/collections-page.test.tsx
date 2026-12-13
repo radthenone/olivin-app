@@ -48,9 +48,8 @@ mock.module("@/components/catalog/pagination", () => ({
   Pagination: () => null,
 }));
 
-const { default: CollectionsPage } = await import(
-  "../../../app/[locale]/collections/page"
-);
+const { default: CollectionsPage } =
+  await import("../../../app/[locale]/collections/page");
 
 const winter: Collection = {
   id: "1",
@@ -94,6 +93,7 @@ describe("CollectionsPage", () => {
 
     expect(html).toContain('href="/pl/collections/winter"');
     expect(html).toContain('href="/pl/collections/bridal"');
+    expect(html.match(/href="\/pl\/collections\//g)).toHaveLength(2);
     expect(html).toContain("Zimowa");
     expect(html).toContain("Ślubna");
   });
