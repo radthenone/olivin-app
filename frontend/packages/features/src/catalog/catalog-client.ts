@@ -1,6 +1,7 @@
 import type {
   Category,
   Collection,
+  CollectionsListParams,
   PaginatedCollectionList,
   PaginatedProductListList,
   ProductDetail,
@@ -84,6 +85,12 @@ export type ProductsListFilters = {
   currency?: CatalogCurrency;
 };
 
+/** Filtry listy kolekcji: numer strony i rozmiar strony z adresu. */
+export type CollectionsListFilters = {
+  page?: number;
+  pageSize?: number;
+};
+
 export type CatalogClientOptions = {
   baseUrl?: string | (() => string);
   fetch?: typeof fetch;
@@ -105,7 +112,10 @@ export interface CatalogClient {
 
   fetchCategory(slug: string, locale: Locale): Promise<Category | null>;
 
-  fetchCollectionsList(): Promise<PaginatedCollectionList>;
+  fetchCollectionsList(
+    params: CollectionsListFilters,
+    locale: Locale,
+  ): Promise<PaginatedCollectionList | null>;
 
   fetchCollection(slug: string, locale: Locale): Promise<Collection | null>;
 }
@@ -257,10 +267,22 @@ export function createCatalogClient(
       return catalogGet<Category>(url, locale, { allow404: true });
     },
 
-    async fetchCollectionsList(): Promise<PaginatedCollectionList> {
-      const url = getCollectionsListUrl();
-      const result = await catalogGet<PaginatedCollectionList>(url);
-      return result ?? { count: 0, results: [] };
+    async fetchCollectionsList(
+      params: CollectionsListFilters,
+      locale: Locale,
+    ): Promise<PaginatedCollectionList | null> {
+      const queryParams: CollectionsListParams = {
+        lang: locale,
+        ...(params.page ? { page: params.page } : {}),
+        ...(params.pageSize ? { pageSize: params.pageSize } : {}),
+      };
+
+      // Numer strony poza zakresem: API zwraca 404, a lista zwraca `null`.
+      return catalogGet<PaginatedCollectionList>(
+        getCollectionsListUrl(queryParams),
+        locale,
+        { allow404: true },
+      );
     },
 
     async fetchCollection(
