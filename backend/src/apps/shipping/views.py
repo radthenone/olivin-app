@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import builtins
+
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -36,7 +38,7 @@ class ShippingMethodViewSet(viewsets.GenericViewSet):
     permission_classes = [AllowAny]
     serializer_class = ShippingOfferSerializer
     pagination_class = None
-    filter_backends: list = []
+    filter_backends: builtins.list = []
     # Pusty queryset wyłącznie po to, żeby generator schematu rozpoznał model
     # widoku — dane bierze serwis, nie ta wartość.
     queryset = ShippingMethod.objects.none()
