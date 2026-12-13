@@ -40,7 +40,12 @@ describe("CollectionGrid", () => {
       <CollectionGrid collections={collections} locale="pl" />,
     );
 
+    const bridalHref = html.indexOf('href="/pl/collections/bridal"');
+    const bridalEnd = html.indexOf("</li>", bridalHref);
+    const bridalTile = html.slice(bridalHref, bridalEnd);
+
     expect(html).toContain("Kolekcja na sezon zimowy");
-    expect(html.match(/<p[ >]/g)).toHaveLength(1);
+    expect(bridalTile).toContain("Ślubna");
+    expect(bridalTile).not.toMatch(/<p[ >]/);
   });
 });

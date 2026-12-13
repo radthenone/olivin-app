@@ -14,8 +14,9 @@ const { renderShell } = await import("./test-utils");
 describe("ShellLinks", () => {
   test("marks the collections link as current on the collections page", () => {
     const html = renderShell(<ShellLinks />);
+    const currentLink = html.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0];
 
-    expect(html).toMatch(/<a aria-current="page"[^>]*href="\/pl\/collections"/);
+    expect(currentLink).toContain('href="/pl/collections"');
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });
 });
