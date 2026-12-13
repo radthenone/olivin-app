@@ -60,6 +60,8 @@
     },
     "collection": {
       "heading": "Collections",
+      "eyebrow": "Discover",
+      "empty": "No collections yet",
       "notFound": {
         "title": "Collection not found",
         "description": "This collection does not exist or has been removed from the store."
