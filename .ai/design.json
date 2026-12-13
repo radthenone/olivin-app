@@ -52,8 +52,8 @@
     "nf-coll-web": { "canvas": "home", "board": "Main.dc.html", "view": "nfColl" },
     "nf-prod-web": { "canvas": "home", "board": "Main.dc.html", "view": "nfProd" },
     "shell-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "*" },
-    "collections-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "colls" },
-    "collprod-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "collprod" },
+    "collections-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "colls", "spec": 583 },
+    "collprod-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "collprod", "spec": 583 },
     "news-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "news" },
     "about-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "about" },
     "contact-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "contact" },
@@ -74,8 +74,8 @@
     "complete-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "complete" },
     "profile-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "profile" },
     "settings-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "settings" },
-    "nf-cat-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "nfCat" },
-    "nf-coll-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "nfColl" },
+    "nf-cat-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "nfCat", "spec": 583 },
+    "nf-coll-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "nfColl", "spec": 583 },
     "nf-prod-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "nfProd" }
   }
 }
