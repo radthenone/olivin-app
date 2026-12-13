@@ -13,6 +13,7 @@ export type {
   CatalogClient,
   CatalogClientOptions,
   CatalogCurrency,
+  CollectionsListFilters,
   ProductsListFilters,
 } from "./catalog-client";
 

@@ -12,6 +12,7 @@ import {
   currencyFromDeliveryCountry,
   isEuDeliveryCountry,
   type CatalogCurrency,
+  type CollectionsListFilters,
   type DeliveryCountry,
   type ProductsListFilters,
 } from "@olivin/features/catalog/server";
@@ -177,17 +178,24 @@ export async function getCategoryForPage(
 }
 
 /**
- * Keszowana lista kolekcji.
+ * Keszowana strona listy kolekcji.
+ *
+ * Args:
+ *     params: Numer i rozmiar strony.
+ *     locale: Język treści z prefiksu adresu.
  *
  * Returns:
- *     Lista kolekcji.
+ *     Strona kolekcji albo `null` przy numerze strony poza zakresem.
  */
-export async function getCollectionsListForPage(): Promise<PaginatedCollectionList> {
+export async function getCollectionsListForPage(
+  params: CollectionsListFilters,
+  locale: Locale,
+): Promise<PaginatedCollectionList | null> {
   "use cache";
   cacheTag("catalog");
   cacheLife("minutes");
 
-  return fetchCollectionsList();
+  return fetchCollectionsList(params, locale);
 }
 
 /**

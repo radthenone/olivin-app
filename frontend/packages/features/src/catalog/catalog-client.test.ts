@@ -82,6 +82,59 @@ describe("catalog client (public transport without session)", () => {
     expect(result).toEqual(mockProduct);
   });
 
+  test("fetchCollectionsList passes lang, page and pageSize and returns null on 404", async () => {
+    let capturedHeaders: Headers | undefined;
+    let capturedUrl: string | undefined;
+
+    const fetchFn = async (input: RequestInfo | URL, init?: RequestInit) => {
+      capturedUrl = String(input);
+      capturedHeaders = new Headers(init?.headers);
+      return new Response(null, { status: 404 });
+    };
+
+    const client = createCatalogClient({ baseUrl, fetch: fetchFn });
+    const result = await client.fetchCollectionsList(
+      { page: 99, pageSize: 24 },
+      "en",
+    );
+
+    expect(result).toBeNull();
+    expect(capturedUrl).toContain("/collections/?");
+    expect(capturedUrl).toContain("lang=en");
+    expect(capturedUrl).toContain("page=99");
+    expect(capturedUrl).toContain("pageSize=24");
+    expect(capturedHeaders?.get("accept-language")).toBe("en");
+    expect(capturedHeaders?.get("x-session-token")).toBeNull();
+  });
+
+  test("fetchCollectionsList returns the page on 200", async () => {
+    const mockList = {
+      count: 1,
+      next: null,
+      previous: null,
+      results: [
+        {
+          id: "1",
+          name: "Zimowa",
+          slug: "winter",
+          description: "",
+          productCount: 2,
+        },
+      ],
+    };
+
+    const fetchFn = async () =>
+      new Response(JSON.stringify(mockList), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+
+    const client = createCatalogClient({ baseUrl, fetch: fetchFn });
+    const result = await client.fetchCollectionsList({}, "pl");
+
+    expect(result).toEqual(mockList);
+  });
+
   test("fetchProductsList returns empty list for invalid category or collection slug", async () => {
     let called = false;
     const fetchFn = async () => {

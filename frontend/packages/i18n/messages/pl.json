@@ -60,6 +60,8 @@
     },
     "collection": {
       "heading": "Kolekcje",
+      "eyebrow": "Odkrywaj",
+      "empty": "Brak kolekcji",
       "notFound": {
         "title": "Nie znaleziono kolekcji",
         "description": "Ta kolekcja nie istnieje albo została wycofana ze sklepu."
