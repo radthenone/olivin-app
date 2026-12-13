@@ -1,10 +1,11 @@
 name: Dependabot auto-merge
 
-# `pull_request_target` zamiast `pull_request`: token ma prawo zapisu, którego
-# potrzebuje `gh pr merge`. Bezpieczne tylko dlatego, że workflow nie checkoutuje
-# ani nie uruchamia kodu z PR-a — czyta metadane i włącza auto-merge.
+# Przy `pull_request` token dla PR-ów Dependabota jest domyślnie read-only,
+# a blok `permissions` podnosi go do zapisu wymaganego przez `gh pr merge --auto`.
+# Workflow czyta ten plik z brancha PR-a, więc zmiana działa na `dev` bez
+# release'u do `master`.
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   contents: write

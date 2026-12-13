@@ -29,6 +29,16 @@ updates:
     commit-message:
       prefix: chore(deps)
     groups:
+      # Narzędzia typowania i lintu potrafią wywrócić CI — osobna grupa sprawia,
+      # że padają same i nie blokują łatek runtime.
+      python-tooling:
+        patterns:
+          - "django-stubs*"
+          - "pyrefly"
+          - "ruff"
+        update-types:
+          - patch
+          - minor
       # Aktualizacje łatek osobno na paczkę to szum. Zgrupowane wchodzą jednym PR-em,
       # a wersje minor i major zostają pojedynczo, bo tam trzeba przeczytać changelog.
       python-patch:
