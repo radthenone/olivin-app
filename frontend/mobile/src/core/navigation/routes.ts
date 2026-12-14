@@ -14,6 +14,7 @@ export const routes = {
   profile: "/profile",
   addresses: "/addresses",
   cart: "/cart",
+  favorites: "/favorites",
   settings: "/settings",
   products: "/products",
   productDetail: (slug: string) => `/products/${slug}` as const,
