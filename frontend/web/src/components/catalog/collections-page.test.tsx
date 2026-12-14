@@ -30,6 +30,7 @@ function translate(key: string, values?: Record<string, unknown>): string {
 
 let apiResponse: PaginatedCollectionList | null = null;
 let promotionsResponse: Promotion[] = [];
+let promotionsError: Error | null = null;
 let apiRequest: { params: unknown; locale: string } | undefined;
 
 mock.module("next/navigation", () => ({
@@ -45,7 +46,12 @@ mock.module("@/lib/catalog-api", () => ({
     apiRequest = { params, locale };
     return apiResponse;
   },
-  getPromotionsListForPage: async () => promotionsResponse,
+  getPromotionsListForPage: async () => {
+    if (promotionsError) {
+      throw promotionsError;
+    }
+    return promotionsResponse;
+  },
 }));
 
 // Mocki częściowe: strona używa tylko `getTranslations` i `Pagination`.
@@ -95,6 +101,7 @@ describe("CollectionsPage", () => {
   beforeEach(() => {
     apiResponse = null;
     promotionsResponse = [];
+    promotionsError = null;
     apiRequest = undefined;
   });
 
@@ -216,5 +223,17 @@ describe("CollectionsPage", () => {
 
     await expect(renderPage("de")).rejects.toBeInstanceOf(NotFoundSignal);
     expect(apiRequest).toBeUndefined();
+  });
+
+  test("renders collection tiles even when fetching promotions fails", async () => {
+    apiResponse = { count: 1, results: [winter] };
+    promotionsError = new Error("Promotions service unavailable");
+
+    const html = await renderPage("pl");
+
+    expect(html).toContain('href="/pl/collections/winter"');
+    expect(html).toContain("Zimowa");
+    expect(html).toContain("Limitowana");
+    expect(html).not.toContain("bg-primary");
   });
 });

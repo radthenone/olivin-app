@@ -44,7 +44,7 @@ export default async function CollectionsPage({
       { page: currentPage, pageSize: PAGE_SIZE },
       locale as Locale,
     ),
-    getPromotionsListForPage(),
+    getPromotionsListForPage().catch(() => []),
   ]);
 
   // `?page=` poza zakresem: API odpowiada 404, strona też.

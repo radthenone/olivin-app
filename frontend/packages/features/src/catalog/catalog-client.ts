@@ -303,20 +303,19 @@ export function createCatalogClient(
     },
 
     async fetchPromotionsList(): Promise<Promotion[]> {
+      const MAX_PROMOTION_PAGES = 20;
       const results: Promotion[] = [];
-      let page = 1;
-      while (true) {
+      for (let page = 1; page <= MAX_PROMOTION_PAGES; page += 1) {
         const response = await catalogGet<PaginatedPromotionList>(
           getPromotionsListUrl({ page, pageSize: 100 }),
         );
-        if (!response) {
+        if (!response || response.results.length === 0) {
           break;
         }
         results.push(...response.results);
         if (!response.next) {
           break;
         }
-        page += 1;
       }
       return results;
     },

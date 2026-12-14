@@ -232,5 +232,9 @@ export async function getPromotionsListForPage(): Promise<Promotion[]> {
   cacheTag("catalog");
   cacheLife("minutes");
 
-  return fetchPromotionsList();
+  try {
+    return await fetchPromotionsList();
+  } catch {
+    return [];
+  }
 }
