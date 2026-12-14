@@ -16,9 +16,16 @@ from rest_framework.test import APIClient
 
 from apps.accounts.models import CustomUser
 from apps.favorites.models import Favorite
-from apps.products.models import ProductStatus
+from datetime import date
+from decimal import Decimal
+
+from apps.products.models import ExchangeRate, ImageStatus, ProductImage, ProductStatus
 from tests.factories.favorites import FavoriteFactory
-from tests.factories.products import ProductFactory, PublishedProductFactory
+from tests.factories.products import (
+    ProductFactory,
+    ProductVariantFactory,
+    PublishedProductFactory,
+)
 
 FAVORITES_URL = reverse("favorite-list")
 FAVORITES_MERGE_URL = reverse("favorite-merge")
@@ -188,3 +195,174 @@ class TestFavoriteMergeApi:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+@pytest.mark.django_db
+class TestFavoriteProductCardApi:
+    """Dane karty produktu na liście ulubionych (#565)."""
+
+    def test_list_includes_cheapest_variant_images_and_variant_count(
+        self, authenticated_client: APIClient, user: CustomUser
+    ):
+        """Lista zwraca cheapestVariant (effective_price, zdjęcia) i variantCount."""
+        product = PublishedProductFactory()
+        expensive = ProductVariantFactory(product=product, sku="FAV-EXP", price=50000)
+        cheapest = ProductVariantFactory(
+            product=product, sku="FAV-CHEAP", price=40000, manual_price=19900
+        )
+        ready_img = ProductImage.objects.create(
+            product=product,
+            variant=cheapest,
+            is_primary=True,
+            renditions={"400": "products/p1/400.webp"},
+        )
+        ProductImage.objects.filter(pk=ready_img.pk).update(status=ImageStatus.READY)
+        ProductImage.objects.create(
+            product=product,
+            variant=cheapest,
+            is_primary=False,
+            status=ImageStatus.PROCESSING,
+            renditions={"400": "products/p1/proc.webp"},
+        )
+        FavoriteFactory(user=user, product=product)
+
+        response: Any = authenticated_client.get(FAVORITES_URL)
+
+        assert response.status_code == status.HTTP_200_OK
+        card = response.json()["results"][0]["product"]
+        assert card["variantCount"] == 2
+        assert card["cheapestVariant"]["id"] == str(cheapest.id)
+        assert card["cheapestVariant"]["id"] != str(expensive.id)
+        assert card["cheapestVariant"]["price"] == {"amount": 19900, "currency": "PLN"}
+        assert len(card["cheapestVariant"]["images"]) == 1
+        assert card["cheapestVariant"]["images"][0]["isPrimary"] is True
+
+    def test_list_respects_currency_parameter(
+        self, authenticated_client: APIClient, user: CustomUser
+    ):
+        """Parametr `?currency=EUR` przelicza cenę najtańszego wariantu."""
+        ExchangeRate.objects.create(
+            currency="EUR",
+            rate=Decimal("4.000000"),
+            effective_on=date(2026, 9, 1),
+            source="test",
+        )
+        product = PublishedProductFactory()
+        ProductVariantFactory(product=product, sku="FAV-EUR", price=10001)
+        FavoriteFactory(user=user, product=product)
+
+        response: Any = authenticated_client.get(FAVORITES_URL, {"currency": "EUR"})
+
+        assert response.status_code == status.HTTP_200_OK
+        price = response.json()["results"][0]["product"]["cheapestVariant"]["price"]
+        assert price == {"amount": 2550, "currency": "EUR"}
+
+    def test_invalid_currency_returns_400(
+        self, authenticated_client: APIClient, user: CustomUser
+    ):
+        """Nieznana waluta kończy się błędem 400."""
+        response: Any = authenticated_client.get(FAVORITES_URL, {"currency": "USD"})
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    def test_create_and_merge_return_card_fields_in_requested_currency(
+        self, authenticated_client: APIClient, user: CustomUser
+    ):
+        """POST i merge też zwracają cheapestVariant i variantCount."""
+        ExchangeRate.objects.create(
+            currency="EUR",
+            rate=Decimal("4.000000"),
+            effective_on=date(2026, 9, 1),
+            source="test",
+        )
+        product = PublishedProductFactory()
+        ProductVariantFactory(product=product, sku="FAV-MER", price=20000)
+
+        create_resp: Any = authenticated_client.post(
+            f"{FAVORITES_URL}?currency=EUR",
+            {"product": product.slug},
+            format="json",
+        )
+        assert create_resp.status_code == status.HTTP_201_CREATED
+        assert create_resp.json()["product"]["variantCount"] == 1
+        assert create_resp.json()["product"]["cheapestVariant"]["price"] == {
+            "amount": 5000,
+            "currency": "EUR",
+        }
+
+        merge_resp: Any = authenticated_client.post(
+            f"{FAVORITES_MERGE_URL}?currency=EUR",
+            {"products": [product.slug]},
+            format="json",
+        )
+        assert merge_resp.status_code == status.HTTP_200_OK
+        assert merge_resp.json()[0]["product"]["variantCount"] == 1
+        assert merge_resp.json()[0]["product"]["cheapestVariant"]["price"] == {
+            "amount": 5000,
+            "currency": "EUR",
+        }
+
+    def test_list_query_budget_does_not_grow_with_favorites(
+        self,
+        authenticated_client: APIClient,
+        user: CustomUser,
+        django_assert_max_num_queries,
+    ):
+        """Liczba zapytań listy ulubionych jest stała względem liczby produktów."""
+        for index in range(6):
+            product = PublishedProductFactory()
+            variant = ProductVariantFactory(
+                product=product, sku=f"FAV-Q-{index}", price=10000 + index * 100
+            )
+            ProductVariantFactory(
+                product=product, sku=f"FAV-Q2-{index}", price=20000 + index * 100
+            )
+            img = ProductImage.objects.create(
+                product=product,
+                variant=variant,
+                is_primary=True,
+                renditions={"400": f"products/{index}/400.webp"},
+            )
+            ProductImage.objects.filter(pk=img.pk).update(status=ImageStatus.READY)
+            FavoriteFactory(user=user, product=product)
+
+        with django_assert_max_num_queries(10):
+            response: Any = authenticated_client.get(FAVORITES_URL)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.json()["results"]) == 6
+
+    def test_create_returns_cheapest_variant_even_when_not_first_by_sku(
+        self,
+        authenticated_client: APIClient,
+        user: CustomUser,
+        django_assert_max_num_queries,
+    ):
+        """POST zwraca najtańszy wariant nawet gdy inny jest pierwszy po SKU."""
+        product = PublishedProductFactory()
+        ProductVariantFactory(product=product, sku="A-EXPENSIVE", price=50000)
+        cheapest = ProductVariantFactory(product=product, sku="B-CHEAPEST", price=20000)
+
+        with django_assert_max_num_queries(12):
+            response: Any = authenticated_client.post(
+                FAVORITES_URL, {"product": product.slug}, format="json"
+            )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        card = response.json()["product"]
+        assert card["variantCount"] == 2
+        assert card["cheapestVariant"]["id"] == str(cheapest.id)
+
+    def test_create_with_invalid_currency_does_not_persist_favorite(
+        self, authenticated_client: APIClient, user: CustomUser
+    ):
+        """Błędna waluta przy POST zwraca 400 i nie zapisuje ulubionego w bazie."""
+        product = PublishedProductFactory()
+
+        response: Any = authenticated_client.post(
+            f"{FAVORITES_URL}?currency=USD",
+            {"product": product.slug},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert not Favorite.objects.filter(user=user, product=product).exists()

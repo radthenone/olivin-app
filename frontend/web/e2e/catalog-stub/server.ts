@@ -537,6 +537,7 @@ function toProductList(
     isEngravable: localisedDetail.isEngravable,
     engravingPrice: localisedDetail.engravingPrice,
     cheapestVariant: cheapest,
+    variantCount: localisedDetail.variants.length,
     averageRating: localisedDetail.averageRating,
     isFavorite: localisedDetail.isFavorite,
   };

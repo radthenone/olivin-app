@@ -18,6 +18,9 @@ from apps.favorites.services import (
     merge_favorites,
     remove_favorite,
 )
+from apps.products.currency import QUERY_PARAM, requested_rate
+from apps.products.models import ExchangeRate
+from apps.products.pricing import active_metal_rates
 
 
 @favorite_schema
@@ -49,16 +52,39 @@ class FavoriteViewSet(
     lookup_url_kwarg = "slug"
 
     def get_queryset(self):
-        return favorites_for(self.request.user)  # type: ignore[bad-argument-type]
+        return favorites_for(
+            self.request.user,  # type: ignore[bad-argument-type]
+            with_cost_components=self._exchange_rate() is not None,
+        )
+
+    def get_serializer_context(self) -> dict:
+        context = super().get_serializer_context()
+        rate = self._exchange_rate()
+        if rate is not None:
+            context["metal_rates"] = active_metal_rates()
+        return {**context, "exchange_rate": rate}
+
+    def _exchange_rate(self) -> ExchangeRate | None:
+        """Kurs dla `?currency=EUR`; `None` dla cen w złotych (ADR 0019)."""
+        if not hasattr(self, "_rate"):
+            params = self.request.query_params  # type: ignore[missing-attribute]
+            self._rate = requested_rate(params.get(QUERY_PARAM))
+        return self._rate
 
     def create(self, request: Request, *args, **kwargs) -> Response:
         payload = FavoriteWriteSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
+        rate = self._exchange_rate()
         favorite = add_favorite(
             user=request.user, product=payload.validated_data["product"]
         )
+        loaded = favorites_for(
+            request.user,  # type: ignore[bad-argument-type]
+            with_cost_components=rate is not None,
+        ).get(pk=favorite.pk)
         return Response(
-            FavoriteSerializer(favorite).data, status=status.HTTP_201_CREATED
+            FavoriteSerializer(loaded, context=self.get_serializer_context()).data,
+            status=status.HTTP_201_CREATED,
         )
 
     def destroy(self, request: Request, *args, **kwargs) -> Response:
@@ -72,6 +98,12 @@ class FavoriteViewSet(
         payload = FavoriteMergeSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
         merged = merge_favorites(
-            user=request.user, product_slugs=payload.validated_data["products"]
+            user=request.user,
+            product_slugs=payload.validated_data["products"],
+            with_cost_components=self._exchange_rate() is not None,
         )
-        return Response(FavoriteSerializer(merged, many=True).data)
+        return Response(
+            FavoriteSerializer(
+                merged, many=True, context=self.get_serializer_context()
+            ).data
+        )

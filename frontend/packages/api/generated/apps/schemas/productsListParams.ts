@@ -129,6 +129,10 @@ search?: string;
  */
 size?: ProductsListSize;
 /**
+ * Lista slugów produktów rozdzielona przecinkami (maks. 500)
+ */
+slug?: string;
+/**
  * Rodzaj kamienia
  *
  * * `diamond` - Diament

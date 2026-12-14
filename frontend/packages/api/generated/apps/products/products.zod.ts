@@ -28,6 +28,7 @@ export const ProductsListQueryParams = zod.object({
   "priceMin": zod.coerce.number().optional().describe('Cena najtańszego wariantu od (grosze)'),
   "search": zod.coerce.string().optional().describe('Fraza szukana w nazwie i opisie'),
   "size": zod.enum(['10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '8', '9']).optional().describe('Rozmiar pierścionka\n\n* `8` - 8\n* `9` - 9\n* `10` - 10\n* `11` - 11\n* `12` - 12\n* `13` - 13\n* `14` - 14\n* `15` - 15\n* `16` - 16\n* `17` - 17\n* `18` - 18\n* `19` - 19\n* `20` - 20\n* `21` - 21\n* `22` - 22\n* `23` - 23\n* `24` - 24\n* `25` - 25\n* `26` - 26'),
+  "slug": zod.coerce.string().optional().describe('Lista slugów produktów rozdzielona przecinkami (maks. 500)'),
   "stone": zod.enum(['amber', 'amethyst', 'cubic_zirconia', 'diamond', 'emerald', 'moissanite', 'pearl', 'ruby', 'sapphire', 'topaz']).optional().describe('Rodzaj kamienia\n\n* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit')
 })
 
@@ -91,6 +92,7 @@ export const ProductsListResponse = zod.object({
   "certificateUrl": zod.url().nullable().describe('Adres certyfikatu podpisany na czas; pusty, gdy kamień nie ma certyfikatu.')
 }).describe('Kamień z parametrami i adresem certyfikatu, jeśli jest.\n\nAdres jest podpisany na czas, bo certyfikat leży w prywatnym buckecie\n`documents` (ADR 0025). Stały odnośnik do dokumentu laboratorium byłby\ndostępny dla każdego, kto go raz zobaczył.'))
 }).describe('Wariant widziany przez klienta.\n\nCena jest tą, którą klient faktycznie zapłaci: ręczna ma pierwszeństwo\nprzed wyliczoną (ADR 0022). Klient nie musi wiedzieć, która to która.'),zod.null()]),
+  "variantCount": zod.int().describe('Liczba wariantów produktu dostępnych do kupienia.'),
   "averageRating": zod.number().nullable().describe('Średnia ocen opublikowanych opinii; pusta, gdy produkt nie ma żadnej.'),
   "isFavorite": zod.boolean().describe('Czy zalogowany klient ma produkt w ulubionych; zawsze `false` dla gościa.')
 }).describe('Produkt na liście — reprezentuje go najtańszy wariant (`CONTEXT.md`).'))
