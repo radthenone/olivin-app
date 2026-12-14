@@ -16,6 +16,7 @@ export default function HomeRoute() {
   const auth = useAuthContext();
   const router = useRouter();
   const t = useTranslations("home");
+  const tFav = useTranslations("favorites");
 
   return (
     <Screen>
@@ -28,6 +29,12 @@ export default function HomeRoute() {
         </Text>
         <Button onPress={() => router.push(routes.products)}>
           {t("catalogLink")}
+        </Button>
+        <Button
+          onPress={() => router.push(routes.favorites)}
+          variant="outline"
+        >
+          {tFav("eyebrow")}
         </Button>
         <Button
           onPress={() => router.push("/account-settings")}
