@@ -330,8 +330,8 @@
     "continueShopping": "Continue shopping",
     "loadError": "Could not load favourites.",
     "retry": "Try again",
-    "guestPrompt": "{signIn} to keep your favourites on all devices.",
     "guestSignIn": "Sign in",
-    "back": "Back"
+    "back": "Back",
+    "guestPromptSuffix": " to keep your favourites on all devices."
   }
 }

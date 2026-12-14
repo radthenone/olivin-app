@@ -155,16 +155,13 @@ export function FavoritesView({
 
       {isSessionReady && !isAuthenticated ? (
         <p className="text-sm text-muted-foreground">
-          {t.rich("guestPrompt", {
-            signIn: () => (
-              <Link
-                className="text-highlight underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
-                href={`/${locale}/login` as Route}
-              >
-                {t("guestSignIn")}
-              </Link>
-            ),
-          })}
+          <Link
+            className="text-highlight underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
+            href={`/${locale}/login` as Route}
+          >
+            {t("guestSignIn")}
+          </Link>
+          {t("guestPromptSuffix")}
         </p>
       ) : null}
 

@@ -330,8 +330,8 @@
     "continueShopping": "Kontynuuj zakupy",
     "loadError": "Nie udało się wczytać ulubionych.",
     "retry": "Spróbuj ponownie",
-    "guestPrompt": "{signIn}, żeby zachować ulubione na wszystkich urządzeniach.",
     "guestSignIn": "Zaloguj się",
-    "back": "Wróć"
+    "back": "Wróć",
+    "guestPromptSuffix": ", żeby zachować ulubione na wszystkich urządzeniach."
   }
 }

@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
+const actualNavigation = await import("next/navigation");
+
 let mockPathname = "/pl";
 
 mock.module("next/navigation", () => ({
+  ...actualNavigation,
   usePathname: () => mockPathname,
 }));
 
