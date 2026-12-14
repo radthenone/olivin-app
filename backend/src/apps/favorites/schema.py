@@ -5,15 +5,18 @@ from apps.favorites.serializers import (
     FavoriteSerializer,
     FavoriteWriteSerializer,
 )
+from apps.products.schema import CURRENCY_PARAMETER
 
 favorite_schema = extend_schema_view(
     list=extend_schema(
+        parameters=[CURRENCY_PARAMETER],
         tags=["Favorites"],
         summary="Ulubione produkty",
         description="Ulubione klienta; produkt cofnięty do szkicu znika z listy.",
         responses={200: FavoriteSerializer(many=True)},
     ),
     create=extend_schema(
+        parameters=[CURRENCY_PARAMETER],
         tags=["Favorites"],
         summary="Dodanie do ulubionych",
         description="Idempotentne — dodanie już ulubionego produktu nie jest błędem.",
@@ -27,6 +30,7 @@ favorite_schema = extend_schema_view(
         responses={204: None},
     ),
     merge=extend_schema(
+        parameters=[CURRENCY_PARAMETER],
         tags=["Favorites"],
         summary="Scalenie listy gościa",
         description=(

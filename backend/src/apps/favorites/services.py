@@ -1,20 +1,40 @@
 from __future__ import annotations
 
 from django.db import IntegrityError, transaction
-from django.db.models import QuerySet
+from django.db.models import Prefetch, QuerySet
 
 from apps.accounts.models import CustomUser
 from apps.favorites.models import Favorite
-from apps.products.models import Product, ProductStatus
+from apps.products.models import (
+    EFFECTIVE_PRICE,
+    Product,
+    ProductStatus,
+    ProductVariant,
+)
 
 
-def favorites_for(user: CustomUser) -> QuerySet[Favorite]:
+def favorites_for(
+    user: CustomUser, *, with_cost_components: bool = False
+) -> QuerySet[Favorite]:
     """Ulubione klienta widoczne w API — produkt nieopublikowany znika stąd,
     choć rekord zostaje (`CONTEXT.md`, Favorite)."""
+    variants = (
+        ProductVariant.objects.with_effective_price()
+        .select_related("product", "inventory")
+        .prefetch_related("inventory__movements", "gemstones")
+        .order_by(EFFECTIVE_PRICE, "sku")
+    )
+    if with_cost_components:
+        variants = variants.prefetch_related("cost_components")
     return (
         Favorite.objects.filter(user=user, product__status=ProductStatus.PUBLISHED)
         .select_related("product")
-        .prefetch_related("product__translations")
+        .prefetch_related(
+            "product__translations",
+            Prefetch("product__variants", queryset=variants),
+            "product__variants__images",
+            "product__variants__images__translations",
+        )
     )
 
 
@@ -41,7 +61,10 @@ def remove_favorite(*, user: CustomUser, product_slug: str) -> None:
 
 
 def merge_favorites(
-    *, user: CustomUser, product_slugs: list[str]
+    *,
+    user: CustomUser,
+    product_slugs: list[str],
+    with_cost_components: bool = False,
 ) -> QuerySet[Favorite]:
     """Scala listę gościa (identyfikatory produktów) z listą konta.
 
@@ -57,4 +80,4 @@ def merge_favorites(
         [Favorite(user=user, product=product) for product in products],
         ignore_conflicts=True,
     )
-    return favorites_for(user)
+    return favorites_for(user, with_cost_components=with_cost_components)
