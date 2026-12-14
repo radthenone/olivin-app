@@ -3,6 +3,7 @@
     "title": "Olivin",
     "description": "Sklep jubilerski. Katalog, koszyk i kasa powstaną w kolejnych krokach.",
     "catalogLink": "Katalog",
+    "ordersLink": "Zamówienia",
     "hero": {
       "slogan": "Blask oliwinu. <br></br>Na zawsze Twój.",
       "cta": "Zobacz kolekcję",

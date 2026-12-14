@@ -3,6 +3,7 @@
     "title": "Olivin",
     "description": "A jewellery store. The catalogue, cart and checkout will arrive in later steps.",
     "catalogLink": "Catalog",
+    "ordersLink": "Orders",
     "hero": {
       "slogan": "The glow of olivine. <br></br>Forever yours.",
       "cta": "View the collection",
