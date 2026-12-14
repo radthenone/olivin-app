@@ -17,6 +17,7 @@ export type {
   ProductsListFilters,
 } from "./catalog-client";
 
+export { getCollectionPromotionPercent } from "./collection-promotion";
 export { uniqueStones } from "./product-stones";
 
 export {

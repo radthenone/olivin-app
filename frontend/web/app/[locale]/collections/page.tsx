@@ -1,3 +1,4 @@
+import { getCollectionPromotionPercent } from "@olivin/features/catalog/server";
 import type { Locale } from "@olivin/i18n";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -6,7 +7,10 @@ import { notFound } from "next/navigation";
 import { CollectionGrid } from "@/components/catalog/collection-grid";
 import { Pagination } from "@/components/catalog/pagination";
 import { routing } from "@/i18n/routing";
-import { getCollectionsListForPage } from "@/lib/catalog-api";
+import {
+  getCollectionsListForPage,
+  getPromotionsListForPage,
+} from "@/lib/catalog-api";
 import { calculateTotalPages, parsePageNumber } from "@/lib/catalog-pagination";
 
 export const instant = false;
@@ -35,10 +39,13 @@ export default async function CollectionsPage({
   const rawSearchParams = await searchParams;
   const currentPage = parsePageNumber(rawSearchParams.page);
 
-  const collections = await getCollectionsListForPage(
-    { page: currentPage, pageSize: PAGE_SIZE },
-    locale as Locale,
-  );
+  const [collections, promotions] = await Promise.all([
+    getCollectionsListForPage(
+      { page: currentPage, pageSize: PAGE_SIZE },
+      locale as Locale,
+    ),
+    getPromotionsListForPage(),
+  ]);
 
   // `?page=` poza zakresem: API odpowiada 404, strona też.
   if (!collections) {
@@ -46,6 +53,16 @@ export default async function CollectionsPage({
   }
 
   const t = await getTranslations({ locale });
+
+  const promotionLabels: Record<string, string> = {};
+  for (const collection of collections.results) {
+    const percent = getCollectionPromotionPercent(collection.id, promotions);
+    if (percent !== null) {
+      promotionLabels[collection.id] = t("catalog.collection.promotion", {
+        percent,
+      });
+    }
+  }
 
   return (
     <main className="flex w-full flex-col gap-5 p-5 sm:px-10 sm:py-7">
@@ -67,6 +84,7 @@ export default async function CollectionsPage({
           collections={collections.results}
           limitedLabel={t("catalog.collection.limited")}
           locale={locale as Locale}
+          promotionLabels={promotionLabels}
         />
       )}
 
