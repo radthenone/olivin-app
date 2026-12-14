@@ -74,11 +74,16 @@ class FavoriteViewSet(
     def create(self, request: Request, *args, **kwargs) -> Response:
         payload = FavoriteWriteSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
+        rate = self._exchange_rate()
         favorite = add_favorite(
             user=request.user, product=payload.validated_data["product"]
         )
+        loaded = favorites_for(
+            request.user,  # type: ignore[bad-argument-type]
+            with_cost_components=rate is not None,
+        ).get(pk=favorite.pk)
         return Response(
-            FavoriteSerializer(favorite, context=self.get_serializer_context()).data,
+            FavoriteSerializer(loaded, context=self.get_serializer_context()).data,
             status=status.HTTP_201_CREATED,
         )
 

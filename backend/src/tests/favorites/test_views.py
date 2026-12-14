@@ -330,3 +330,39 @@ class TestFavoriteProductCardApi:
 
         assert response.status_code == status.HTTP_200_OK
         assert len(response.json()["results"]) == 6
+
+    def test_create_returns_cheapest_variant_even_when_not_first_by_sku(
+        self,
+        authenticated_client: APIClient,
+        user: CustomUser,
+        django_assert_max_num_queries,
+    ):
+        """POST zwraca najtańszy wariant nawet gdy inny jest pierwszy po SKU."""
+        product = PublishedProductFactory()
+        ProductVariantFactory(product=product, sku="A-EXPENSIVE", price=50000)
+        cheapest = ProductVariantFactory(product=product, sku="B-CHEAPEST", price=20000)
+
+        with django_assert_max_num_queries(12):
+            response: Any = authenticated_client.post(
+                FAVORITES_URL, {"product": product.slug}, format="json"
+            )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        card = response.json()["product"]
+        assert card["variantCount"] == 2
+        assert card["cheapestVariant"]["id"] == str(cheapest.id)
+
+    def test_create_with_invalid_currency_does_not_persist_favorite(
+        self, authenticated_client: APIClient, user: CustomUser
+    ):
+        """Błędna waluta przy POST zwraca 400 i nie zapisuje ulubionego w bazie."""
+        product = PublishedProductFactory()
+
+        response: Any = authenticated_client.post(
+            f"{FAVORITES_URL}?currency=USD",
+            {"product": product.slug},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert not Favorite.objects.filter(user=user, product=product).exists()
