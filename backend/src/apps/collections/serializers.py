@@ -22,5 +22,5 @@ class CollectionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Collection
-        fields = ["id", "name", "slug", "description", "product_count"]
+        fields = ["id", "name", "slug", "description", "is_limited", "product_count"]
         read_only_fields = fields

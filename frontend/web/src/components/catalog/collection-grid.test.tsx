@@ -11,6 +11,7 @@ const collections: Collection[] = [
     name: "Zimowa",
     slug: "winter",
     description: "Kolekcja na sezon zimowy",
+    isLimited: true,
     productCount: 4,
   },
   {
@@ -18,6 +19,7 @@ const collections: Collection[] = [
     name: "Ślubna",
     slug: "bridal",
     description: "",
+    isLimited: false,
     productCount: 2,
   },
 ];
@@ -26,7 +28,11 @@ const collections: Collection[] = [
 describe("CollectionGrid", () => {
   test("links every tile to its collection page", () => {
     const html = renderShell(
-      <CollectionGrid collections={collections} locale="pl" />,
+      <CollectionGrid
+        collections={collections}
+        limitedLabel="Limitowana"
+        locale="pl"
+      />,
     );
 
     expect(html).toContain('href="/pl/collections/winter"');
@@ -37,7 +43,11 @@ describe("CollectionGrid", () => {
 
   test("renders the description only for collections that have one", () => {
     const html = renderShell(
-      <CollectionGrid collections={collections} locale="pl" />,
+      <CollectionGrid
+        collections={collections}
+        limitedLabel="Limitowana"
+        locale="pl"
+      />,
     );
 
     const bridalHref = html.indexOf('href="/pl/collections/bridal"');
@@ -47,5 +57,26 @@ describe("CollectionGrid", () => {
     expect(html).toContain("Kolekcja na sezon zimowy");
     expect(bridalTile).toContain("Ślubna");
     expect(bridalTile).not.toMatch(/<p[ >]/);
+  });
+
+  test("renders the limited label only for limited collections", () => {
+    const html = renderShell(
+      <CollectionGrid
+        collections={collections}
+        limitedLabel="Limitowana"
+        locale="pl"
+      />,
+    );
+
+    const winterHref = html.indexOf('href="/pl/collections/winter"');
+    const winterEnd = html.indexOf("</li>", winterHref);
+    const winterTile = html.slice(winterHref, winterEnd);
+
+    const bridalHref = html.indexOf('href="/pl/collections/bridal"');
+    const bridalEnd = html.indexOf("</li>", bridalHref);
+    const bridalTile = html.slice(bridalHref, bridalEnd);
+
+    expect(winterTile).toContain("Limitowana");
+    expect(bridalTile).not.toContain("Limitowana");
   });
 });

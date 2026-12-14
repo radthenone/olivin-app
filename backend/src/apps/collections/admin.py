@@ -9,7 +9,8 @@ from apps.collections.models import Collection
 class CollectionAdmin(admin.ModelAdmin):
     """Panel kolekcji — jedyne miejsce, w którym powstają (ADR 0021)."""
 
-    list_display = ("name", "slug", "product_count")
+    list_display = ("name", "slug", "is_limited", "product_count")
+    list_filter = ("is_limited",)
     search_fields = ("name", "slug")
     ordering = ("name",)
     # Produktów będą setki, więc zwykły widget wielokrotnego wyboru byłby

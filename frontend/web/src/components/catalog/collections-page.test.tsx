@@ -56,6 +56,7 @@ const winter: Collection = {
   name: "Zimowa",
   slug: "winter",
   description: "Kolekcja na sezon zimowy",
+  isLimited: true,
   productCount: 4,
 };
 
@@ -64,6 +65,7 @@ const bridal: Collection = {
   name: "Ślubna",
   slug: "bridal",
   description: "",
+  isLimited: false,
   productCount: 2,
 };
 
@@ -96,6 +98,10 @@ describe("CollectionsPage", () => {
     expect(html.match(/href="\/pl\/collections\//g)).toHaveLength(2);
     expect(html).toContain("Zimowa");
     expect(html).toContain("Ślubna");
+
+    const winterHref = html.indexOf('href="/pl/collections/winter"');
+    const winterEnd = html.indexOf("</li>", winterHref);
+    expect(html.slice(winterHref, winterEnd)).toContain("Limitowana");
   });
 
   test("renders the eyebrow and heading from the messages", async () => {
