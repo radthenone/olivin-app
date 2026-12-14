@@ -65,6 +65,7 @@ export default async function CollectionsPage({
       ) : (
         <CollectionGrid
           collections={collections.results}
+          limitedLabel={t("catalog.collection.limited")}
           locale={locale as Locale}
         />
       )}

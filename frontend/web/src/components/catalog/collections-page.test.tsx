@@ -56,6 +56,7 @@ const winter: Collection = {
   name: "Zimowa",
   slug: "winter",
   description: "Kolekcja na sezon zimowy",
+  isLimited: true,
   productCount: 4,
 };
 
@@ -64,6 +65,7 @@ const bridal: Collection = {
   name: "Ślubna",
   slug: "bridal",
   description: "",
+  isLimited: false,
   productCount: 2,
 };
 

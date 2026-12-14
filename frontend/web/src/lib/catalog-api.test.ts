@@ -243,6 +243,7 @@ describe("catalog server transport", () => {
           name: "Lato 2026",
           slug: "lato-2026",
           description: "Letnia kolekcja",
+          isLimited: false,
           productCount: 5,
         }),
         { status: 200, headers: { "content-type": "application/json" } },

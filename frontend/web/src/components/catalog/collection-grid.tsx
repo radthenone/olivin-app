@@ -12,9 +12,11 @@ import type { Locale } from "@olivin/i18n";
  */
 export function CollectionGrid({
   collections,
+  limitedLabel,
   locale,
 }: {
   collections: Collection[];
+  limitedLabel: string;
   locale: Locale;
 }) {
   return (
@@ -26,9 +28,15 @@ export function CollectionGrid({
             href={`/${locale}/collections/${collection.slug}` as Route}
           >
             <div
-              aria-hidden="true"
-              className="aspect-[4/3] rounded-lg border border-border bg-linear-160 from-card to-muted transition-colors group-hover:border-muted-foreground"
-            />
+              aria-hidden={collection.isLimited ? undefined : true}
+              className="relative aspect-[4/3] rounded-lg border border-border bg-linear-160 from-card to-muted transition-colors group-hover:border-muted-foreground"
+            >
+              {collection.isLimited && (
+                <span className="absolute top-3 left-3 rounded-sm bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">
+                  {limitedLabel}
+                </span>
+              )}
+            </div>
             <div className="flex flex-col gap-0.5">
               <h2 className="font-display text-2xl italic text-foreground transition-colors group-hover:text-highlight">
                 {collection.name}

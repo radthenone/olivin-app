@@ -829,6 +829,7 @@ export const server = createServer(async (request, response) => {
         name: col.name[language],
         slug: col.slug,
         description: col.description[language],
+        isLimited: false,
         productCount: count,
       };
     });
@@ -859,6 +860,7 @@ export const server = createServer(async (request, response) => {
       name: found.name[language],
       slug: found.slug,
       description: found.description[language],
+      isLimited: false,
       productCount: count,
     };
     json(response, 200, col);
