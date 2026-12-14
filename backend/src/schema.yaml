@@ -1128,6 +1128,16 @@ paths:
       description: Ulubione klienta; produkt cofnięty do szkicu znika z listy.
       summary: Ulubione produkty
       parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - EUR
+          - PLN
+        description: Waluta cen. EUR przelicza ceny złotowe po bieżącym kursie NBP
+          i zaokrągla w górę do ,00/,50 (ADR 0019); brak kursu daje 400. Filtry i
+          progi (cena, darmowa dostawa) zawsze działają w złotych.
       - name: page
         required: false
         in: query
@@ -1156,6 +1166,17 @@ paths:
       operationId: favorites_create
       description: Idempotentne — dodanie już ulubionego produktu nie jest błędem.
       summary: Dodanie do ulubionych
+      parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - EUR
+          - PLN
+        description: Waluta cen. EUR przelicza ceny złotowe po bieżącym kursie NBP
+          i zaokrągla w górę do ,00/,50 (ADR 0019); brak kursu daje 400. Filtry i
+          progi (cena, darmowa dostawa) zawsze działają w złotych.
       tags:
       - Favorites
       requestBody:
@@ -1206,6 +1227,16 @@ paths:
         konta; nieistniejące i nieopublikowane są pomijane.
       summary: Scalenie listy gościa
       parameters:
+      - in: query
+        name: currency
+        schema:
+          type: string
+          enum:
+          - EUR
+          - PLN
+        description: Waluta cen. EUR przelicza ceny złotowe po bieżącym kursie NBP
+          i zaokrągla w górę do ,00/,50 (ADR 0019); brak kursu daje 400. Filtry i
+          progi (cena, darmowa dostawa) zawsze działają w złotych.
       - name: page
         required: false
         in: query
@@ -2188,6 +2219,11 @@ paths:
           * `24` - 24
           * `25` - 25
           * `26` - 26
+      - in: query
+        name: slug
+        schema:
+          type: string
+        description: Lista slugów produktów rozdzielona przecinkami (maks. 500)
       - in: query
         name: stone
         schema:
@@ -4086,15 +4122,21 @@ components:
         slug:
           type: string
           readOnly: true
+        cheapestVariant:
+          allOf:
+          - $ref: '#/components/schemas/ProductVariant'
           nullable: true
-          description: Angielski identyfikator w adresie. Puste pole zostanie wypełnione
-            z angielskiego brzmienia nazwy przy publikacji. Po publikacji nie da się
-            go zmienić.
-          pattern: ^[-a-zA-Z0-9_]+$
+          readOnly: true
+        variantCount:
+          type: integer
+          readOnly: true
+          description: Liczba wariantów produktu dostępnych do kupienia.
       required:
+      - cheapestVariant
       - id
       - name
       - slug
+      - variantCount
     FavoriteWrite:
       type: object
       description: Wejście do dodania produktu do ulubionych.
@@ -6031,6 +6073,10 @@ components:
           - $ref: '#/components/schemas/ProductVariant'
           nullable: true
           readOnly: true
+        variantCount:
+          type: integer
+          readOnly: true
+          description: Liczba wariantów produktu dostępnych do kupienia.
         averageRating:
           type: number
           format: double
@@ -6057,6 +6103,7 @@ components:
       - name
       - productionTimeDays
       - slug
+      - variantCount
     ProductToReview:
       type: object
       description: Produkt z dostarczonego zamówienia, czekający na opinię klienta.

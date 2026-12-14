@@ -426,10 +426,11 @@ class TestSlugFilter:
         self, api_client, django_assert_max_num_queries
     ):
         """Liczba zapytań nie rośnie wraz z długością listy slugów."""
-        products = []
+        products: list[str] = []
         for index in range(8):
             product = PublishedProductFactory()
             ProductVariantFactory(product=product, sku=f"SLUG-{index}", price=10000)
+            assert product.slug is not None
             products.append(product.slug)
 
         with django_assert_max_num_queries(12):

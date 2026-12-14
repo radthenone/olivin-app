@@ -53,6 +53,8 @@ export interface ProductList {
   /** Cena grawerunku brutto; pusta, gdy produktu nie da się grawerować. */
   readonly engravingPrice: Money | null;
   readonly cheapestVariant: ProductVariant | null;
+  /** Liczba wariantów produktu dostępnych do kupienia. */
+  readonly variantCount: number;
   /**
      * Średnia ocen opublikowanych opinii; pusta, gdy produkt nie ma żadnej.
      * @nullable

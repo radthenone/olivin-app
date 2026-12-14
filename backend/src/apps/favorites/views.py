@@ -78,9 +78,7 @@ class FavoriteViewSet(
             user=request.user, product=payload.validated_data["product"]
         )
         return Response(
-            FavoriteSerializer(
-                favorite, context=self.get_serializer_context()
-            ).data,
+            FavoriteSerializer(favorite, context=self.get_serializer_context()).data,
             status=status.HTTP_201_CREATED,
         )
 

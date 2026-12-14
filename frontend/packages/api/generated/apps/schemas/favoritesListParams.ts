@@ -5,8 +5,13 @@
  * API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { FavoritesListCurrency } from './favoritesListCurrency';
 
 export type FavoritesListParams = {
+/**
+ * Waluta cen. EUR przelicza ceny złotowe po bieżącym kursie NBP i zaokrągla w górę do ,00/,50 (ADR 0019); brak kursu daje 400. Filtry i progi (cena, darmowa dostawa) zawsze działają w złotych.
+ */
+currency?: FavoritesListCurrency;
 /**
  * A page number within the paginated result set.
  */

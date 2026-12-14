@@ -5,6 +5,7 @@
  * API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { ProductVariant } from './productVariant';
 
 /**
  * Produkt w kontekście listy ulubionych — tylko tyle, ile pokazuje karta.
@@ -12,10 +13,8 @@
 export interface FavoriteProduct {
   readonly id: string;
   readonly name: string;
-  /**
-     * Angielski identyfikator w adresie. Puste pole zostanie wypełnione z angielskiego brzmienia nazwy przy publikacji. Po publikacji nie da się go zmienić.
-     * @nullable
-     * @pattern ^[-a-zA-Z0-9_]+$
-     */
-  readonly slug: string | null;
+  readonly slug: string;
+  readonly cheapestVariant: ProductVariant | null;
+  /** Liczba wariantów produktu dostępnych do kupienia. */
+  readonly variantCount: number;
 }

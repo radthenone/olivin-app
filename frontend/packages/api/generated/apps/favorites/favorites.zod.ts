@@ -13,11 +13,14 @@ import * as zod from 'zod';
  * @summary Ulubione produkty
  */
 export const FavoritesListQueryParams = zod.object({
+  "currency": zod.enum(['EUR', 'PLN']).optional().describe('Waluta cen. EUR przelicza ceny złotowe po bieżącym kursie NBP i zaokrągla w górę do ,00/,50 (ADR 0019); brak kursu daje 400. Filtry i progi (cena, darmowa dostawa) zawsze działają w złotych.'),
   "page": zod.coerce.number().int().optional().describe('A page number within the paginated result set.'),
   "pageSize": zod.coerce.number().int().optional().describe('Number of results to return per page.')
 })
 
-export const favoritesListResponseResultsItemProductOneSlugRegExp = new RegExp('^[-a-zA-Z0-9_]+$');
+export const favoritesListResponseResultsItemProductOneCheapestVariantOneMetalWeightGramsRegExp = new RegExp('^-?\\d{0,5}(?:\\.\\d{0,3})?$');
+export const favoritesListResponseResultsItemProductOneCheapestVariantOneVatRateRegExp = new RegExp('^-?0?(?:\\.\\d{0,4})?$');
+export const favoritesListResponseResultsItemProductOneCheapestVariantOneGemstonesItemCaratRegExp = new RegExp('^-?\\d{0,3}(?:\\.\\d{0,3})?$');
 
 
 export const FavoritesListResponse = zod.object({
@@ -29,7 +32,45 @@ export const FavoritesListResponse = zod.object({
   "product": zod.object({
   "id": zod.uuid(),
   "name": zod.string(),
-  "slug": zod.string().regex(favoritesListResponseResultsItemProductOneSlugRegExp).nullable().describe('Angielski identyfikator w adresie. Puste pole zostanie wypełnione z angielskiego brzmienia nazwy przy publikacji. Po publikacji nie da się go zmienić.')
+  "slug": zod.string(),
+  "cheapestVariant": zod.union([zod.object({
+  "id": zod.uuid(),
+  "sku": zod.string().describe('Oznaczenie magazynowe wariantu, unikalne w całym katalogu'),
+  "available": zod.int().nullable().describe('Liczba sztuk do kupienia; pusta dla produktu na zamówienie, który nie ma stanu magazynowego.'),
+  "isAvailable": zod.boolean(),
+  "isLowStock": zod.boolean().describe('Ostatnie sztuki — stan dodatni, ale nie większy niż trzy.'),
+  "metalColor": zod.enum(['yellow', 'white', 'rose', 'bicolor']).describe('* `yellow` - Żółte\n* `white` - Białe\n* `rose` - Różowe\n* `bicolor` - Dwukolorowe').describe('Kolor kruszcu\n\n* `yellow` - Żółte\n* `white` - Białe\n* `rose` - Różowe\n* `bicolor` - Dwukolorowe'),
+  "size": zod.enum(['8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26']).describe('* `8` - 8\n* `9` - 9\n* `10` - 10\n* `11` - 11\n* `12` - 12\n* `13` - 13\n* `14` - 14\n* `15` - 15\n* `16` - 16\n* `17` - 17\n* `18` - 18\n* `19` - 19\n* `20` - 20\n* `21` - 21\n* `22` - 22\n* `23` - 23\n* `24` - 24\n* `25` - 25\n* `26` - 26').describe('Rozmiar pierścionka; puste dla wyrobów bez rozmiaru\n\n* `8` - 8\n* `9` - 9\n* `10` - 10\n* `11` - 11\n* `12` - 12\n* `13` - 13\n* `14` - 14\n* `15` - 15\n* `16` - 16\n* `17` - 17\n* `18` - 18\n* `19` - 19\n* `20` - 20\n* `21` - 21\n* `22` - 22\n* `23` - 23\n* `24` - 24\n* `25` - 25\n* `26` - 26'),
+  "length": zod.enum(['16', '18', '20', '36', '38', '40', '42', '45', '50', '55', '60', '70', '80']).describe('* `16` - 16 cm\n* `18` - 18 cm\n* `20` - 20 cm\n* `36` - 36 cm\n* `38` - 38 cm\n* `40` - 40 cm\n* `42` - 42 cm\n* `45` - 45 cm\n* `50` - 50 cm\n* `55` - 55 cm\n* `60` - 60 cm\n* `70` - 70 cm\n* `80` - 80 cm').describe('Długość w centymetrach; puste dla wyrobów bez długości\n\n* `16` - 16 cm\n* `18` - 18 cm\n* `20` - 20 cm\n* `36` - 36 cm\n* `38` - 38 cm\n* `40` - 40 cm\n* `42` - 42 cm\n* `45` - 45 cm\n* `50` - 50 cm\n* `55` - 55 cm\n* `60` - 60 cm\n* `70` - 70 cm\n* `80` - 80 cm'),
+  "stone": zod.enum(['diamond', 'sapphire', 'ruby', 'emerald', 'pearl', 'amber', 'topaz', 'amethyst', 'cubic_zirconia', 'moissanite']).describe('* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit').describe('Rodzaj kamienia; puste dla wyrobu bez kamienia\n\n* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit'),
+  "metalWeightGrams": zod.stringFormat('decimal', favoritesListResponseResultsItemProductOneCheapestVariantOneMetalWeightGramsRegExp).describe('Masa kruszcu w gramach — podstawa składnika kruszcowego ceny'),
+  "price": zod.object({
+  "amount": zod.int().describe('Kwota w najmniejszej jednostce waluty (grosze)'),
+  "currency": zod.string().describe('Kod waluty ISO 4217')
+}).describe('Kwota jako para: liczba całkowita groszy i kod waluty (ADR 0009).\n\nKwota w API nie jest gołą liczbą ani łańcuchem z przecinkiem: klient\ndostaje tę samą parę, którą backend trzyma w `common.money.Money`, więc\nnigdzie po drodze nie powstaje liczba zmiennoprzecinkowa.'),
+  "vatRate": zod.stringFormat('decimal', favoritesListResponseResultsItemProductOneCheapestVariantOneVatRateRegExp).nullable().describe('Stawka podatku jako ułamek, np. 0.2300. Pusta wyłącznie przy zwolnieniu.'),
+  "isVatExempt": zod.boolean().describe('Zwolnienie przedmiotowe — złoto inwestycyjne. Nie jest stawką zerową, tylko osobnym bytem (ADR 0013).'),
+  "vatExemptionBasis": zod.string().describe('Podstawa prawna zwolnienia; wymagana przy zwolnieniu'),
+  "images": zod.array(zod.object({
+  "id": zod.uuid(),
+  "position": zod.int().describe('Kolejność w galerii; mniejsza liczba wcześniej'),
+  "isPrimary": zod.boolean().describe('Zdjęcie główne produktu — jedno na produkt'),
+  "altText": zod.string(),
+  "urls": zod.record(zod.string(), zod.url()).describe('Adres zdjęcia dla każdej szerokości w pikselach')
+}).describe('Zdjęcie z adresami wszystkich rozmiarów.\n\nModel trzyma same klucze (ADR 0025), więc adresy powstają tutaj — host\ni bucket zmieniają się razem ze środowiskiem.')),
+  "gemstones": zod.array(zod.object({
+  "id": zod.uuid(),
+  "kind": zod.enum(['diamond', 'sapphire', 'ruby', 'emerald', 'pearl', 'amber', 'topaz', 'amethyst', 'cubic_zirconia', 'moissanite']).describe('* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit').describe('Rodzaj kamienia\n\n* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit'),
+  "carat": zod.stringFormat('decimal', favoritesListResponseResultsItemProductOneCheapestVariantOneGemstonesItemCaratRegExp).describe('Masa w karatach'),
+  "clarity": zod.enum(['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'I1', 'I2', 'I3']).describe('* `FL` - FL — bez skaz\n* `IF` - IF — bez skaz wewnętrznych\n* `VVS1` - VVS1\n* `VVS2` - VVS2\n* `VS1` - VS1\n* `VS2` - VS2\n* `SI1` - SI1\n* `SI2` - SI2\n* `I1` - I1\n* `I2` - I2\n* `I3` - I3').describe('Czystość; pusta, gdy nie była oznaczana\n\n* `FL` - FL — bez skaz\n* `IF` - IF — bez skaz wewnętrznych\n* `VVS1` - VVS1\n* `VVS2` - VVS2\n* `VS1` - VS1\n* `VS2` - VS2\n* `SI1` - SI1\n* `SI2` - SI2\n* `I1` - I1\n* `I2` - I2\n* `I3` - I3'),
+  "colour": zod.enum(['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'fancy']).describe('* `D` - D — bezbarwny\n* `E` - E\n* `F` - F\n* `G` - G\n* `H` - H\n* `I` - I\n* `J` - J\n* `K` - K\n* `L` - L\n* `M` - M\n* `fancy` - Barwa fantazyjna').describe('Barwa; pusta, gdy nie była oznaczana\n\n* `D` - D — bezbarwny\n* `E` - E\n* `F` - F\n* `G` - G\n* `H` - H\n* `I` - I\n* `J` - J\n* `K` - K\n* `L` - L\n* `M` - M\n* `fancy` - Barwa fantazyjna'),
+  "cut": zod.enum(['brilliant', 'princess', 'emerald', 'oval', 'pear', 'marquise', 'cushion', 'asscher', 'radiant', 'heart', 'cabochon']).describe('* `brilliant` - Brylantowy\n* `princess` - Princessa\n* `emerald` - Szmaragdowy\n* `oval` - Owalny\n* `pear` - Gruszka\n* `marquise` - Markiza\n* `cushion` - Poduszka\n* `asscher` - Asscher\n* `radiant` - Radiant\n* `heart` - Serce\n* `cabochon` - Kaboszon').describe('Szlif; pusty, gdy nie był oznaczany\n\n* `brilliant` - Brylantowy\n* `princess` - Princessa\n* `emerald` - Szmaragdowy\n* `oval` - Owalny\n* `pear` - Gruszka\n* `marquise` - Markiza\n* `cushion` - Poduszka\n* `asscher` - Asscher\n* `radiant` - Radiant\n* `heart` - Serce\n* `cabochon` - Kaboszon'),
+  "laboratory": zod.string().describe('Laboratorium, które wystawiło certyfikat'),
+  "certificateNumber": zod.string().describe('Numer certyfikatu nadany przez laboratorium'),
+  "certificateUrl": zod.url().nullable().describe('Adres certyfikatu podpisany na czas; pusty, gdy kamień nie ma certyfikatu.')
+}).describe('Kamień z parametrami i adresem certyfikatu, jeśli jest.\n\nAdres jest podpisany na czas, bo certyfikat leży w prywatnym buckecie\n`documents` (ADR 0025). Stały odnośnik do dokumentu laboratorium byłby\ndostępny dla każdego, kto go raz zobaczył.'))
+}).describe('Wariant widziany przez klienta.\n\nCena jest tą, którą klient faktycznie zapłaci: ręczna ma pierwszeństwo\nprzed wyliczoną (ADR 0022). Klient nie musi wiedzieć, która to która.'),zod.null()]),
+  "variantCount": zod.int().describe('Liczba wariantów produktu dostępnych do kupienia.')
 }).describe('Produkt w kontekście listy ulubionych — tylko tyle, ile pokazuje karta.'),
   "createdAt": zod.iso.datetime({"offset":true}).describe('Timestamp when the record was created')
 }).describe('Wpis ulubionych: produkt i data dodania.'))
@@ -39,11 +80,17 @@ export const FavoritesListResponse = zod.object({
  * Idempotentne — dodanie już ulubionego produktu nie jest błędem.
  * @summary Dodanie do ulubionych
  */
+export const FavoritesCreateQueryParams = zod.object({
+  "currency": zod.enum(['EUR', 'PLN']).optional().describe('Waluta cen. EUR przelicza ceny złotowe po bieżącym kursie NBP i zaokrągla w górę do ,00/,50 (ADR 0019); brak kursu daje 400. Filtry i progi (cena, darmowa dostawa) zawsze działają w złotych.')
+})
+
 export const FavoritesCreateBody = zod.object({
   "product": zod.string().nullable().describe('Angielski identyfikator w adresie. Puste pole zostanie wypełnione z angielskiego brzmienia nazwy przy publikacji. Po publikacji nie da się go zmienić.')
 }).describe('Wejście do dodania produktu do ulubionych.')
 
-export const favoritesCreateResponseProductOneSlugRegExp = new RegExp('^[-a-zA-Z0-9_]+$');
+export const favoritesCreateResponseProductOneCheapestVariantOneMetalWeightGramsRegExp = new RegExp('^-?\\d{0,5}(?:\\.\\d{0,3})?$');
+export const favoritesCreateResponseProductOneCheapestVariantOneVatRateRegExp = new RegExp('^-?0?(?:\\.\\d{0,4})?$');
+export const favoritesCreateResponseProductOneCheapestVariantOneGemstonesItemCaratRegExp = new RegExp('^-?\\d{0,3}(?:\\.\\d{0,3})?$');
 
 
 export const FavoritesCreateResponse = zod.object({
@@ -51,7 +98,45 @@ export const FavoritesCreateResponse = zod.object({
   "product": zod.object({
   "id": zod.uuid(),
   "name": zod.string(),
-  "slug": zod.string().regex(favoritesCreateResponseProductOneSlugRegExp).nullable().describe('Angielski identyfikator w adresie. Puste pole zostanie wypełnione z angielskiego brzmienia nazwy przy publikacji. Po publikacji nie da się go zmienić.')
+  "slug": zod.string(),
+  "cheapestVariant": zod.union([zod.object({
+  "id": zod.uuid(),
+  "sku": zod.string().describe('Oznaczenie magazynowe wariantu, unikalne w całym katalogu'),
+  "available": zod.int().nullable().describe('Liczba sztuk do kupienia; pusta dla produktu na zamówienie, który nie ma stanu magazynowego.'),
+  "isAvailable": zod.boolean(),
+  "isLowStock": zod.boolean().describe('Ostatnie sztuki — stan dodatni, ale nie większy niż trzy.'),
+  "metalColor": zod.enum(['yellow', 'white', 'rose', 'bicolor']).describe('* `yellow` - Żółte\n* `white` - Białe\n* `rose` - Różowe\n* `bicolor` - Dwukolorowe').describe('Kolor kruszcu\n\n* `yellow` - Żółte\n* `white` - Białe\n* `rose` - Różowe\n* `bicolor` - Dwukolorowe'),
+  "size": zod.enum(['8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26']).describe('* `8` - 8\n* `9` - 9\n* `10` - 10\n* `11` - 11\n* `12` - 12\n* `13` - 13\n* `14` - 14\n* `15` - 15\n* `16` - 16\n* `17` - 17\n* `18` - 18\n* `19` - 19\n* `20` - 20\n* `21` - 21\n* `22` - 22\n* `23` - 23\n* `24` - 24\n* `25` - 25\n* `26` - 26').describe('Rozmiar pierścionka; puste dla wyrobów bez rozmiaru\n\n* `8` - 8\n* `9` - 9\n* `10` - 10\n* `11` - 11\n* `12` - 12\n* `13` - 13\n* `14` - 14\n* `15` - 15\n* `16` - 16\n* `17` - 17\n* `18` - 18\n* `19` - 19\n* `20` - 20\n* `21` - 21\n* `22` - 22\n* `23` - 23\n* `24` - 24\n* `25` - 25\n* `26` - 26'),
+  "length": zod.enum(['16', '18', '20', '36', '38', '40', '42', '45', '50', '55', '60', '70', '80']).describe('* `16` - 16 cm\n* `18` - 18 cm\n* `20` - 20 cm\n* `36` - 36 cm\n* `38` - 38 cm\n* `40` - 40 cm\n* `42` - 42 cm\n* `45` - 45 cm\n* `50` - 50 cm\n* `55` - 55 cm\n* `60` - 60 cm\n* `70` - 70 cm\n* `80` - 80 cm').describe('Długość w centymetrach; puste dla wyrobów bez długości\n\n* `16` - 16 cm\n* `18` - 18 cm\n* `20` - 20 cm\n* `36` - 36 cm\n* `38` - 38 cm\n* `40` - 40 cm\n* `42` - 42 cm\n* `45` - 45 cm\n* `50` - 50 cm\n* `55` - 55 cm\n* `60` - 60 cm\n* `70` - 70 cm\n* `80` - 80 cm'),
+  "stone": zod.enum(['diamond', 'sapphire', 'ruby', 'emerald', 'pearl', 'amber', 'topaz', 'amethyst', 'cubic_zirconia', 'moissanite']).describe('* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit').describe('Rodzaj kamienia; puste dla wyrobu bez kamienia\n\n* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit'),
+  "metalWeightGrams": zod.stringFormat('decimal', favoritesCreateResponseProductOneCheapestVariantOneMetalWeightGramsRegExp).describe('Masa kruszcu w gramach — podstawa składnika kruszcowego ceny'),
+  "price": zod.object({
+  "amount": zod.int().describe('Kwota w najmniejszej jednostce waluty (grosze)'),
+  "currency": zod.string().describe('Kod waluty ISO 4217')
+}).describe('Kwota jako para: liczba całkowita groszy i kod waluty (ADR 0009).\n\nKwota w API nie jest gołą liczbą ani łańcuchem z przecinkiem: klient\ndostaje tę samą parę, którą backend trzyma w `common.money.Money`, więc\nnigdzie po drodze nie powstaje liczba zmiennoprzecinkowa.'),
+  "vatRate": zod.stringFormat('decimal', favoritesCreateResponseProductOneCheapestVariantOneVatRateRegExp).nullable().describe('Stawka podatku jako ułamek, np. 0.2300. Pusta wyłącznie przy zwolnieniu.'),
+  "isVatExempt": zod.boolean().describe('Zwolnienie przedmiotowe — złoto inwestycyjne. Nie jest stawką zerową, tylko osobnym bytem (ADR 0013).'),
+  "vatExemptionBasis": zod.string().describe('Podstawa prawna zwolnienia; wymagana przy zwolnieniu'),
+  "images": zod.array(zod.object({
+  "id": zod.uuid(),
+  "position": zod.int().describe('Kolejność w galerii; mniejsza liczba wcześniej'),
+  "isPrimary": zod.boolean().describe('Zdjęcie główne produktu — jedno na produkt'),
+  "altText": zod.string(),
+  "urls": zod.record(zod.string(), zod.url()).describe('Adres zdjęcia dla każdej szerokości w pikselach')
+}).describe('Zdjęcie z adresami wszystkich rozmiarów.\n\nModel trzyma same klucze (ADR 0025), więc adresy powstają tutaj — host\ni bucket zmieniają się razem ze środowiskiem.')),
+  "gemstones": zod.array(zod.object({
+  "id": zod.uuid(),
+  "kind": zod.enum(['diamond', 'sapphire', 'ruby', 'emerald', 'pearl', 'amber', 'topaz', 'amethyst', 'cubic_zirconia', 'moissanite']).describe('* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit').describe('Rodzaj kamienia\n\n* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit'),
+  "carat": zod.stringFormat('decimal', favoritesCreateResponseProductOneCheapestVariantOneGemstonesItemCaratRegExp).describe('Masa w karatach'),
+  "clarity": zod.enum(['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'I1', 'I2', 'I3']).describe('* `FL` - FL — bez skaz\n* `IF` - IF — bez skaz wewnętrznych\n* `VVS1` - VVS1\n* `VVS2` - VVS2\n* `VS1` - VS1\n* `VS2` - VS2\n* `SI1` - SI1\n* `SI2` - SI2\n* `I1` - I1\n* `I2` - I2\n* `I3` - I3').describe('Czystość; pusta, gdy nie była oznaczana\n\n* `FL` - FL — bez skaz\n* `IF` - IF — bez skaz wewnętrznych\n* `VVS1` - VVS1\n* `VVS2` - VVS2\n* `VS1` - VS1\n* `VS2` - VS2\n* `SI1` - SI1\n* `SI2` - SI2\n* `I1` - I1\n* `I2` - I2\n* `I3` - I3'),
+  "colour": zod.enum(['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'fancy']).describe('* `D` - D — bezbarwny\n* `E` - E\n* `F` - F\n* `G` - G\n* `H` - H\n* `I` - I\n* `J` - J\n* `K` - K\n* `L` - L\n* `M` - M\n* `fancy` - Barwa fantazyjna').describe('Barwa; pusta, gdy nie była oznaczana\n\n* `D` - D — bezbarwny\n* `E` - E\n* `F` - F\n* `G` - G\n* `H` - H\n* `I` - I\n* `J` - J\n* `K` - K\n* `L` - L\n* `M` - M\n* `fancy` - Barwa fantazyjna'),
+  "cut": zod.enum(['brilliant', 'princess', 'emerald', 'oval', 'pear', 'marquise', 'cushion', 'asscher', 'radiant', 'heart', 'cabochon']).describe('* `brilliant` - Brylantowy\n* `princess` - Princessa\n* `emerald` - Szmaragdowy\n* `oval` - Owalny\n* `pear` - Gruszka\n* `marquise` - Markiza\n* `cushion` - Poduszka\n* `asscher` - Asscher\n* `radiant` - Radiant\n* `heart` - Serce\n* `cabochon` - Kaboszon').describe('Szlif; pusty, gdy nie był oznaczany\n\n* `brilliant` - Brylantowy\n* `princess` - Princessa\n* `emerald` - Szmaragdowy\n* `oval` - Owalny\n* `pear` - Gruszka\n* `marquise` - Markiza\n* `cushion` - Poduszka\n* `asscher` - Asscher\n* `radiant` - Radiant\n* `heart` - Serce\n* `cabochon` - Kaboszon'),
+  "laboratory": zod.string().describe('Laboratorium, które wystawiło certyfikat'),
+  "certificateNumber": zod.string().describe('Numer certyfikatu nadany przez laboratorium'),
+  "certificateUrl": zod.url().nullable().describe('Adres certyfikatu podpisany na czas; pusty, gdy kamień nie ma certyfikatu.')
+}).describe('Kamień z parametrami i adresem certyfikatu, jeśli jest.\n\nAdres jest podpisany na czas, bo certyfikat leży w prywatnym buckecie\n`documents` (ADR 0025). Stały odnośnik do dokumentu laboratorium byłby\ndostępny dla każdego, kto go raz zobaczył.'))
+}).describe('Wariant widziany przez klienta.\n\nCena jest tą, którą klient faktycznie zapłaci: ręczna ma pierwszeństwo\nprzed wyliczoną (ADR 0022). Klient nie musi wiedzieć, która to która.'),zod.null()]),
+  "variantCount": zod.int().describe('Liczba wariantów produktu dostępnych do kupienia.')
 }).describe('Produkt w kontekście listy ulubionych — tylko tyle, ile pokazuje karta.'),
   "createdAt": zod.iso.datetime({"offset":true}).describe('Timestamp when the record was created')
 }).describe('Wpis ulubionych: produkt i data dodania.')
@@ -71,6 +156,7 @@ export const FavoritesDestroyResponse = zod.void()
  * @summary Scalenie listy gościa
  */
 export const FavoritesMergeCreateQueryParams = zod.object({
+  "currency": zod.enum(['EUR', 'PLN']).optional().describe('Waluta cen. EUR przelicza ceny złotowe po bieżącym kursie NBP i zaokrągla w górę do ,00/,50 (ADR 0019); brak kursu daje 400. Filtry i progi (cena, darmowa dostawa) zawsze działają w złotych.'),
   "page": zod.coerce.number().int().optional().describe('A page number within the paginated result set.'),
   "pageSize": zod.coerce.number().int().optional().describe('Number of results to return per page.')
 })
@@ -84,7 +170,9 @@ export const FavoritesMergeCreateBody = zod.object({
   "products": zod.array(zod.string().regex(favoritesMergeCreateBodyProductsItemRegExp)).max(favoritesMergeCreateBodyProductsMax).optional()
 }).describe('Wejście do scalenia listy gościa: identyfikatory (slugi) produktów.\n\nLimit długości listy — bez niego zapytanie `IN (...)` i `bulk_create`\nrosłyby bez ograniczenia wraz z tym, co przyśle klient (DoS).')
 
-export const favoritesMergeCreateResponseResultsItemProductOneSlugRegExp = new RegExp('^[-a-zA-Z0-9_]+$');
+export const favoritesMergeCreateResponseResultsItemProductOneCheapestVariantOneMetalWeightGramsRegExp = new RegExp('^-?\\d{0,5}(?:\\.\\d{0,3})?$');
+export const favoritesMergeCreateResponseResultsItemProductOneCheapestVariantOneVatRateRegExp = new RegExp('^-?0?(?:\\.\\d{0,4})?$');
+export const favoritesMergeCreateResponseResultsItemProductOneCheapestVariantOneGemstonesItemCaratRegExp = new RegExp('^-?\\d{0,3}(?:\\.\\d{0,3})?$');
 
 
 export const FavoritesMergeCreateResponse = zod.object({
@@ -96,7 +184,45 @@ export const FavoritesMergeCreateResponse = zod.object({
   "product": zod.object({
   "id": zod.uuid(),
   "name": zod.string(),
-  "slug": zod.string().regex(favoritesMergeCreateResponseResultsItemProductOneSlugRegExp).nullable().describe('Angielski identyfikator w adresie. Puste pole zostanie wypełnione z angielskiego brzmienia nazwy przy publikacji. Po publikacji nie da się go zmienić.')
+  "slug": zod.string(),
+  "cheapestVariant": zod.union([zod.object({
+  "id": zod.uuid(),
+  "sku": zod.string().describe('Oznaczenie magazynowe wariantu, unikalne w całym katalogu'),
+  "available": zod.int().nullable().describe('Liczba sztuk do kupienia; pusta dla produktu na zamówienie, który nie ma stanu magazynowego.'),
+  "isAvailable": zod.boolean(),
+  "isLowStock": zod.boolean().describe('Ostatnie sztuki — stan dodatni, ale nie większy niż trzy.'),
+  "metalColor": zod.enum(['yellow', 'white', 'rose', 'bicolor']).describe('* `yellow` - Żółte\n* `white` - Białe\n* `rose` - Różowe\n* `bicolor` - Dwukolorowe').describe('Kolor kruszcu\n\n* `yellow` - Żółte\n* `white` - Białe\n* `rose` - Różowe\n* `bicolor` - Dwukolorowe'),
+  "size": zod.enum(['8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26']).describe('* `8` - 8\n* `9` - 9\n* `10` - 10\n* `11` - 11\n* `12` - 12\n* `13` - 13\n* `14` - 14\n* `15` - 15\n* `16` - 16\n* `17` - 17\n* `18` - 18\n* `19` - 19\n* `20` - 20\n* `21` - 21\n* `22` - 22\n* `23` - 23\n* `24` - 24\n* `25` - 25\n* `26` - 26').describe('Rozmiar pierścionka; puste dla wyrobów bez rozmiaru\n\n* `8` - 8\n* `9` - 9\n* `10` - 10\n* `11` - 11\n* `12` - 12\n* `13` - 13\n* `14` - 14\n* `15` - 15\n* `16` - 16\n* `17` - 17\n* `18` - 18\n* `19` - 19\n* `20` - 20\n* `21` - 21\n* `22` - 22\n* `23` - 23\n* `24` - 24\n* `25` - 25\n* `26` - 26'),
+  "length": zod.enum(['16', '18', '20', '36', '38', '40', '42', '45', '50', '55', '60', '70', '80']).describe('* `16` - 16 cm\n* `18` - 18 cm\n* `20` - 20 cm\n* `36` - 36 cm\n* `38` - 38 cm\n* `40` - 40 cm\n* `42` - 42 cm\n* `45` - 45 cm\n* `50` - 50 cm\n* `55` - 55 cm\n* `60` - 60 cm\n* `70` - 70 cm\n* `80` - 80 cm').describe('Długość w centymetrach; puste dla wyrobów bez długości\n\n* `16` - 16 cm\n* `18` - 18 cm\n* `20` - 20 cm\n* `36` - 36 cm\n* `38` - 38 cm\n* `40` - 40 cm\n* `42` - 42 cm\n* `45` - 45 cm\n* `50` - 50 cm\n* `55` - 55 cm\n* `60` - 60 cm\n* `70` - 70 cm\n* `80` - 80 cm'),
+  "stone": zod.enum(['diamond', 'sapphire', 'ruby', 'emerald', 'pearl', 'amber', 'topaz', 'amethyst', 'cubic_zirconia', 'moissanite']).describe('* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit').describe('Rodzaj kamienia; puste dla wyrobu bez kamienia\n\n* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit'),
+  "metalWeightGrams": zod.stringFormat('decimal', favoritesMergeCreateResponseResultsItemProductOneCheapestVariantOneMetalWeightGramsRegExp).describe('Masa kruszcu w gramach — podstawa składnika kruszcowego ceny'),
+  "price": zod.object({
+  "amount": zod.int().describe('Kwota w najmniejszej jednostce waluty (grosze)'),
+  "currency": zod.string().describe('Kod waluty ISO 4217')
+}).describe('Kwota jako para: liczba całkowita groszy i kod waluty (ADR 0009).\n\nKwota w API nie jest gołą liczbą ani łańcuchem z przecinkiem: klient\ndostaje tę samą parę, którą backend trzyma w `common.money.Money`, więc\nnigdzie po drodze nie powstaje liczba zmiennoprzecinkowa.'),
+  "vatRate": zod.stringFormat('decimal', favoritesMergeCreateResponseResultsItemProductOneCheapestVariantOneVatRateRegExp).nullable().describe('Stawka podatku jako ułamek, np. 0.2300. Pusta wyłącznie przy zwolnieniu.'),
+  "isVatExempt": zod.boolean().describe('Zwolnienie przedmiotowe — złoto inwestycyjne. Nie jest stawką zerową, tylko osobnym bytem (ADR 0013).'),
+  "vatExemptionBasis": zod.string().describe('Podstawa prawna zwolnienia; wymagana przy zwolnieniu'),
+  "images": zod.array(zod.object({
+  "id": zod.uuid(),
+  "position": zod.int().describe('Kolejność w galerii; mniejsza liczba wcześniej'),
+  "isPrimary": zod.boolean().describe('Zdjęcie główne produktu — jedno na produkt'),
+  "altText": zod.string(),
+  "urls": zod.record(zod.string(), zod.url()).describe('Adres zdjęcia dla każdej szerokości w pikselach')
+}).describe('Zdjęcie z adresami wszystkich rozmiarów.\n\nModel trzyma same klucze (ADR 0025), więc adresy powstają tutaj — host\ni bucket zmieniają się razem ze środowiskiem.')),
+  "gemstones": zod.array(zod.object({
+  "id": zod.uuid(),
+  "kind": zod.enum(['diamond', 'sapphire', 'ruby', 'emerald', 'pearl', 'amber', 'topaz', 'amethyst', 'cubic_zirconia', 'moissanite']).describe('* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit').describe('Rodzaj kamienia\n\n* `diamond` - Diament\n* `sapphire` - Szafir\n* `ruby` - Rubin\n* `emerald` - Szmaragd\n* `pearl` - Perła\n* `amber` - Bursztyn\n* `topaz` - Topaz\n* `amethyst` - Ametyst\n* `cubic_zirconia` - Cyrkonia\n* `moissanite` - Moissanit'),
+  "carat": zod.stringFormat('decimal', favoritesMergeCreateResponseResultsItemProductOneCheapestVariantOneGemstonesItemCaratRegExp).describe('Masa w karatach'),
+  "clarity": zod.enum(['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'I1', 'I2', 'I3']).describe('* `FL` - FL — bez skaz\n* `IF` - IF — bez skaz wewnętrznych\n* `VVS1` - VVS1\n* `VVS2` - VVS2\n* `VS1` - VS1\n* `VS2` - VS2\n* `SI1` - SI1\n* `SI2` - SI2\n* `I1` - I1\n* `I2` - I2\n* `I3` - I3').describe('Czystość; pusta, gdy nie była oznaczana\n\n* `FL` - FL — bez skaz\n* `IF` - IF — bez skaz wewnętrznych\n* `VVS1` - VVS1\n* `VVS2` - VVS2\n* `VS1` - VS1\n* `VS2` - VS2\n* `SI1` - SI1\n* `SI2` - SI2\n* `I1` - I1\n* `I2` - I2\n* `I3` - I3'),
+  "colour": zod.enum(['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'fancy']).describe('* `D` - D — bezbarwny\n* `E` - E\n* `F` - F\n* `G` - G\n* `H` - H\n* `I` - I\n* `J` - J\n* `K` - K\n* `L` - L\n* `M` - M\n* `fancy` - Barwa fantazyjna').describe('Barwa; pusta, gdy nie była oznaczana\n\n* `D` - D — bezbarwny\n* `E` - E\n* `F` - F\n* `G` - G\n* `H` - H\n* `I` - I\n* `J` - J\n* `K` - K\n* `L` - L\n* `M` - M\n* `fancy` - Barwa fantazyjna'),
+  "cut": zod.enum(['brilliant', 'princess', 'emerald', 'oval', 'pear', 'marquise', 'cushion', 'asscher', 'radiant', 'heart', 'cabochon']).describe('* `brilliant` - Brylantowy\n* `princess` - Princessa\n* `emerald` - Szmaragdowy\n* `oval` - Owalny\n* `pear` - Gruszka\n* `marquise` - Markiza\n* `cushion` - Poduszka\n* `asscher` - Asscher\n* `radiant` - Radiant\n* `heart` - Serce\n* `cabochon` - Kaboszon').describe('Szlif; pusty, gdy nie był oznaczany\n\n* `brilliant` - Brylantowy\n* `princess` - Princessa\n* `emerald` - Szmaragdowy\n* `oval` - Owalny\n* `pear` - Gruszka\n* `marquise` - Markiza\n* `cushion` - Poduszka\n* `asscher` - Asscher\n* `radiant` - Radiant\n* `heart` - Serce\n* `cabochon` - Kaboszon'),
+  "laboratory": zod.string().describe('Laboratorium, które wystawiło certyfikat'),
+  "certificateNumber": zod.string().describe('Numer certyfikatu nadany przez laboratorium'),
+  "certificateUrl": zod.url().nullable().describe('Adres certyfikatu podpisany na czas; pusty, gdy kamień nie ma certyfikatu.')
+}).describe('Kamień z parametrami i adresem certyfikatu, jeśli jest.\n\nAdres jest podpisany na czas, bo certyfikat leży w prywatnym buckecie\n`documents` (ADR 0025). Stały odnośnik do dokumentu laboratorium byłby\ndostępny dla każdego, kto go raz zobaczył.'))
+}).describe('Wariant widziany przez klienta.\n\nCena jest tą, którą klient faktycznie zapłaci: ręczna ma pierwszeństwo\nprzed wyliczoną (ADR 0022). Klient nie musi wiedzieć, która to która.'),zod.null()]),
+  "variantCount": zod.int().describe('Liczba wariantów produktu dostępnych do kupienia.')
 }).describe('Produkt w kontekście listy ulubionych — tylko tyle, ile pokazuje karta.'),
   "createdAt": zod.iso.datetime({"offset":true}).describe('Timestamp when the record was created')
 }).describe('Wpis ulubionych: produkt i data dodania.'))
