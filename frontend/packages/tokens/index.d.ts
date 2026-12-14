@@ -17,6 +17,12 @@ export type FontSizeEntry = readonly [size: string, lineHeight: string];
 /** Semantyczne role shadcn/RNR, np. `primary`, `muted-foreground`. */
 export type SemanticRoles = Record<string, string>;
 
+/** Miesza kolor `#RRGGBB` z tłem w sRGB; `weight` to udział koloru od 0 do 1. */
+export declare function mixColors(
+  color: string,
+  background: string,
+  weight: number,
+): string;
 export declare const colors: Colors;
 /** Role w trybie jasnym i ciemnym — oba tryby mają te same klucze. */
 export declare const roles: { light: SemanticRoles; dark: SemanticRoles };

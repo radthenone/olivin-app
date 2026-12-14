@@ -61,6 +61,29 @@ const colors = {
 };
 
 /**
+ * Miesza kolor z tłem w sRGB, jak `color-mix(in srgb, color w%, background)`.
+ * Wynik jest zwykłym hexem, bo NativeWind i test kontrastu nie znają
+ * `color-mix` ani przezroczystości.
+ *
+ * Args:
+ *   color: Kolor `#RRGGBB` nakładany na tło.
+ *   background: Tło `#RRGGBB`.
+ *   weight: Udział koloru od 0 do 1.
+ *
+ * Returns:
+ *   Kolor wynikowy `#RRGGBB` wielkimi literami.
+ */
+function mixColors(color, background, weight) {
+  const channel = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  const mixed = [0, 1, 2].map((i) =>
+    Math.round(
+      channel(color, i) * weight + channel(background, i) * (1 - weight),
+    ),
+  );
+  return `#${mixed.map((v) => v.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+}
+
+/**
  * Buduje semantyczne role shadcn/ui i React Native Reusables dla jednego trybu.
  * Komponenty znają tylko nazwy ról, więc zmiana tutaj przestawia cały motyw na
  * webie i mobile naraz. Pary tekst–tło trzymają kontrast WCAG AA, co pilnuje
@@ -85,9 +108,12 @@ function semanticRoles(c, mode) {
   // Ring musi mieć 3:1 z tłem — krok 500 tego nie daje na jasnym tle.
   const ring = light ? c.olivine[600] : c.olivine[500];
   const divider = light ? c.neutral[200] : c.neutral[800];
+  const background = light ? c.neutral[50] : c.neutral[950];
+  // Ciemne tła plakietek to skala zmieszana z tłem strony, jak `color-mix` na planszy (#567).
+  const badge = (scale, weight) => mixColors(c[scale][500], background, weight);
 
   return {
-    background: light ? c.neutral[50] : c.neutral[950],
+    background,
     foreground: text,
     card: surface,
     "card-foreground": text,
@@ -124,6 +150,13 @@ function semanticRoles(c, mode) {
     "sidebar-accent-foreground": text,
     "sidebar-border": divider,
     "sidebar-ring": ring,
+    // Plakietki statusu zamówienia (spec 552): para tło i tekst na grupę statusów.
+    "status-info-bg": light ? c.info[100] : badge("info", 0.3),
+    "status-info-fg": light ? c.info[700] : c.info[100],
+    "status-ship-bg": light ? c.olivine[100] : badge("olivine", 0.25),
+    "status-ship-fg": light ? c.olivine[800] : c.olivine[200],
+    "status-ok-bg": light ? c.success[100] : badge("success", 0.3),
+    "status-ok-fg": light ? c.success[700] : c.success[100],
   };
 }
 
@@ -207,6 +240,7 @@ const spacing = {
 };
 
 module.exports = {
+  mixColors,
   colors,
   roles,
   fontFamily,
