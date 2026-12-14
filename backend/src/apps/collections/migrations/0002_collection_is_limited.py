@@ -4,15 +4,16 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('collections', '0001_initial'),
+        ("collections", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='collection',
-            name='is_limited',
-            field=models.BooleanField(default=False, help_text='Oznacza kolekcję jako limitowaną w sklepie'),
+            model_name="collection",
+            name="is_limited",
+            field=models.BooleanField(
+                default=False, help_text="Oznacza kolekcję jako limitowaną w sklepie"
+            ),
         ),
     ]
