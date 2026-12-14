@@ -8,6 +8,7 @@ import type {
   Category,
   Collection,
   PaginatedProductListList,
+  PaginatedPromotionList,
   ProductDetail,
   ProductList,
   ProductVariant,
@@ -834,6 +835,18 @@ export const server = createServer(async (request, response) => {
       };
     });
     json(response, 200, { count: items.length, results: items });
+    return;
+  }
+
+  // GET /promotions/
+  if (request.method === "GET" && url.pathname === "/promotions/") {
+    const payload: PaginatedPromotionList = {
+      count: 0,
+      next: null,
+      previous: null,
+      results: [],
+    };
+    json(response, 200, payload);
     return;
   }
 

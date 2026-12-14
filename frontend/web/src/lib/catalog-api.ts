@@ -4,6 +4,7 @@ import type {
   PaginatedCollectionList,
   PaginatedProductListList,
   ProductDetail,
+  Promotion,
 } from "@olivin/api/generated/apps/schemas";
 import type { Locale } from "@olivin/i18n";
 import {
@@ -43,6 +44,7 @@ export const fetchCategoriesTree = catalogClient.fetchCategoriesTree;
 export const fetchCategory = catalogClient.fetchCategory;
 export const fetchCollectionsList = catalogClient.fetchCollectionsList;
 export const fetchCollection = catalogClient.fetchCollection;
+export const fetchPromotionsList = catalogClient.fetchPromotionsList;
 
 /**
  * Produkt do keszowanej części karty.
@@ -217,4 +219,22 @@ export async function getCollectionForPage(
   cacheLife("minutes");
 
   return fetchCollection(slug, locale);
+}
+
+/**
+ * Keszowana lista aktywnych promocji bez kodu.
+ *
+ * Returns:
+ *     Lista aktywnych promocji z katalogu.
+ */
+export async function getPromotionsListForPage(): Promise<Promotion[]> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+
+  try {
+    return await fetchPromotionsList();
+  } catch {
+    return [];
+  }
 }

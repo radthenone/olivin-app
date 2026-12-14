@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type {
   Collection,
   PaginatedCollectionList,
+  Promotion,
 } from "@olivin/api/generated/apps/schemas";
 import messages from "@olivin/i18n/messages/pl.json";
 
@@ -13,15 +14,23 @@ const actualCatalogApi = await import("@/lib/catalog-api");
 class NotFoundSignal extends Error {}
 
 /** Tłumacz z katalogu pl; klucze z kropkami jak w `getTranslations`. */
-function translate(key: string): string {
+function translate(key: string, values?: Record<string, unknown>): string {
   let node: unknown = messages;
   for (const part of key.split(".")) {
     node = (node as Record<string, unknown>)[part];
   }
-  return String(node);
+  let text = String(node);
+  if (values) {
+    for (const [k, v] of Object.entries(values)) {
+      text = text.replace(`{${k}}`, String(v));
+    }
+  }
+  return text;
 }
 
 let apiResponse: PaginatedCollectionList | null = null;
+let promotionsResponse: Promotion[] = [];
+let promotionsError: Error | null = null;
 let apiRequest: { params: unknown; locale: string } | undefined;
 
 mock.module("next/navigation", () => ({
@@ -36,6 +45,12 @@ mock.module("@/lib/catalog-api", () => ({
   getCollectionsListForPage: async (params: unknown, locale: string) => {
     apiRequest = { params, locale };
     return apiResponse;
+  },
+  getPromotionsListForPage: async () => {
+    if (promotionsError) {
+      throw promotionsError;
+    }
+    return promotionsResponse;
   },
 }));
 
@@ -85,6 +100,8 @@ async function renderPage(
 describe("CollectionsPage", () => {
   beforeEach(() => {
     apiResponse = null;
+    promotionsResponse = [];
+    promotionsError = null;
     apiRequest = undefined;
   });
 
@@ -102,6 +119,56 @@ describe("CollectionsPage", () => {
     const winterHref = html.indexOf('href="/pl/collections/winter"');
     const winterEnd = html.indexOf("</li>", winterHref);
     expect(html.slice(winterHref, winterEnd)).toContain("Limitowana");
+  });
+
+  test("renders promotion discount label on matching collection tiles", async () => {
+    apiResponse = { count: 2, results: [winter, bridal] };
+    promotionsResponse = [
+      {
+        id: "promo-1",
+        name: "Zimowa -20%",
+        kind: "percent",
+        value: 20,
+        currency: "PLN",
+        wholeCatalog: false,
+        products: [],
+        collections: ["1"],
+        categories: [],
+        startsAt: "2026-01-01T00:00:00Z",
+        endsAt: null,
+        minCartValue: null,
+        requiresPremium: false,
+      },
+      {
+        id: "promo-2",
+        name: "Ślubna VIP",
+        kind: "percent",
+        value: 15,
+        currency: "PLN",
+        wholeCatalog: false,
+        products: [],
+        collections: ["2"],
+        categories: [],
+        startsAt: "2026-01-01T00:00:00Z",
+        endsAt: null,
+        minCartValue: null,
+        requiresPremium: true,
+      },
+    ];
+
+    const html = await renderPage("pl");
+
+    const winterHref = html.indexOf('href="/pl/collections/winter"');
+    const winterEnd = html.indexOf("</li>", winterHref);
+    const winterTile = html.slice(winterHref, winterEnd);
+
+    const bridalHref = html.indexOf('href="/pl/collections/bridal"');
+    const bridalEnd = html.indexOf("</li>", bridalHref);
+    const bridalTile = html.slice(bridalHref, bridalEnd);
+
+    expect(winterTile).toContain("Limitowana");
+    expect(winterTile).toContain("do −20%");
+    expect(bridalTile).not.toContain("do −15%");
   });
 
   test("renders the eyebrow and heading from the messages", async () => {
@@ -156,5 +223,17 @@ describe("CollectionsPage", () => {
 
     await expect(renderPage("de")).rejects.toBeInstanceOf(NotFoundSignal);
     expect(apiRequest).toBeUndefined();
+  });
+
+  test("renders collection tiles even when fetching promotions fails", async () => {
+    apiResponse = { count: 1, results: [winter] };
+    promotionsError = new Error("Promotions service unavailable");
+
+    const html = await renderPage("pl");
+
+    expect(html).toContain('href="/pl/collections/winter"');
+    expect(html).toContain("Zimowa");
+    expect(html).toContain("Limitowana");
+    expect(html).not.toContain("bg-primary");
   });
 });

@@ -281,3 +281,91 @@ describe("catalog list currency (delivery country, #366)", () => {
     expect(capturedUrl?.searchParams.has("currency")).toBe(false);
   });
 });
+
+describe("fetchPromotionsList", () => {
+  const baseUrl = "https://catalog.example.com";
+
+  test("fetches paginated promotions and merges all pages", async () => {
+    const requestedUrls: string[] = [];
+    const fetchFn = async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requestedUrls.push(url);
+      if (url.includes("page=1")) {
+        return new Response(
+          JSON.stringify({
+            count: 2,
+            next: `${baseUrl}/promotions/?page=2&pageSize=100`,
+            previous: null,
+            results: [{ id: "promo-1", name: "Pierwsza" }],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          count: 2,
+          next: null,
+          previous: `${baseUrl}/promotions/?page=1&pageSize=100`,
+          results: [{ id: "promo-2", name: "Druga" }],
+        }),
+        { status: 200 },
+      );
+    };
+
+    const client = createCatalogClient({ baseUrl, fetch: fetchFn });
+    const result = await client.fetchPromotionsList();
+
+    expect(requestedUrls).toEqual([
+      `${baseUrl}/promotions/?page=1&pageSize=100`,
+      `${baseUrl}/promotions/?page=2&pageSize=100`,
+    ]);
+    expect(result.map((item) => item.id)).toEqual(["promo-1", "promo-2"]);
+  });
+
+  test("stops when results is empty even if next is present", async () => {
+    const requestedUrls: string[] = [];
+    const fetchFn = async (input: RequestInfo | URL) => {
+      requestedUrls.push(String(input));
+      return new Response(
+        JSON.stringify({
+          count: 1,
+          next: `${baseUrl}/promotions/?page=2&pageSize=100`,
+          previous: null,
+          results: [],
+        }),
+        { status: 200 },
+      );
+    };
+
+    const client = createCatalogClient({ baseUrl, fetch: fetchFn });
+    const result = await client.fetchPromotionsList();
+
+    expect(requestedUrls).toEqual([
+      `${baseUrl}/promotions/?page=1&pageSize=100`,
+    ]);
+    expect(result).toEqual([]);
+  });
+
+  test("stops after reaching the maximum page limit", async () => {
+    let callCount = 0;
+    const fetchFn = async (input: RequestInfo | URL) => {
+      callCount += 1;
+      const page = new URL(String(input)).searchParams.get("page");
+      return new Response(
+        JSON.stringify({
+          count: 2500,
+          next: `${baseUrl}/promotions/?page=${Number(page) + 1}&pageSize=100`,
+          previous: null,
+          results: [{ id: `promo-${page}`, name: `Promo ${page}` }],
+        }),
+        { status: 200 },
+      );
+    };
+
+    const client = createCatalogClient({ baseUrl, fetch: fetchFn });
+    const result = await client.fetchPromotionsList();
+
+    expect(callCount).toBe(20);
+    expect(result).toHaveLength(20);
+  });
+});

@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import type { AddressInfo } from "node:net";
 import {
   filterAndSortFixtures,
   findInvalidFilterParam,
   initialFixtures,
+  server,
 } from "./server";
 
 describe("Catalog stub filter and search logic", () => {
@@ -119,5 +121,27 @@ describe("Catalog stub filter and search logic", () => {
       ),
     ).toBeNull();
     expect(findInvalidFilterParam(new URLSearchParams())).toBeNull();
+  });
+
+  test("returns an empty paginated list for GET /promotions/", async () => {
+    await new Promise<void>((resolve) => {
+      server.listen(0, "127.0.0.1", () => resolve());
+    });
+    try {
+      const address = server.address() as AddressInfo;
+      const res = await fetch(`http://127.0.0.1:${address.port}/promotions/`);
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toEqual({
+        count: 0,
+        next: null,
+        previous: null,
+        results: [],
+      });
+    } finally {
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+    }
   });
 });

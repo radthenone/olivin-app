@@ -4,8 +4,10 @@ import type {
   CollectionsListParams,
   PaginatedCollectionList,
   PaginatedProductListList,
+  PaginatedPromotionList,
   ProductDetail,
   ProductsListParams,
+  Promotion,
 } from "@olivin/api/generated/apps/schemas";
 import {
   getProductsListUrl,
@@ -19,6 +21,7 @@ import {
   getCollectionsListUrl,
   getCollectionsRetrieveUrl,
 } from "@olivin/api/generated/apps/collections/collections";
+import { getPromotionsListUrl } from "@olivin/api/generated/apps/promotions/promotions";
 import type { Locale } from "@olivin/i18n";
 
 /** Format sluga produktu, kategorii i kolekcji: Django `SlugField` bez `allow_unicode`. */
@@ -118,6 +121,8 @@ export interface CatalogClient {
   ): Promise<PaginatedCollectionList | null>;
 
   fetchCollection(slug: string, locale: Locale): Promise<Collection | null>;
+
+  fetchPromotionsList(): Promise<Promotion[]>;
 }
 
 /**
@@ -295,6 +300,24 @@ export function createCatalogClient(
 
       const url = getCollectionsRetrieveUrl(slug, { lang: locale });
       return catalogGet<Collection>(url, locale, { allow404: true });
+    },
+
+    async fetchPromotionsList(): Promise<Promotion[]> {
+      const MAX_PROMOTION_PAGES = 20;
+      const results: Promotion[] = [];
+      for (let page = 1; page <= MAX_PROMOTION_PAGES; page += 1) {
+        const response = await catalogGet<PaginatedPromotionList>(
+          getPromotionsListUrl({ page, pageSize: 100 }),
+        );
+        if (!response || response.results.length === 0) {
+          break;
+        }
+        results.push(...response.results);
+        if (!response.next) {
+          break;
+        }
+      }
+      return results;
     },
   };
 }

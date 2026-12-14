@@ -66,7 +66,8 @@
       "notFound": {
         "title": "Nie znaleziono kolekcji",
         "description": "Ta kolekcja nie istnieje albo została wycofana ze sklepu."
-      }
+      },
+      "promotion": "do −{percent}%"
     },
     "list": {
       "title": "Katalog produktów",

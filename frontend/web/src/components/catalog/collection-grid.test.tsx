@@ -79,4 +79,30 @@ describe("CollectionGrid", () => {
     expect(winterTile).toContain("Limitowana");
     expect(bridalTile).not.toContain("Limitowana");
   });
+
+  test("renders the promotion label only when provided for a collection", () => {
+    const html = renderShell(
+      <CollectionGrid
+        collections={collections}
+        limitedLabel="Limitowana"
+        locale="pl"
+        promotionLabels={{ "1": "do −20%" }}
+      />,
+    );
+
+    const winterHref = html.indexOf('href="/pl/collections/winter"');
+    const winterEnd = html.indexOf("</li>", winterHref);
+    const winterTile = html.slice(winterHref, winterEnd);
+
+    const bridalHref = html.indexOf('href="/pl/collections/bridal"');
+    const bridalEnd = html.indexOf("</li>", bridalHref);
+    const bridalTile = html.slice(bridalHref, bridalEnd);
+
+    expect(winterTile).toContain("Limitowana");
+    expect(winterTile).toContain("do −20%");
+    expect(winterTile).toContain("bg-primary");
+    expect(winterTile).toContain("text-primary-foreground");
+    expect(bridalTile).not.toContain("do −20%");
+    expect(bridalTile).not.toContain("bg-primary");
+  });
 });
