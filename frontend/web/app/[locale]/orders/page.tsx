@@ -5,6 +5,9 @@ import { OrdersView } from "@/components/orders/orders-view";
 import { routing } from "@/i18n/routing";
 import { parsePageNumber } from "@/lib/catalog-pagination";
 
+// Numer strony czytamy z searchParams w ciele strony, więc nie ma statycznej powłoki (jak w listach katalogu).
+export const instant = false;
+
 /**
  * Strona zamówień klienta web (#552, spec `docs/design/552.md`).
  *
