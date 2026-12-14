@@ -59,6 +59,7 @@ const MAX_FAVORITE_PAGES = 50;
  * Args:
  *     currency: Opcjonalna waluta katalogu.
  *     signal: Sygnał przerwania żądania.
+ *     fetchPage: Funkcja pobierająca stronę (domyślnie `favoritesList` z Orvala).
  *
  * Returns:
  *     Odpowiedź `favoritesListResponse` z połączoną listą `results`.
@@ -66,9 +67,10 @@ const MAX_FAVORITE_PAGES = 50;
 export async function fetchAllFavorites(
   currency?: FavoritesCurrency,
   signal?: AbortSignal,
+  fetchPage: typeof favoritesList = favoritesList,
 ): Promise<favoritesListResponse> {
   const baseParams = currency ? { currency } : {};
-  const firstPage = await favoritesList({ ...baseParams, page: 1 }, { signal });
+  const firstPage = await fetchPage({ ...baseParams, page: 1 }, { signal });
 
   if (!firstPage.data.next) {
     return firstPage;
@@ -79,7 +81,7 @@ export async function fetchAllFavorites(
   let hasNext = Boolean(firstPage.data.next);
 
   while (hasNext && page <= MAX_FAVORITE_PAGES) {
-    const nextPage = await favoritesList({ ...baseParams, page }, { signal });
+    const nextPage = await fetchPage({ ...baseParams, page }, { signal });
     allResults.push(...nextPage.data.results);
     hasNext = Boolean(nextPage.data.next);
     page += 1;
@@ -103,6 +105,7 @@ export async function fetchAllFavorites(
  *     slugs: Lista slugów zapisanych przez gościa.
  *     currency: Opcjonalna waluta katalogu.
  *     signal: Sygnał przerwania żądania.
+ *     fetchProducts: Funkcja pobierająca produkty (domyślnie `productsList` z Orvala).
  *
  * Returns:
  *     Posortowana lista produktów.
@@ -111,6 +114,7 @@ export async function fetchGuestFavoriteProducts(
   slugs: readonly string[],
   currency?: FavoritesCurrency,
   signal?: AbortSignal,
+  fetchProducts: typeof productsList = productsList,
 ): Promise<ProductList[]> {
   const chunks = chunkSlugs(slugs);
   if (chunks.length === 0) {
@@ -119,7 +123,7 @@ export async function fetchGuestFavoriteProducts(
 
   const responses = await Promise.all(
     chunks.map((chunk) =>
-      productsList(
+      fetchProducts(
         {
           slug: chunk.join(","),
           currency,
@@ -132,6 +136,43 @@ export async function fetchGuestFavoriteProducts(
 
   const products = responses.flatMap((response) => response.data.results);
   return sortProductsBySlugOrder(products, slugs);
+}
+
+/**
+ * Dodaje wariant do koszyka przez `POST /cart/items/` z obsługą `cartToken` gościa.
+ *
+ * Args:
+ *     variantId: Identyfikator wybranego wariantu.
+ *     options: Stan logowania, magazyn tokena gościa i opcjonalny transport.
+ *
+ * Returns:
+ *     Odpowiedź utworzenia pozycji koszyka.
+ */
+export async function addFavoriteToCartItem(
+  variantId: string,
+  {
+    isAuthenticated = false,
+    guestStorage,
+    createCartItem = cartItemsCreate,
+  }: UseAddFavoriteToCartParams & {
+    createCartItem?: typeof cartItemsCreate;
+  } = {},
+): Promise<cartItemsCreateResponse> {
+  const token = isAuthenticated ? null : readGuestCartToken(guestStorage);
+  const requestOptions = token
+    ? { headers: { "X-Cart-Token": token } }
+    : undefined;
+
+  const response = await createCartItem(
+    { variant: variantId, quantity: 1 },
+    requestOptions,
+  );
+
+  if (!isAuthenticated && response.data.cartToken) {
+    writeGuestCartToken(response.data.cartToken, guestStorage);
+  }
+
+  return response;
 }
 
 /**
@@ -372,23 +413,8 @@ export function useAddFavoriteToCart({
 }: UseAddFavoriteToCartParams = {}) {
   const mutation = useMutation<cartItemsCreateResponse, unknown, string>({
     mutationKey: getCartItemsCreateMutationKey(),
-    mutationFn: async (variantId: string) => {
-      const token = isAuthenticated ? null : readGuestCartToken(guestStorage);
-      const requestOptions = token
-        ? { headers: { "X-Cart-Token": token } }
-        : undefined;
-
-      const response = await cartItemsCreate(
-        { variant: variantId, quantity: 1 },
-        requestOptions,
-      );
-
-      if (!isAuthenticated && response.data.cartToken) {
-        writeGuestCartToken(response.data.cartToken, guestStorage);
-      }
-
-      return response;
-    },
+    mutationFn: (variantId: string) =>
+      addFavoriteToCartItem(variantId, { isAuthenticated, guestStorage }),
   });
 
   const addToCart = useCallback(

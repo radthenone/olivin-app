@@ -23,6 +23,7 @@ export {
 export type { FavoriteCardItem, FavoriteCartAction } from "./favorites-helpers";
 
 export {
+  addFavoriteToCartItem,
   fetchAllFavorites,
   fetchGuestFavoriteProducts,
   useAddFavoriteToCart,
