@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
+import { ApiError } from "@olivin/api";
 import type {
   Order,
   OrderStatusEnum,
@@ -18,6 +19,7 @@ let mockOrdersState: {
   data?: PaginatedOrderList;
   isPending: boolean;
   isError: boolean;
+  error?: unknown;
   refetch: () => Promise<unknown>;
 } = {
   data: undefined,
@@ -36,7 +38,7 @@ mock.module("@olivin/features/orders", () => ({
   useOrdersPage: () => mockOrdersState,
 }));
 
-const { OrdersView } = await import("./orders-view");
+const { OrdersView, isPageOutOfRange } = await import("./orders-view");
 const { renderShell } = await import("../shell/test-utils");
 
 function makeOrder(
@@ -79,6 +81,15 @@ function makePage(
   next: string | null = null,
 ): PaginatedOrderList {
   return { count, next, previous: null, results };
+}
+
+function makeApiError(status: number): ApiError {
+  return new ApiError({
+    status,
+    data: null,
+    headers: new Headers(),
+    config: { url: "/orders/" },
+  });
 }
 
 describe("OrdersView", () => {
@@ -163,5 +174,39 @@ describe("OrdersView", () => {
     const singlePage = renderShell(<OrdersView page={1} />, "en");
 
     expect(singlePage).not.toContain("page=2");
+  });
+
+  test("redirects to the first page instead of an error when the page is past the last one", () => {
+    mockOrdersState.isError = true;
+    mockOrdersState.error = makeApiError(404);
+
+    let thrown: unknown;
+    try {
+      renderShell(<OrdersView page={7} />, "pl");
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(thrown).toMatchObject({
+      digest: expect.stringContaining("/pl/orders"),
+    });
+  });
+});
+
+describe("isPageOutOfRange", () => {
+  test("is true for a 404 on a page after the first one", () => {
+    expect(isPageOutOfRange(makeApiError(404), 3)).toBe(true);
+  });
+
+  test("is false for a 404 on the first page, which is a real failure", () => {
+    expect(isPageOutOfRange(makeApiError(404), 1)).toBe(false);
+  });
+
+  test("is false for other HTTP errors on a later page", () => {
+    expect(isPageOutOfRange(makeApiError(500), 3)).toBe(false);
+  });
+
+  test("is false for errors that are not API errors", () => {
+    expect(isPageOutOfRange(new Error("network down"), 3)).toBe(false);
   });
 });

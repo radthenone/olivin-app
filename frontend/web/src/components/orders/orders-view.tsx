@@ -2,10 +2,11 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@olivin/i18n";
+import { ApiError } from "@olivin/api";
 import type { Order } from "@olivin/api/generated/apps/schemas";
 import { useSession } from "@olivin/features/auth";
 import {
@@ -77,6 +78,21 @@ function OrderRow({ order, locale }: { order: Order; locale: Locale }) {
   );
 }
 
+/**
+ * Czy błąd listy oznacza numer strony poza zakresem. DRF zwraca 404 dla `page`
+ * większego niż liczba stron; 404 na pierwszej stronie zostaje zwykłym błędem.
+ *
+ * Args:
+ *     error: Błąd z zapytania o listę zamówień.
+ *     page: Numer strony z adresu.
+ *
+ * Returns:
+ *     True, gdy należy przekierować na pierwszą stronę.
+ */
+export function isPageOutOfRange(error: unknown, page: number): boolean {
+  return page > 1 && error instanceof ApiError && error.response.status === 404;
+}
+
 /** Przekierowuje gościa na logowanie; po odczytaniu sesji, bez zapytania o zamówienia. */
 function OrdersAuthRedirect({ locale }: { locale: Locale }) {
   const router = useRouter();
@@ -92,7 +108,8 @@ function OrdersAuthRedirect({ locale }: { locale: Locale }) {
  * Widok listy zamówień web (#552, spec `docs/design/552.md`).
  *
  * Lista pochodzi z `GET /orders/` dla zalogowanego klienta. Gość trafia na
- * logowanie. Numer strony z `?page=` przychodzi jako prop z route'u.
+ * logowanie, a numer strony poza zakresem na pierwszą. Numer strony z `?page=`
+ * przychodzi jako prop z route'u.
  *
  * Args:
  *     page: Numer strony od 1.
@@ -104,6 +121,9 @@ export function OrdersView({ page }: { page: number }) {
   const isSessionReady = !isChecking;
 
   const query = useOrdersPage({ page, isAuthenticated, isSessionReady });
+  if (isPageOutOfRange(query.error, page)) {
+    redirect(`/${locale}/orders`);
+  }
   const orders = query.data?.results ?? [];
   const totalPages = calculateTotalPages(
     query.data?.count ?? 0,

@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
+import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import type {
   Order,
   OrderStatusEnum,
 } from "@olivin/api/generated/apps/schemas";
+import { roles } from "@olivin/tokens";
 import { AppIntlProvider } from "@core/i18n";
 
 const actualOrders = await import("@olivin/features/orders");
@@ -25,6 +27,9 @@ let mockOrdersState: {
   fetchNextPage: () => {},
   refetch: () => {},
 };
+
+let routerCalls: string[] = [];
+let canGoBack = true;
 
 mock.module("@olivin/features/orders", () => ({
   ...actualOrders,
@@ -49,8 +54,10 @@ mock.module("@expo/vector-icons/Ionicons", () => ({
 
 mock.module("expo-router", () => ({
   useRouter: () => ({
-    push: () => {},
-    back: () => {},
+    push: (href: string) => routerCalls.push(`push:${href}`),
+    back: () => routerCalls.push("back"),
+    replace: (href: string) => routerCalls.push(`replace:${href}`),
+    canGoBack: () => canGoBack,
   }),
 }));
 
@@ -79,6 +86,17 @@ function makeOrder(
   } as unknown as Order;
 }
 
+/**
+ * Lista zwrócona przez ekran bez renderu. NativeWind nie zostawia klas w HTML
+ * z renderToString, więc klasy i propsy sprawdzamy na elemencie.
+ */
+function renderedList(): ReactElement<Record<string, unknown>> {
+  const screen = OrdersScreen() as ReactElement<{
+    children: ReactElement<Record<string, unknown>>;
+  }>;
+  return screen.props.children;
+}
+
 describe("OrdersScreen", () => {
   beforeEach(() => {
     mockOrdersState = {
@@ -90,6 +108,8 @@ describe("OrdersScreen", () => {
       fetchNextPage: () => {},
       refetch: () => {},
     };
+    routerCalls = [];
+    canGoBack = true;
   });
 
   test("renders header and empty state in Polish", () => {
@@ -157,5 +177,43 @@ describe("OrdersScreen", () => {
     expect(html).toContain("Wysłane");
     expect(html).toContain("1 produkt");
     expect(html).toContain("Szczegóły");
+  });
+
+  test("sets list padding with a NativeWind class instead of an inline style", () => {
+    const list = renderedList();
+
+    expect(list.props.contentContainerClassName).toBe("p-5");
+    expect(list.props.contentContainerStyle).toBeUndefined();
+  });
+
+  test("colors the list footer spinner with the active theme highlight role", () => {
+    mockOrdersState.isFetchingNextPage = true;
+
+    const footer = renderedList().props.ListFooterComponent as ReactElement<{
+      children: ReactElement<{ color: string }>;
+    }>;
+
+    expect(footer.props.children.props.color).toBe(roles.dark.highlight);
+  });
+
+  test("continue shopping goes back when the stack has history", () => {
+    const empty = renderedList().props.ListEmptyComponent as ReactElement<{
+      onContinueShopping: () => void;
+    }>;
+
+    empty.props.onContinueShopping();
+
+    expect(routerCalls).toEqual(["back"]);
+  });
+
+  test("continue shopping opens the catalog when there is no history", () => {
+    canGoBack = false;
+    const empty = renderedList().props.ListEmptyComponent as ReactElement<{
+      onContinueShopping: () => void;
+    }>;
+
+    empty.props.onContinueShopping();
+
+    expect(routerCalls).toEqual(["replace:/products"]);
   });
 });

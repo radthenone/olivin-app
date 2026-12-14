@@ -1,4 +1,3 @@
-import { useCallback } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -11,7 +10,6 @@ import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import type { Order } from "@olivin/api/generated/apps/schemas";
 import { useOrdersInfinite } from "@olivin/features/orders";
-import { colors } from "@olivin/tokens";
 import { useAuthContext } from "@core/auth/auth.provider";
 import { routes } from "@core/navigation/routes";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
@@ -82,6 +80,33 @@ function OrdersEmptyState({
   );
 }
 
+/** Nagłówek listy: nazwa sekcji i powrót. Przewija się razem z listą. */
+function OrdersHeader({ onBack }: { onBack: () => void }) {
+  const t = useTranslations("orders");
+  const roles = useThemeRoles();
+
+  return (
+    <View className="mb-5 flex-row items-start justify-between gap-4">
+      <View className="flex-1 gap-1">
+        <Text className="text-xs uppercase tracking-widest text-muted-foreground">
+          {t("eyebrow")}
+        </Text>
+        <Text className="font-display text-3xl italic text-foreground">
+          {t("title")}
+        </Text>
+      </View>
+      <Pressable
+        accessibilityLabel={t("back")}
+        accessibilityRole="button"
+        className="h-11 w-11 items-center justify-center rounded-md border border-border"
+        onPress={onBack}
+      >
+        <Ionicons color={roles.foreground} name="close" size={20} />
+      </Pressable>
+    </View>
+  );
+}
+
 /**
  * Lista zamówień klienta na mobile (#552, spec `docs/design/552.md`).
  *
@@ -90,7 +115,6 @@ function OrdersEmptyState({
  * `ListEmptyComponent`, a kolejne strony dociąga `onEndReached`.
  */
 export function OrdersScreen() {
-  const t = useTranslations("orders");
   const router = useRouter();
   const roles = useThemeRoles();
   const { isAuthenticated, isChecking } = useAuthContext();
@@ -106,16 +130,24 @@ export function OrdersScreen() {
 
   const orders: Order[] = data?.pages.flatMap((page) => page.results) ?? [];
 
-  const handleEndReached = useCallback(() => {
+  const handleEndReached = () => {
     if (hasNextPage && !isFetchingNextPage) {
       void fetchNextPage();
     }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  };
+
+  const handleContinueShopping = () => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace(routes.products);
+  };
 
   return (
     <View className="flex-1 bg-background">
       <FlatList
-        contentContainerStyle={{ padding: 20 }}
+        contentContainerClassName="p-5"
         data={orders}
         keyExtractor={(order) => order.id}
         renderItem={({ item }) => (
@@ -129,38 +161,19 @@ export function OrdersScreen() {
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={
-          <View className="mb-5 flex-row items-start justify-between gap-4">
-            <View className="flex-1 gap-1">
-              <Text className="text-xs uppercase tracking-widest text-muted-foreground">
-                {t("eyebrow")}
-              </Text>
-              <Text className="font-display text-3xl italic text-foreground">
-                {t("title")}
-              </Text>
-            </View>
-            <Pressable
-              accessibilityLabel={t("back")}
-              accessibilityRole="button"
-              className="h-11 w-11 items-center justify-center rounded-md border border-border"
-              onPress={() => router.back()}
-            >
-              <Ionicons color={roles.foreground} name="close" size={20} />
-            </Pressable>
-          </View>
-        }
+        ListHeaderComponent={<OrdersHeader onBack={() => router.back()} />}
         ListEmptyComponent={
           <OrdersEmptyState
             isError={isError}
             isLoading={isPending}
-            onContinueShopping={() => router.push(routes.products)}
+            onContinueShopping={handleContinueShopping}
             onRetry={() => void refetch()}
           />
         }
         ListFooterComponent={
           isFetchingNextPage ? (
             <View className="py-4">
-              <ActivityIndicator color={colors.brand[600]} />
+              <ActivityIndicator color={roles.highlight} />
             </View>
           ) : null
         }
