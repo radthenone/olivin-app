@@ -18,5 +18,6 @@
   "switchLanguage": {
     "pl": "Change language to Polish",
     "en": "Change language to English"
-  }
+  },
+  "favorites": "Favourites"
 }

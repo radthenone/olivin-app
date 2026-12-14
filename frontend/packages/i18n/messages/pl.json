@@ -316,5 +316,22 @@
     },
     "saveError": "Nie udało się zapisać kraju dostawy w profilu.",
     "close": "Zamknij"
+  },
+  "favorites": {
+    "eyebrow": "Ulubione",
+    "title": "Zapisane dla Ciebie",
+    "remove": "Usuń z ulubionych",
+    "removeError": "Nie udało się usunąć produktu z ulubionych. Spróbuj ponownie.",
+    "addToCart": "Do koszyka",
+    "addedToCart": "Dodano do koszyka",
+    "addToCartError": "Nie udało się dodać produktu do koszyka.",
+    "unavailable": "Niedostępny",
+    "empty": "Nie masz jeszcze ulubionych",
+    "continueShopping": "Kontynuuj zakupy",
+    "loadError": "Nie udało się wczytać ulubionych.",
+    "retry": "Spróbuj ponownie",
+    "guestPrompt": "{signIn}, żeby zachować ulubione na wszystkich urządzeniach.",
+    "guestSignIn": "Zaloguj się",
+    "back": "Wróć"
   }
 }

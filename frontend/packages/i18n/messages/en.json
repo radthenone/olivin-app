@@ -316,5 +316,22 @@
     },
     "saveError": "Failed to save delivery country to profile.",
     "close": "Close"
+  },
+  "favorites": {
+    "eyebrow": "Favourites",
+    "title": "Saved for you",
+    "remove": "Remove from favourites",
+    "removeError": "Could not remove the product from favourites. Please try again.",
+    "addToCart": "Add to cart",
+    "addedToCart": "Added to cart",
+    "addToCartError": "Could not add the product to cart.",
+    "unavailable": "Unavailable",
+    "empty": "No favourites yet",
+    "continueShopping": "Continue shopping",
+    "loadError": "Could not load favourites.",
+    "retry": "Try again",
+    "guestPrompt": "{signIn} to keep your favourites on all devices.",
+    "guestSignIn": "Sign in",
+    "back": "Back"
   }
 }
