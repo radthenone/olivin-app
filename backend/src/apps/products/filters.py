@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import django_filters
 from django.db.models import QuerySet
+from rest_framework import serializers
 
 from apps.categories.models import Category
 from apps.products.models import (
@@ -16,6 +17,7 @@ from apps.products.models import (
 from apps.products.search import search
 
 MIN_PRICE = "min_price"
+SLUG_FILTER_MAX_LENGTH = 500
 
 
 class ProductFilterSet(django_filters.FilterSet):
@@ -81,6 +83,10 @@ class ProductFilterSet(django_filters.FilterSet):
         distinct=True,
         label="Slug kolekcji marketingowej",
     )
+    slug = django_filters.CharFilter(
+        method="filter_slug",
+        label="Lista slugów produktów rozdzielona przecinkami (maks. 500)",
+    )
     search = django_filters.CharFilter(
         method="filter_search",
         label="Fraza szukana w nazwie i opisie",
@@ -94,6 +100,23 @@ class ProductFilterSet(django_filters.FilterSet):
         self, queryset: QuerySet[Product], name: str, value: str
     ) -> QuerySet[Product]:
         return queryset.filter(category_id__in=Category.subtree_ids(value))
+
+    def filter_slug(
+        self, queryset: QuerySet[Product], name: str, value: str
+    ) -> QuerySet[Product]:
+        slugs = [item.strip() for item in value.split(",") if item.strip()]
+        if len(slugs) > SLUG_FILTER_MAX_LENGTH:
+            raise serializers.ValidationError(
+                {
+                    "slug": (
+                        f"Lista slugów może zawierać maksymalnie "
+                        f"{SLUG_FILTER_MAX_LENGTH} pozycji."
+                    )
+                }
+            )
+        if not slugs:
+            return queryset.none()
+        return queryset.filter(slug__in=set(slugs))
 
     def filter_search(
         self, queryset: QuerySet[Product], name: str, value: str
