@@ -169,6 +169,24 @@ class ProductVariantSerializer(serializers.ModelSerializer):
         return list(ProductImageSerializer(ready, many=True, context=self.context).data)
 
 
+def cheapest_variant_data(product: Product, context: dict) -> dict | None:
+    """Najtańszy wariant z już wczytanej listy — bez zapytania na produkt.
+
+    Widok wstawia warianty posortowane po cenie skutecznej, więc pierwszy
+    z nich jest najtańszy. Produkt bez wariantów nie jest błędem: do czasu
+    dodania pierwszego wariantu nie ma czego wycenić.
+    """
+    variants = list(product.variants.all())  # type: ignore[missing-attribute]
+    if not variants:
+        return None
+    return ProductVariantSerializer(variants[0], context=context).data
+
+
+def variant_count_for(product: Product) -> int:
+    """Liczba wariantów do kupienia z już wczytanej listy."""
+    return len(product.variants.all())  # type: ignore[missing-attribute]
+
+
 class ProductListSerializer(serializers.ModelSerializer):
     """Produkt na liście — reprezentuje go najtańszy wariant (`CONTEXT.md`)."""
 
@@ -189,6 +207,9 @@ class ProductListSerializer(serializers.ModelSerializer):
         help_text="Cena grawerunku brutto; pusta, gdy produktu nie da się grawerować.",
     )
     cheapest_variant = serializers.SerializerMethodField()
+    variant_count = serializers.SerializerMethodField(
+        help_text="Liczba wariantów produktu dostępnych do kupienia."
+    )
     average_rating = serializers.SerializerMethodField(
         help_text="Średnia ocen opublikowanych opinii; pusta, gdy produkt nie ma żadnej."
     )
@@ -210,6 +231,7 @@ class ProductListSerializer(serializers.ModelSerializer):
             "is_engravable",
             "engraving_price",
             "cheapest_variant",
+            "variant_count",
             "average_rating",
             "is_favorite",
         ]
@@ -222,16 +244,11 @@ class ProductListSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(ProductVariantSerializer(allow_null=True))
     def get_cheapest_variant(self, obj: Product) -> dict | None:
-        """Najtańszy wariant z już wczytanej listy — bez zapytania na produkt.
+        return cheapest_variant_data(obj, self.context)
 
-        Widok wstawia warianty posortowane po cenie skutecznej, więc pierwszy
-        z nich jest najtańszy. Produkt bez wariantów nie jest błędem: do czasu
-        dodania pierwszego wariantu nie ma czego wycenić.
-        """
-        variants = list(obj.variants.all())  # type: ignore[missing-attribute]
-        if not variants:
-            return None
-        return ProductVariantSerializer(variants[0], context=self.context).data
+    @extend_schema_field(serializers.IntegerField())
+    def get_variant_count(self, obj: Product) -> int:
+        return variant_count_for(obj)
 
     @extend_schema_field(serializers.FloatField(allow_null=True))
     def get_average_rating(self, obj: Product) -> float | None:
