@@ -27,7 +27,7 @@
 - verified-mobile (spec 558): `VerifyEmailScreen` ma tylko formularz kodu, bez stanu potwierdzenia. Issue: #558 (OPEN).
 - collections-mobile, collprod-mobile, nf-cat-mobile, nf-coll-mobile (spec 583): brak ekranów kolekcji i not-found na mobile. Issue: #583 (OPEN); drzewo kategorii: #365.
 - start-mobile, shell-mobile (spec 498, 495): brak arkuszy menu i konta (`sheet` w `frontend/mobile` bez trafień). Issue: #498 (OPEN). Uwaga: #495 zamknięty, a spec 495 przypisuje wdrożenie mobile osobnemu issue.
-- Cover (DS, `project/components/Cover`, tylko `preview.html`): brak w kodzie i w `meta.components`. Issue: brak. Akcja: decyzja grill, czy to komponent DS, czy hero domenowy (`components/home/hero.tsx`).
+- Cover (DS, `project/components/Cover`, tylko `preview.html`): brak w kodzie i w `meta.components`. Decyzja (2026-12-14): to okładka DS (`@dsCard`), nie komponent UI ani kopia hero. Bez issue i bez kodu; wpis do indeksu DS robi użytkownik w CD.
 - Przycisk Apple (login/social, web i mobile): brak w kodzie i na kanwie (notatka „Apple wraca razem z #205”). Issue: #205 (OPEN, future-idea). Zgodne, bez akcji.
 
 ## Konflikty
@@ -44,7 +44,7 @@
 - Tylko w DS: brak (17 z 17 assetów DS ma wpis w `assets`).
 - Tylko w repo: brak (wszystkie pliki w `frontend/web/public/brand/`, `frontend/mobile/assets/brand/` i `frontend/web/app/icon.svg` są zmapowane).
 - Różny sha256: brak (17 z 17 równych). Indeks DS nie ma `source_sha256`, więc porównano `sha256`; dla SVG też zgodne.
-- Tylko na planszy: kanwa `6b801002f418ef075465ef5a89680a19` (webp, 45304 B, sha256 `276d2b8c…`). Brak trafienia w DS i w repo. Brak odwołania na `Main.dc.html` i `Mobile.dc.html` (sierota na kanwie). Treść: wczesny wariant logo „Olivin” (srebrny pierścień z oliwinowym kamieniem jako „O”). Akcja: decyzja, czy usunąć z kanwy, czy przenieść do DS.
+- Tylko na planszy: kanwa `6b801002f418ef075465ef5a89680a19` (webp, 45304 B, sha256 `276d2b8c…`). Brak trafienia w DS i w repo. Brak odwołania na `Main.dc.html` i `Mobile.dc.html` (sierota na kanwie). Treść: wczesny wariant logo „Olivin” (srebrny pierścień z oliwinowym kamieniem jako „O”). Decyzja (2026-12-14): nieużywany wczesny wariant logo, bez akcji.
 - Plansza `Main.dc.html` (hero) wskazuje `/_blob/099231ae…`, sha256 `149368f5…` = `hero-wide-1856.webp` (bajt w bajt). Trafienie po sha256, więc nie „Tylko na planszy”. Bez akcji.
 
 ## Stany ekranów
@@ -116,16 +116,16 @@ Podsumowanie: 51 ekranów. implemented 12, spec 10, draft 29.
 1. ~~Ikony koszyka i zamówień oraz licznik na planszy: ukryć do #550/#552, czy zmienić spec 495?~~ Rozstrzygnięte: zmiana spec 495 (#601).
 2. ~~„O nas” i „Kontakt” w nawigacji: zostają (#584/#585) i spec 495 do aktualizacji?~~ Rozstrzygnięte: zostają, spec 495 do aktualizacji (#601).
 3. Lista katalogu web: osobny widok, czy wystarczy `cat`?
-4. Cover: komponent DS, czy hero domenowy?
-5. Asset `6b801002…` (nieużywany wariant logo): usunąć z kanwy czy przenieść do DS?
+4. ~~Cover: komponent DS, czy hero domenowy?~~ Rozstrzygnięte: okładka DS, bez kodu.
+5. ~~Asset `6b801002…` (nieużywany wariant logo): usunąć z kanwy czy przenieść do DS?~~ Rozstrzygnięte: bez akcji.
 
 ## Poprawki w Claude Design przed `/kit-ai:design-link`
 
 1. Main: usunąć licznik „2” przy koszyku. Ikony koszyka i zamówień ukryć do #550/#552 (albo po pytaniu 1).
 2. Main: dodać widoki `complete` (web) i `collprod` (web). Lista katalogu według pytania 3.
 3. Mobile: widok listy katalogu przed #365.
-4. DS: dodać `Cover` do indeksu albo usunąć z DS. Zapisać DS na stronie (ostrzeżenie wyżej).
-5. Kanwa: `6b801002…` nieużywany na planszach; los po decyzji z pytania 5.
+4. DS: dopisać `Cover` do indeksu jako okładkę DS (użytkownik w CD). Zapisać DS na stronie (ostrzeżenie wyżej).
+5. Kanwa: `6b801002…` nieużywany na planszach; bez akcji.
 6. Poza CD (repo): aktualizacja spec 495 (ulubione, koszyk, zamówienia, „O nas”/„Kontakt”) przez `design-spec`, issue #601.
 
 Pominięte: status-web (techniczny). Stan ekranu błędu produktu zostaje do decyzji.
