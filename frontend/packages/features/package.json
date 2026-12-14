@@ -10,7 +10,8 @@
     "./auth": "./src/auth/index.ts",
     "./catalog": "./src/catalog/index.ts",
     "./catalog/server": "./src/catalog/server.ts",
-    "./favorites": "./src/favorites/index.ts"
+    "./favorites": "./src/favorites/index.ts",
+    "./orders": "./src/orders/index.ts"
   },
   "prettier": "@olivin/config/prettier/index.json",
   "scripts": {

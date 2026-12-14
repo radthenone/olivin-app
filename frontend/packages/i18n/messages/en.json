@@ -3,6 +3,7 @@
     "title": "Olivin",
     "description": "A jewellery store. The catalogue, cart and checkout will arrive in later steps.",
     "catalogLink": "Catalog",
+    "ordersLink": "Orders",
     "hero": {
       "slogan": "The glow of olivine. <br></br>Forever yours.",
       "cta": "View the collection",
@@ -318,6 +319,29 @@
     },
     "saveError": "Failed to save delivery country to profile.",
     "close": "Close"
+  },
+  "orders": {
+    "eyebrow": "Account",
+    "title": "Your orders",
+    "orderNumber": "Order {number}",
+    "pieces": "{count, plural, one {# item} other {# items}}",
+    "details": "Details",
+    "empty": "No orders yet",
+    "continueShopping": "Continue shopping",
+    "loadError": "Could not load orders.",
+    "retry": "Try again",
+    "loading": "Loading orders",
+    "back": "Back",
+    "status": {
+      "pending": "Awaiting payment",
+      "paid": "Paid",
+      "in_production": "In production",
+      "packed": "Packed",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "returned": "Returned"
+    }
   },
   "favorites": {
     "eyebrow": "Favourites",

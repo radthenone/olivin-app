@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { AccountMenu } from "./account-menu";
 import { FavoritesLink } from "./favorites-link";
+import { OrdersLink } from "./orders-link";
 import { CloseIcon, MenuIcon } from "./icons";
 import { ICON_BUTTON_CLASS } from "./icon-button";
 import { LanguageSwitch } from "./language-switch";
@@ -129,6 +130,7 @@ function SidePanel({ categories, countrySwitch }: ShellSlots) {
             {countrySwitch}
             <div className="flex items-center gap-2">
               <AccountMenu />
+              <OrdersLink />
               <FavoritesLink />
               <ThemeToggle />
               <div className="ml-auto">
@@ -156,6 +158,7 @@ function SidePanel({ categories, countrySwitch }: ShellSlots) {
           <HomeMark />
           <div className="mt-auto flex flex-col items-center gap-2 pb-6">
             <AccountMenu />
+            <OrdersLink />
             <FavoritesLink />
             <ThemeToggle />
             <LanguageSwitch variant="compact" />
@@ -235,6 +238,7 @@ function MobileBar({ categories, countrySwitch }: ShellSlots) {
           <div className="flex flex-col gap-3 px-7 pb-6">
             {countrySwitch}
             <div className="flex items-center gap-2">
+              <OrdersLink />
               <FavoritesLink />
               <ThemeToggle />
               <div className="ml-auto">

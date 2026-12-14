@@ -33,6 +33,9 @@ export default function HomeRoute() {
         <Button onPress={() => router.push(routes.favorites)} variant="outline">
           {tFav("eyebrow")}
         </Button>
+        <Button onPress={() => router.push(routes.orders)} variant="outline">
+          {t("ordersLink")}
+        </Button>
         <Button
           onPress={() => router.push("/account-settings")}
           variant="outline"
