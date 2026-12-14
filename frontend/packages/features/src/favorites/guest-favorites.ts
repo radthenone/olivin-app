@@ -1,6 +1,9 @@
 /** Klucz w `localStorage` dla listy ulubionych gościa (#356, #551). */
 export const GUEST_FAVORITES_STORAGE_KEY = "olivin_guest_favorites";
 
+/** Klucz w `localStorage` dla tokena koszyka gościa (#551). */
+export const GUEST_CART_TOKEN_STORAGE_KEY = "olivin_cart_token";
+
 /** Maksymalna liczba slugów obsługiwana przez filtr `?slug=` API produktów (#565). */
 export const MAX_GUEST_FAVORITES_SLUGS = 500;
 
@@ -58,7 +61,9 @@ function getDefaultStorage(): GuestFavoritesStorage | null {
  * Returns:
  *     Znormalizowana tablica unikalnych slugów.
  */
-export function normalizeGuestFavoriteSlugs(slugs: readonly unknown[]): string[] {
+export function normalizeGuestFavoriteSlugs(
+  slugs: readonly unknown[],
+): string[] {
   const result: string[] = [];
   const seen = new Set<string>();
 
@@ -159,4 +164,55 @@ export function removeGuestFavoriteSlug(
   const current = readGuestFavoriteSlugs(storage);
   const next = current.filter((item) => item !== slug);
   return writeGuestFavoriteSlugs(next, storage);
+}
+
+/**
+ * Odczytuje zapisany token koszyka gościa (`X-Cart-Token`).
+ *
+ * Args:
+ *     storage: Opcjonalny magazyn (domyślnie `window.localStorage`).
+ *
+ * Returns:
+ *     Token koszyka albo `null`, gdy go brak.
+ */
+export function readGuestCartToken(
+  storage: GuestFavoritesStorage | null = getDefaultStorage(),
+): string | null {
+  if (!storage) {
+    return null;
+  }
+
+  try {
+    const token = storage.getItem(GUEST_CART_TOKEN_STORAGE_KEY);
+    return token && token.trim().length > 0 ? token.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Zapisuje token koszyka gościa zwrócony przez `POST /cart/items/`.
+ *
+ * Args:
+ *     token: Token koszyka z odpowiedzi API.
+ *     storage: Opcjonalny magazyn (domyślnie `window.localStorage`).
+ */
+export function writeGuestCartToken(
+  token: string,
+  storage: GuestFavoritesStorage | null = getDefaultStorage(),
+): void {
+  if (!storage) {
+    return;
+  }
+
+  const trimmed = token.trim();
+  if (!trimmed) {
+    return;
+  }
+
+  try {
+    storage.setItem(GUEST_CART_TOKEN_STORAGE_KEY, trimmed);
+  } catch {
+    // Brak możliwości zapisu nie powinien przerywać dodania do koszyka.
+  }
 }

@@ -8,7 +8,7 @@ const actualFavorites = await import("@olivin/features/favorites");
 let mockSession = {
   isAuthenticated: true,
   isChecking: false,
-  user: { display: "Anna" },
+  user: { display: "Anna" } as { display: string } | null,
 };
 
 let mockFavoritesState: {
@@ -23,6 +23,8 @@ let mockFavoritesState: {
   refetch: async () => {},
 };
 
+let mockRemoveErrorSlug: string | null = null;
+
 mock.module("@olivin/features/auth", () => ({
   ...actualAuth,
   useSession: () => mockSession,
@@ -34,7 +36,7 @@ mock.module("@olivin/features/favorites", () => ({
   useRemoveFavorite: () => ({
     removeFavorite: async () => {},
     isPending: false,
-    removeErrorSlug: null,
+    removeErrorSlug: mockRemoveErrorSlug,
     clearError: () => {},
   }),
   useAddFavoriteToCart: () => ({
@@ -95,6 +97,7 @@ describe("FavoritesView", () => {
       isError: false,
       refetch: async () => {},
     };
+    mockRemoveErrorSlug = null;
   });
 
   test("renders header and loading skeleton initially", () => {
@@ -115,6 +118,20 @@ describe("FavoritesView", () => {
     expect(html).toContain('href="/pl/products"');
   });
 
+  test("renders guest sign-in prompt when unauthenticated", () => {
+    mockSession = {
+      isAuthenticated: false,
+      isChecking: false,
+      user: null,
+    };
+
+    const html = renderShell(<FavoritesView />, "pl");
+
+    expect(html).toContain('href="/pl/login"');
+    expect(html).toContain("Zaloguj się");
+    expect(html).toContain("żeby zachować ulubione na wszystkich urządzeniach");
+  });
+
   test("renders error state with retry button", () => {
     mockFavoritesState.isError = true;
 
@@ -124,12 +141,13 @@ describe("FavoritesView", () => {
     expect(html).toContain("Try again");
   });
 
-  test("renders favorite cards with remove button and cart actions", () => {
+  test("renders favorite cards with remove button, cart actions and remove error", () => {
     mockFavoritesState.items = [
       makeItem("gold-ring", "Pierścionek ze złota", 1, true),
       makeItem("silver-necklace", "Naszyjnik srebrny", 3, true),
       makeItem("sold-out-earrings", "Kolczyki perłowe", 1, false),
     ];
+    mockRemoveErrorSlug = "gold-ring";
 
     const html = renderShell(<FavoritesView />, "pl");
 
@@ -140,5 +158,8 @@ describe("FavoritesView", () => {
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('href="/pl/products/silver-necklace"');
     expect(html).toContain("Do koszyka");
+    expect(html).toContain(
+      "Nie udało się usunąć produktu z ulubionych. Spróbuj ponownie.",
+    );
   });
 });

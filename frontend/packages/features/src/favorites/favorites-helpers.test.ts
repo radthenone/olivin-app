@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { ProductVariant } from "@olivin/api/generated/apps/schemas";
 
 import {
+  chunkSlugs,
   resolveFavoriteCartAction,
   sortProductsBySlugOrder,
   type FavoriteCardItem,
@@ -49,17 +50,29 @@ describe("favorites-helpers", () => {
     expect(sorted.map((item) => item.slug)).toEqual(["a", "c"]);
   });
 
+  test("chunks slugs into pages up to the given limit", () => {
+    expect(chunkSlugs([])).toEqual([]);
+    expect(chunkSlugs(["a", "b", "c", "d", "e"], 2)).toEqual([
+      ["a", "b"],
+      ["c", "d"],
+      ["e"],
+    ]);
+  });
+
   test("resolves cart action as add when there is one available variant", () => {
     expect(resolveFavoriteCartAction(makeItem("ring", 1, true))).toBe("add");
   });
 
-  test("resolves cart action as select_variant when there are multiple variants", () => {
+  test("resolves cart action as select_variant when there are multiple variants even if cheapest is sold out", () => {
     expect(resolveFavoriteCartAction(makeItem("ring", 3, true))).toBe(
+      "select_variant",
+    );
+    expect(resolveFavoriteCartAction(makeItem("ring", 3, false))).toBe(
       "select_variant",
     );
   });
 
-  test("resolves cart action as unavailable when variant is missing or out of stock", () => {
+  test("resolves cart action as unavailable when variant is missing or single variant is out of stock", () => {
     expect(resolveFavoriteCartAction(makeItem("ring", 0, false))).toBe(
       "unavailable",
     );

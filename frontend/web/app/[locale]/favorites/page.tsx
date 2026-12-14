@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 
-import { FavoritesView } from "@/components/favorites/favorites-view";
+import { FavoritesGridSkeleton } from "@/components/favorites/favorites-view";
+import { FavoritesViewLoader } from "@/components/favorites/favorites-view-loader";
 import { routing } from "@/i18n/routing";
 
 /**
@@ -22,7 +24,9 @@ export default async function FavoritesPage({
 
   return (
     <main className="flex w-full flex-col gap-5 p-5 sm:px-10 sm:py-7">
-      <FavoritesView />
+      <Suspense fallback={<FavoritesGridSkeleton />}>
+        <FavoritesViewLoader />
+      </Suspense>
     </main>
   );
 }

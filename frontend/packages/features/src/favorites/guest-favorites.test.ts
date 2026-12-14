@@ -4,8 +4,10 @@ import {
   MAX_GUEST_FAVORITES_SLUGS,
   createMemoryGuestFavoritesStorage,
   normalizeGuestFavoriteSlugs,
+  readGuestCartToken,
   readGuestFavoriteSlugs,
   removeGuestFavoriteSlug,
+  writeGuestCartToken,
   writeGuestFavoriteSlugs,
 } from "./guest-favorites";
 
@@ -57,5 +59,16 @@ describe("guest-favorites", () => {
     const updated = removeGuestFavoriteSlug("ring-gold", storage);
     expect(updated).toEqual(["necklace-silver"]);
     expect(readGuestFavoriteSlugs(storage)).toEqual(["necklace-silver"]);
+  });
+
+  test("reads and writes guest cart token", () => {
+    const storage = createMemoryGuestFavoritesStorage();
+    expect(readGuestCartToken(storage)).toBeNull();
+
+    writeGuestCartToken("  cart-token-123  ", storage);
+    expect(readGuestCartToken(storage)).toBe("cart-token-123");
+
+    writeGuestCartToken("   ", storage);
+    expect(readGuestCartToken(storage)).toBe("cart-token-123");
   });
 });

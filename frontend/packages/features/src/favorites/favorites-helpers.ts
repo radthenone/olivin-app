@@ -5,6 +5,9 @@ import type {
   ProductVariant,
 } from "@olivin/api/generated/apps/schemas";
 
+/** Maksymalny rozmiar strony narzucany przez API produktów (`max_page_size = 100`). */
+export const MAX_PRODUCTS_PAGE_SIZE = 100;
+
 /** Wspólny kształt karty ulubionego produktu (z `GET /favorites/` lub `GET /products/?slug=`). */
 export type FavoriteCardItem = Pick<
   FavoriteProduct | ProductList,
@@ -46,7 +49,36 @@ export function sortProductsBySlugOrder<T extends { slug: string }>(
 }
 
 /**
+ * Dzieli listę slugów na porcje o maksymalnym rozmiarze strony API.
+ *
+ * Args:
+ *     slugs: Lista slugów do podziału.
+ *     chunkSize: Maksymalna liczba slugów w jednej porcji (domyślnie 100).
+ *
+ * Returns:
+ *     Tablica porcji slugów.
+ */
+export function chunkSlugs(
+  slugs: readonly string[],
+  chunkSize = MAX_PRODUCTS_PAGE_SIZE,
+): string[][] {
+  if (slugs.length === 0) {
+    return [];
+  }
+
+  const size = Math.max(1, chunkSize);
+  const chunks: string[][] = [];
+  for (let i = 0; i < slugs.length; i += size) {
+    chunks.push(slugs.slice(i, i + size));
+  }
+  return chunks;
+}
+
+/**
  * Wyznacza zachowanie przycisku „Do koszyka” na karcie ulubionych (#551).
+ *
+ * Produkt z wieloma wariantami zawsze kieruje na stronę produktu, nawet gdy
+ * najtańszy wariant jest chwilowo wyprzedany — pozostałe warianty mogą być dostępne.
  *
  * Args:
  *     item: Karta produktu z liczbą wariantów i najtańszym wariantem.
@@ -58,12 +90,20 @@ export function sortProductsBySlugOrder<T extends { slug: string }>(
 export function resolveFavoriteCartAction(
   item: Pick<FavoriteCardItem, "cheapestVariant" | "variantCount">,
 ): FavoriteCartAction {
-  const variant = item.cheapestVariant;
-  if (!variant || item.variantCount <= 0 || !variant.isAvailable) {
+  if (item.variantCount <= 0) {
     return "unavailable";
   }
 
-  return item.variantCount === 1 ? "add" : "select_variant";
+  if (item.variantCount > 1) {
+    return "select_variant";
+  }
+
+  const variant = item.cheapestVariant;
+  if (!variant || !variant.isAvailable) {
+    return "unavailable";
+  }
+
+  return "add";
 }
 
 /**

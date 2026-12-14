@@ -40,6 +40,85 @@ function FavoritesSkeleton() {
   );
 }
 
+interface FavoritesBodyProps {
+  items: FavoriteCardItem[];
+  isLoading: boolean;
+  isError: boolean;
+  removeErrorSlug: string | null;
+  onRetry: () => void;
+  onContinueShopping: () => void;
+  onOpenProduct: (slug: string) => void;
+  onRemove: (slug: string) => Promise<void>;
+  onAddToCart: (variantId: string) => Promise<unknown>;
+}
+
+/** Treść listy ulubionych mobile z wczesnymi powrotami dla stanów. */
+function FavoritesBody({
+  items,
+  isLoading,
+  isError,
+  removeErrorSlug,
+  onRetry,
+  onContinueShopping,
+  onOpenProduct,
+  onRemove,
+  onAddToCart,
+}: FavoritesBodyProps) {
+  const t = useTranslations("favorites");
+
+  if (isLoading) {
+    return <FavoritesSkeleton />;
+  }
+
+  if (isError) {
+    return (
+      <View className="items-start gap-3">
+        <Text className="text-sm text-destructive">{t("loadError")}</Text>
+        <Button onPress={onRetry} variant="outline">
+          {t("retry")}
+        </Button>
+      </View>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <View className="items-start gap-2">
+        <Text className="text-sm text-muted-foreground">{t("empty")}</Text>
+        <Pressable accessibilityRole="link" onPress={onContinueShopping}>
+          <Text className="text-sm text-highlight underline">
+            {t("continueShopping")}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const rows = chunkPairs(items);
+
+  return (
+    <View className="gap-4">
+      {rows.map((pair) => (
+        <View className="flex-row gap-3" key={pair[0].slug}>
+          {pair.map((item) => (
+            <FavoriteCard
+              item={item}
+              key={item.slug}
+              onAddToCart={onAddToCart}
+              onOpenProduct={onOpenProduct}
+              onRemove={onRemove}
+              removeError={
+                removeErrorSlug === item.slug ? t("removeError") : null
+              }
+            />
+          ))}
+          {pair.length === 1 ? <View className="flex-1" /> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /**
  * Ekran ulubionych mobile (#551, spec `docs/design/551.md`).
  *
@@ -62,13 +141,7 @@ export function FavoritesScreen() {
     isAuthenticated,
     currency,
   });
-  const { addToCart } = useAddFavoriteToCart();
-
-  const handleOpenProduct = (slug: string) => {
-    router.push(routes.productDetail(slug) as never);
-  };
-
-  const rows = chunkPairs(items);
+  const { addToCart } = useAddFavoriteToCart({ isAuthenticated });
 
   return (
     <View className="flex-1 bg-background">
@@ -95,48 +168,19 @@ export function FavoritesScreen() {
           </Pressable>
         </View>
 
-        {isLoading ? (
-          <FavoritesSkeleton />
-        ) : isError ? (
-          <View className="items-start gap-3">
-            <Text className="text-sm text-destructive">{t("loadError")}</Text>
-            <Button onPress={() => void refetch()} variant="outline">
-              {t("retry")}
-            </Button>
-          </View>
-        ) : items.length === 0 ? (
-          <View className="items-start gap-2">
-            <Text className="text-sm text-muted-foreground">{t("empty")}</Text>
-            <Pressable
-              accessibilityRole="link"
-              onPress={() => router.back()}
-            >
-              <Text className="text-sm text-highlight underline">
-                {t("continueShopping")}
-              </Text>
-            </Pressable>
-          </View>
-        ) : (
-          <View className="gap-4">
-            {rows.map((pair) => (
-              <View className="flex-row gap-3" key={pair[0].slug}>
-                {pair.map((item) => (
-                  <FavoriteCard
-                    item={item}
-                    key={item.slug}
-                    onAddToCart={addToCart}
-                    onOpenProduct={handleOpenProduct}
-                    onRemove={removeFavorite}
-                    removeError={
-                      removeErrorSlug === item.slug ? t("removeError") : null
-                    }
-                  />
-                ))}
-                {pair.length === 1 ? <View className="flex-1" /> : null}
-              </View>
-            ))}
-          </View>
-        )}
+        <FavoritesBody
+          isError={isError}
+          isLoading={isLoading}
+          items={items}
+          onAddToCart={addToCart}
+          onContinueShopping={() => router.back()}
+          onOpenProduct={(slug) =>
+            router.push(routes.productDetail(slug) as never)
+          }
+          onRemove={removeFavorite}
+          onRetry={() => void refetch()}
+          removeErrorSlug={removeErrorSlug}
+        />
       </ScrollView>
     </View>
   );
