@@ -3355,6 +3355,10 @@ components:
           type: string
           readOnly: true
           description: Opis kampanii albo sezonu po polsku
+        isLimited:
+          type: boolean
+          readOnly: true
+          description: Oznacza kolekcję jako limitowaną w sklepie
         productCount:
           type: integer
           readOnly: true
@@ -3362,6 +3366,7 @@ components:
       required:
       - description
       - id
+      - isLimited
       - name
       - productCount
       - slug
