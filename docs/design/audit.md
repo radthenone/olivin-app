@@ -1,97 +1,131 @@
-# Design audit — 2026-12-12
+# Design audit — 2026-12-14
 
-- Design system: TpPcCt6VbCbQpciMXd2J36 (wersja 1796923015-1f9f); canvasy: home: EXzMn9oVStQsm6WStn9Yrs (wersja 1797029970-0547, kopia DS: aktualna)
-- Sync: aktualny (`meta.ref` = `dev@aacf7a7`; od tego commita bez zmian w `frontend/packages/tokens` i `frontend/web/src/components/ui`)
-- Kod: fa921ba
-- `.ai/design.json` niekompletny: `Mobile.dc.html` ma w `screen` wartość `collprod` (produkty kolekcji), bez wpisu w `screens`. Do uzupełnienia ponownym `/kit-ai:design-link`.
+- Design system: TpPcCt6VbCbQpciMXd2J36 (wersja 1797031949-0bc3); canvasy: home: EXzMn9oVStQsm6WStn9Yrs (wersja 1797196950-b8cc, kopia DS: aktualna)
+- Sync: aktualny (`meta.ref` = `dev@aacf7a7`; od tego commita 0 zmian w `frontend/packages/tokens` i `frontend/web/src/components/ui`)
+- Ostrzeżenie: indeks DS nieaktualny: Cover (w `project/components/`, brak w `meta.components`), zapisz DS na stronie
+- Kod: ceee237 (origin/dev; worktree `chore/greeting` na tym samym commicie)
+- Zakres odczytu: indeks DS (tokeny, komponenty, assety), manifest kanwy i lista assetów, nawigacja i sekcja hero `Main.dc.html`, końcówka `Mobile.dc.html`, spec 495. Nieodczytane: widoki login/register i arkusz konta w `Mobile.dc.html` (pozycje oznaczone „do potwierdzenia”).
+- Nie wykonano: commit, push, `create-task`, notatki i komentarze na planszach, edycja artefaktów, wpisy w `decisions` (brak rozstrzygnięć).
 
 ## Jest w kodzie, brakuje w designie
-- brak
 
-Komponenty UI web (`frontend/web/src/components/ui/`): Button, Card, Checkbox, Form, Input, Label, Select i Skeleton są w DS (`project/components/*`, wersja 1796923015-1f9f). Poprawka z 2026-12-12: pierwsza wersja raportu błędnie zgłaszała tu Card, Checkbox, Form, Label, Select i Skeleton jako brakujące, bo audyt czytał z wersji 1796923015-1f9f tylko `meta.components` w `project/tokens.json` i karty `project/api/components/*` (obie wymieniają tylko Button i Input; karty `api/*` strona generuje dopiero przy zapisie na stronie), a nie katalog `project/components/`.
-
-Pominięte: `frontend/web/app/[locale]/status/page.tsx` (techniczna strona health checku).
-
-Pozycje z audytu 2026-12-10 (karta produktu, logowanie kodem, reset hasła, weryfikacja e-maila, rejestracja po Google/Facebook, MFA, profil, ustawienia i uzupełnienie profilu na mobile, strony „nie znaleziono”) mają teraz ekrany na planszach (`product`, `code`, `codeConfirm`, `forgot`, `resetConfirm`, `verify`, `verified`, `social`, `mfa`, `complete`, `profile`, `settings`, `nfCat`, `nfColl`, `nfProd`).
+- collections-web (`/[locale]/collections/[slug]`): produkty kolekcji. Brak widoku na `Main.dc.html` (`collprod` jest tylko na mobile). Issue: brak. Akcja: notatka na planszy Main, po zgodzie.
+- products-web (`/[locale]/products`): lista katalogu z filtrami i sortowaniem, cel linku „Nowości” w spec 495. Brak widoku listy na `Main.dc.html` (`cat` to kategoria). Issue: brak (#359, #360 zamknięte). Akcja: decyzja grill (osobny widok czy `cat`), potem notatka.
+- complete-web (`auth/provider/callback` + `provider-signup-form.tsx`): uzupełnienie rejestracji po Google/Facebook. Brak widoku `complete` na `Main.dc.html` (mobile ma). Issue: brak (PR #412 zamknięty). Akcja: notatka na planszy Main.
+- callback-error-web: stan błędu logowania społecznościowego. Brak widoku. Issue: #418 (OPEN, obsługa URL błędu, bez designu). Akcja: decyzja, czy widok `social` ma pokazać błąd.
+- products-mobile (`ProductListScreen`, `(app)/products/index.tsx`): lista katalogu bez widoku na `Mobile.dc.html`. Issue: #365 (kategorie, filtry, wyszukiwarka). Akcja: notatka przed #365.
+- ProductErrorView (mobile): stan błędu produktu bez widoku. Issue: brak. Akcja: decyzja, czy wystarczy `style.md`.
+- status-web (`/[locale]/status`): health check, pominięty (techniczny).
 
 ## Jest w designie, brakuje w kodzie
-- collections-web: lista wszystkich kolekcji; link `/{locale}/collections` prowadzi na 404 — `Main.dc.html` ekran `colls`; `frontend/web/src/components/shell/shell-links.tsx:22`, brak `frontend/web/app/[locale]/collections/page.tsx` — issue #549
-- cart-web, cart-mobile: ekran koszyka — `Main.dc.html` i `Mobile.dc.html` ekran `cart`; backend `cart/` — issue #550
-- favorites-web, favorites-mobile: ekran ulubionych — ekran `fav` na obu planszach; backend `favorites/` — issue #551
-- orders-web, orders-mobile: lista zamówień — ekran `orders` na obu planszach; backend `orders/` — issue #552
-- verified-mobile: stan potwierdzenia po weryfikacji e-maila — `Mobile.dc.html` ekran `verified`; `frontend/mobile/src/features/auth/screens/VerifyEmailScreen.tsx` ma tylko formularz kodu (web ma stan sukcesu w `frontend/web/src/components/auth/verify-email-form.tsx:107`) — issue #558
-- collections-mobile, nf-cat-mobile, nf-coll-mobile oraz `collprod`: kolekcje i kategorie na mobile — `Mobile.dc.html` ekrany `colls`, `collprod`, `nfCat`, `nfColl`; w `frontend/mobile/app/` brak ekranów kategorii i kolekcji — bez nowego issue: pokrywa #365
-- login-web, social-web (i mobile): przycisk Apple — `Main.dc.html`, `Mobile.dc.html`; backend ma tylko Google i Facebook (`backend/src/core/settings/components/allauth/socialaccount.py:45`) — bez issue: reguła stała „Zachowanie wyznacza kod”, istnieje #205 (future-idea)
-- about-web, contact-web (i mobile): strony „O nas” i „Kontakt” — ekrany `about`, `contact` — bez issue: brak backendu i stron, tak też w `docs/design/495.md` i `498.md`
+
+- cart-web, cart-mobile (spec 550): brak trasy i feature koszyka. Issue: #550 (OPEN).
+- orders-web, orders-mobile (spec 552): brak listy zamówień. Issue: #552 (OPEN).
+- news-web, news-mobile („Nowości” z plakietką „Nowość”): listing istnieje w `/products`, brak plakietki, daty publikacji i flagi `isNew`. Issue: #592 (OPEN).
+- about-web, about-mobile: brak stron. Issue: #584 (OPEN).
+- contact-web, contact-mobile: brak strony i formularza. Issue: #585 (OPEN).
+- verified-mobile (spec 558): `VerifyEmailScreen` ma tylko formularz kodu, bez stanu potwierdzenia. Issue: #558 (OPEN).
+- collections-mobile, collprod-mobile, nf-cat-mobile, nf-coll-mobile (spec 583): brak ekranów kolekcji i not-found na mobile. Issue: #583 (OPEN); drzewo kategorii: #365.
+- start-mobile, shell-mobile (spec 498, 495): brak arkuszy menu i konta (`sheet` w `frontend/mobile` bez trafień). Issue: #498 (OPEN). Uwaga: #495 zamknięty, a spec 495 przypisuje wdrożenie mobile osobnemu issue.
+- Cover (DS, `project/components/Cover`, tylko `preview.html`): brak w kodzie i w `meta.components`. Issue: brak. Akcja: decyzja grill, czy to komponent DS, czy hero domenowy (`components/home/hero.tsx`).
+- Przycisk Apple (login/social, web i mobile): brak w kodzie i na kanwie (notatka „Apple wraca razem z #205”). Issue: #205 (OPEN, future-idea). Zgodne, bez akcji.
 
 ## Konflikty
-- shell-web: „Nowości” prowadzi do `/products`, „O nas” i „Kontakt” pominięte, ikony koszyka, ulubionych i zamówień poza zakresem — reguła stała „Układ wyznacza spec” (`docs/design/495.md`)
-- home-web: panele nad hero zastąpione osobnymi stronami — reguła stała „Układ wyznacza spec” (`docs/design/496.md`)
-- login-web, register-web: panel konta jako osobna strona w kolumnie treści — reguła stała „Układ wyznacza spec” (`docs/design/486.md`, `487.md`)
-- start-mobile: arkusze zamiast nakładek, konto niezalogowanego bez koszyka, ulubionych i zamówień — reguła stała „Układ wyznacza spec” (`docs/design/498.md`, ADR 0042)
 
-Spece istnieją, ale pola `screens.*.spec` w `.ai/design.json` są puste: do podpięcia przez `/kit-ai:design-spec`.
+- shell-web: ikony koszyka, zamówień i licznik „2” na planszy vs spec 495 („poza zakresem”, dochodzą razem z funkcją). Reguła stała „Układ wyznacza spec”. #550 i #552 OPEN. Decyzja (2026-12-14): ikony i licznik zostają na planszy jako stan docelowy, spec 495 opisze je jako dochodzące z #550/#552. Issue: #601.
+- shell-web: ikona ulubionych na planszy vs spec 495 („poza zakresem”). Kod ma `FavoritesLink` w `storefront-shell.tsx`, #551 zamknięty. Spec nieaktualny. Akcja: aktualizacja spec 495, nie planszy. Issue: #601.
+- shell-web: „O nas” i „Kontakt” na planszy vs spec 495 („poza zakresem, brak stron”). #584 i #585 OPEN. Spec nieaktualny w tej części. Decyzja (2026-12-14): zostają na planszy, spec 495 opisze je jako dochodzące z #584/#585. Issue: #601.
+- home-web: panele nad hero (audyt 2026-12-12). Zamknięte: sekcja `start` na planszy to hero bez paneli.
+- login-web, register-web: panel konta jako osobna strona (audyt 2026-12-12). DO POTWIERDZENIA: widoki nieodczytane.
+- start-mobile: arkusz konta z koszykiem, ulubionymi i zamówieniami (audyt 2026-12-12). DO POTWIERDZENIA: fragment `Mobile.dc.html` nieodczytany.
 
 ## Assety
-- Tylko w DS: brak
-- Tylko w repo: brak
-- Różny sha256: brak
+
+- Tylko w DS: brak (17 z 17 assetów DS ma wpis w `assets`).
+- Tylko w repo: brak (wszystkie pliki w `frontend/web/public/brand/`, `frontend/mobile/assets/brand/` i `frontend/web/app/icon.svg` są zmapowane).
+- Różny sha256: brak (17 z 17 równych). Indeks DS nie ma `source_sha256`, więc porównano `sha256`; dla SVG też zgodne.
+- Tylko na planszy: kanwa `6b801002f418ef075465ef5a89680a19` (webp, 45304 B, sha256 `276d2b8c…`). Brak trafienia w DS i w repo. Brak odwołania na `Main.dc.html` i `Mobile.dc.html` (sierota na kanwie). Treść: wczesny wariant logo „Olivin” (srebrny pierścień z oliwinowym kamieniem jako „O”). Akcja: decyzja, czy usunąć z kanwy, czy przenieść do DS.
+- Plansza `Main.dc.html` (hero) wskazuje `/_blob/099231ae…`, sha256 `149368f5…` = `hero-wide-1856.webp` (bajt w bajt). Trafienie po sha256, więc nie „Tylko na planszy”. Bez akcji.
 
 ## Stany ekranów
+
+Stan wyliczony wg modułu `arch:design-link`: `spec` z pola `screens`, stan issue speca z GitHuba na żywo.
+
 | Ekran | Stan |
 |-------|------|
-| shell-web | draft |
-| home-web | draft |
+| shell-web | implemented (#495 CLOSED) |
+| home-web | implemented (#496 CLOSED) |
 | category-web | draft |
-| collections-web | draft |
+| collections-web | implemented (#549 CLOSED) |
 | news-web | draft |
 | about-web | draft |
 | contact-web | draft |
-| orders-web | draft |
-| login-web | draft |
-| register-web | draft |
-| cart-web | draft |
-| favorites-web | draft |
-| start-mobile | draft |
+| orders-web | spec (#552 OPEN) |
+| login-web | implemented (#486 CLOSED) |
+| register-web | implemented (#487 CLOSED) |
+| cart-web | spec (#550 OPEN) |
+| favorites-web | implemented (#551 CLOSED) |
 | product-web | draft |
-| code-web | draft |
-| code-confirm-web | draft |
+| code-web | implemented (#486 CLOSED) |
+| code-confirm-web | implemented (#486 CLOSED) |
 | forgot-web | draft |
 | reset-confirm-web | draft |
-| verify-web | draft |
-| verified-web | draft |
+| verify-web | implemented (#487 CLOSED) |
+| verified-web | implemented (#487 CLOSED) |
 | social-web | draft |
 | mfa-web | draft |
 | nf-cat-web | draft |
 | nf-coll-web | draft |
 | nf-prod-web | draft |
-| shell-mobile | draft |
-| collections-mobile | draft |
+| shell-mobile | implemented (#495 CLOSED), ale arkusze w #498 OPEN |
+| start-mobile | spec (#498 OPEN) |
+| collections-mobile | spec (#583 OPEN) |
+| collprod-mobile | spec (#583 OPEN) |
 | news-mobile | draft |
 | about-mobile | draft |
 | contact-mobile | draft |
-| orders-mobile | draft |
+| orders-mobile | spec (#552 OPEN) |
 | login-mobile | draft |
 | register-mobile | draft |
-| cart-mobile | draft |
-| favorites-mobile | draft |
+| cart-mobile | spec (#550 OPEN) |
+| favorites-mobile | implemented (#551 CLOSED) |
 | product-mobile | draft |
 | code-mobile | draft |
 | code-confirm-mobile | draft |
 | forgot-mobile | draft |
 | reset-confirm-mobile | draft |
 | verify-mobile | draft |
-| verified-mobile | draft |
+| verified-mobile | spec (#558 OPEN) |
 | social-mobile | draft |
 | mfa-mobile | draft |
 | complete-mobile | draft |
 | profile-mobile | draft |
 | settings-mobile | draft |
-| nf-cat-mobile | draft |
-| nf-coll-mobile | draft |
+| nf-cat-mobile | spec (#583 OPEN) |
+| nf-coll-mobile | spec (#583 OPEN) |
 | nf-prod-mobile | draft |
 
-Wszystkie 50 ekranów jest w stanie `draft`, bo żaden nie ma `spec`. Po podpięciu speców: shell-web (#495), home-web (#496), login-web (#486) i register-web (#487) będą `implemented` (issue zamknięte), start-mobile (#498) będzie `spec` (issue otwarte).
+Podsumowanie: 51 ekranów. implemented 12, spec 10, draft 29.
 
 ## Do polishu
-- brak
+
+- brak (w `.ai/design.json` nie ma `components`).
+
+## Pytania do rozstrzygnięcia (grill, bez zapisu w `decisions`)
+
+1. ~~Ikony koszyka i zamówień oraz licznik na planszy: ukryć do #550/#552, czy zmienić spec 495?~~ Rozstrzygnięte: zmiana spec 495 (#601).
+2. ~~„O nas” i „Kontakt” w nawigacji: zostają (#584/#585) i spec 495 do aktualizacji?~~ Rozstrzygnięte: zostają, spec 495 do aktualizacji (#601).
+3. Lista katalogu web: osobny widok, czy wystarczy `cat`?
+4. Cover: komponent DS, czy hero domenowy?
+5. Asset `6b801002…` (nieużywany wariant logo): usunąć z kanwy czy przenieść do DS?
+
+## Poprawki w Claude Design przed `/kit-ai:design-link`
+
+1. Main: usunąć licznik „2” przy koszyku. Ikony koszyka i zamówień ukryć do #550/#552 (albo po pytaniu 1).
+2. Main: dodać widoki `complete` (web) i `collprod` (web). Lista katalogu według pytania 3.
+3. Mobile: widok listy katalogu przed #365.
+4. DS: dodać `Cover` do indeksu albo usunąć z DS. Zapisać DS na stronie (ostrzeżenie wyżej).
+5. Kanwa: `6b801002…` nieużywany na planszach; los po decyzji z pytania 5.
+6. Poza CD (repo): aktualizacja spec 495 (ulubione, koszyk, zamówienia, „O nas”/„Kontakt”) przez `design-spec`, issue #601.
+
+Pominięte: status-web (techniczny). Stan ekranu błędu produktu zostaje do decyzji.
