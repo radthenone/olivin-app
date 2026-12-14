@@ -21,7 +21,7 @@ permissions:
 jobs:
   backend:
     name: Backend
-    # ubuntu-24.04: na ubuntu-latest (26.04) setup-python nie ma Pythona z .python-version (3.12.10).
+    # ubuntu-24.04: na Ubuntu 26.04 setup-python nie ma Pythona z .python-version (3.12.10).
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -72,7 +72,8 @@ jobs:
 
   frontend:
     name: Frontend
-    runs-on: ubuntu-latest
+    # ubuntu-24.04: na Ubuntu 26.04 instalacja zależności Playwrighta (--with-deps) bywa niestabilna.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -174,7 +175,8 @@ jobs:
   # sprawdza; patrz frontend/mobile/README.md.
   mobile:
     name: Mobile smoke
-    runs-on: ubuntu-latest
+    # ubuntu-24.04: spójne środowisko runnera z pozostałymi jobami CI.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -222,7 +224,7 @@ jobs:
   # Hooki dotykają obu stron repo, stąd i uv, i Bun w jednym jobie.
   pre-commit:
     name: Pre-commit hooks
-    # ubuntu-24.04: na ubuntu-latest (26.04) setup-python nie ma Pythona z .python-version (3.12.10).
+    # ubuntu-24.04: na Ubuntu 26.04 setup-python nie ma Pythona z .python-version (3.12.10).
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
