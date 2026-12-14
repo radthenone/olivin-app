@@ -319,6 +319,29 @@
     "saveError": "Nie udało się zapisać kraju dostawy w profilu.",
     "close": "Zamknij"
   },
+  "orders": {
+    "eyebrow": "Konto",
+    "title": "Twoje zamówienia",
+    "orderNumber": "Zamówienie {number}",
+    "pieces": "{count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
+    "details": "Szczegóły",
+    "empty": "Nie masz jeszcze zamówień",
+    "continueShopping": "Kontynuuj zakupy",
+    "loadError": "Nie udało się wczytać zamówień.",
+    "retry": "Spróbuj ponownie",
+    "loading": "Wczytywanie zamówień",
+    "back": "Wróć",
+    "status": {
+      "pending": "Oczekuje na zapłatę",
+      "paid": "Opłacone",
+      "in_production": "W produkcji",
+      "packed": "Spakowane",
+      "shipped": "Wysłane",
+      "delivered": "Dostarczone",
+      "cancelled": "Anulowane",
+      "returned": "Zwrócone"
+    }
+  },
   "favorites": {
     "eyebrow": "Ulubione",
     "title": "Zapisane dla Ciebie",
