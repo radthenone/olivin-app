@@ -1,5 +1,5 @@
 /**
- * Ikony szkieletu sklepu (#495): kreska 1.5, kolor z `currentColor`.
+ * Ikony szkieletu sklepu (#495, #551): kreska 1.5, kolor z `currentColor`.
  *
  * Rozmiar ustala rodzic klasą `size-*` (style.md: ikona 20–22 px w
  * przycisku-ikonie). Ikony są dekoracyjne — nazwę niesie `aria-label`
@@ -9,13 +9,14 @@ type IconProps = { className?: string };
 
 function Icon({
   className,
+  filled = false,
   children,
-}: IconProps & { children: React.ReactNode }) {
+}: IconProps & { filled?: boolean; children: React.ReactNode }) {
   return (
     <svg
       aria-hidden="true"
       className={className}
-      fill="none"
+      fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -73,6 +74,26 @@ export function ArrowRightIcon({ className }: IconProps) {
   return (
     <Icon className={className}>
       <path d="M5 12h14M13 6l6 6-6 6" />
+    </Icon>
+  );
+}
+
+export function HeartIcon({
+  className,
+  filled = false,
+}: IconProps & { filled?: boolean }) {
+  return (
+    <Icon className={className} filled={filled}>
+      <path d="M12 20.25s-7.5-4.35-7.5-10.1A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.5 3.35c0 5.75-7.5 10.1-7.5 10.1z" />
+    </Icon>
+  );
+}
+
+export function CartIcon({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M6 7h12l-1 13H7L6 7z" />
+      <path d="M9 7V6a3 3 0 0 1 6 0v1" />
     </Icon>
   );
 }
