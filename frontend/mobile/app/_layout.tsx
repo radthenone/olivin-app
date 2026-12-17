@@ -19,6 +19,7 @@ import { configureMobileApi } from "@core/api/transport";
 import { AppIntlProvider } from "@core/i18n";
 import { DEFAULT_MOBILE_THEME, setMobileTheme } from "@core/theme/color-scheme";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
+import { resolveAuthRouteAccess } from "@features/auth/auth-route-access";
 import { useVerifyEmailHoldStore } from "@features/auth/verify-email-hold.store";
 
 // Transport musi być podłączony, zanim którykolwiek ekran wykona żądanie —
@@ -79,12 +80,10 @@ function RootNavigator() {
     return null;
   }
 
-  const canAccessAuthRoutes =
-    auth.isUnauthenticated ||
-    auth.isMfaRequired ||
-    auth.isEmailVerificationRequired ||
-    auth.isProviderSignupRequired ||
-    isVerifyEmailHeld;
+  const { canAccessAuthRoutes } = resolveAuthRouteAccess(
+    auth,
+    isVerifyEmailHeld,
+  );
 
   const stack = (
     <Stack

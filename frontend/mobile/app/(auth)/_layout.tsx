@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { useAuthContext } from "@core/auth/auth.provider";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
+import { resolveAuthRouteAccess } from "@features/auth/auth-route-access";
 import { useVerifyEmailHoldStore } from "@features/auth/verify-email-hold.store";
 
 /**
@@ -13,16 +14,11 @@ import { useVerifyEmailHoldStore } from "@features/auth/verify-email-hold.store"
 export default function AuthLayout() {
   const auth = useAuthContext();
   const roles = useThemeRoles();
-  const canUsePrimaryAuth =
-    auth.isUnauthenticated ||
-    (!auth.isMfaRequired &&
-      !auth.isEmailVerificationRequired &&
-      !auth.isProviderSignupRequired);
   const isVerifyEmailHeld = useVerifyEmailHoldStore((state) => state.isHeld);
-  const canVerifyEmail =
-    auth.isUnauthenticated ||
-    auth.isEmailVerificationRequired ||
-    isVerifyEmailHeld;
+  const { canUsePrimaryAuth, canVerifyEmail } = resolveAuthRouteAccess(
+    auth,
+    isVerifyEmailHeld,
+  );
 
   return (
     <Stack
