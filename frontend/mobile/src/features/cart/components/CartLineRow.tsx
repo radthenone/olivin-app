@@ -68,9 +68,9 @@ export function CartLineRow({
       >
         {variant.thumbnailUrl ? (
           <Image
-            accessibilityLabel={variant.productName}
-            accessible
+            accessible={false}
             className="h-full w-full"
+            importantForAccessibility="no-hide-descendants"
             resizeMode="cover"
             source={{ uri: variant.thumbnailUrl }}
           />
