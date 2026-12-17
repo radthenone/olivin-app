@@ -11,7 +11,7 @@ import { useThemeRoles } from "@core/theme/use-theme-roles";
 
 type AuthShellProps = PropsWithChildren<{
   title: string;
-  subtitle: string;
+  subtitle?: string;
   footer?: ReactNode;
   className?: string;
 }>;
@@ -47,9 +47,11 @@ export function AuthShell({
             <Text className="font-display text-3xl font-normal text-foreground">
               {title}
             </Text>
-            <Text className="text-base leading-6 text-muted-foreground">
-              {subtitle}
-            </Text>
+            {subtitle ? (
+              <Text className="text-base leading-6 text-muted-foreground">
+                {subtitle}
+              </Text>
+            ) : null}
           </View>
 
           <View className="gap-4">{children}</View>

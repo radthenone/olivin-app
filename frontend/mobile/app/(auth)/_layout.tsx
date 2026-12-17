@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { useAuthContext } from "@core/auth/auth.provider";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
+import { useVerifyEmailHoldStore } from "@features/auth/verify-email-hold.store";
 
 /**
  * Layout route group dla ekranów auth.
@@ -17,8 +18,11 @@ export default function AuthLayout() {
     (!auth.isMfaRequired &&
       !auth.isEmailVerificationRequired &&
       !auth.isProviderSignupRequired);
+  const isVerifyEmailHeld = useVerifyEmailHoldStore((state) => state.isHeld);
   const canVerifyEmail =
-    auth.isUnauthenticated || auth.isEmailVerificationRequired;
+    auth.isUnauthenticated ||
+    auth.isEmailVerificationRequired ||
+    isVerifyEmailHeld;
 
   return (
     <Stack
