@@ -7,9 +7,9 @@ export function CartSkeleton() {
   return (
     <div
       aria-busy="true"
-      className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start"
+      className="flex flex-col gap-8 lg:flex-row lg:items-start"
     >
-      <div className="flex flex-col border-t border-border">
+      <div className="flex min-w-0 flex-1 flex-col border-t border-border">
         {Array.from({ length: SKELETON_ROWS }).map((_, index) => (
           <div
             className="flex gap-3.5 border-b border-border py-3.5"
@@ -23,7 +23,7 @@ export function CartSkeleton() {
           </div>
         ))}
       </div>
-      <Skeleton className="h-64 w-full rounded-lg" />
+      <Skeleton className="h-64 w-full rounded-lg lg:w-88 lg:shrink-0" />
     </div>
   );
 }

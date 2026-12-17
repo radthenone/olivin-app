@@ -52,7 +52,7 @@ export function CartSummary({
     : t("coupon");
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border bg-card/70 p-5">
+    <section className="flex flex-col gap-3 rounded-lg border border-border bg-card/70 p-5 lg:w-88 lg:shrink-0">
       <div className="flex items-baseline justify-between gap-2 text-sm text-foreground">
         <span>{t("items")}</span>
         <span>{formatMoney(cart.subtotal, locale)}</span>

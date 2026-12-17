@@ -112,8 +112,8 @@ export function CartContent({
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <ul className="flex flex-col border-t border-border">
+    <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+      <ul className="flex min-w-0 flex-1 flex-col border-t border-border">
         {cart.items.map((item) => (
           <CartLine
             error={lineError?.itemId === item.id ? lineError.message : null}
