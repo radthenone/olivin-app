@@ -19,6 +19,8 @@ import { configureMobileApi } from "@core/api/transport";
 import { AppIntlProvider } from "@core/i18n";
 import { DEFAULT_MOBILE_THEME, setMobileTheme } from "@core/theme/color-scheme";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
+import { resolveAuthRouteAccess } from "@features/auth/auth-route-access";
+import { useVerifyEmailHoldStore } from "@features/auth/verify-email-hold.store";
 
 // Transport musi być podłączony, zanim którykolwiek ekran wykona żądanie —
 // stąd wywołanie w module, a nie w efekcie komponentu.
@@ -72,16 +74,16 @@ export default function RootLayout() {
 function RootNavigator() {
   const auth = useAuthContext();
   const roles = useThemeRoles();
+  const isVerifyEmailHeld = useVerifyEmailHoldStore((state) => state.isHeld);
 
   if (auth.isChecking) {
     return null;
   }
 
-  const canAccessAuthRoutes =
-    auth.isUnauthenticated ||
-    auth.isMfaRequired ||
-    auth.isEmailVerificationRequired ||
-    auth.isProviderSignupRequired;
+  const { canAccessAuthRoutes } = resolveAuthRouteAccess(
+    auth,
+    isVerifyEmailHeld,
+  );
 
   const stack = (
     <Stack
