@@ -17,6 +17,7 @@ export default function HomeRoute() {
   const router = useRouter();
   const t = useTranslations("home");
   const tFav = useTranslations("favorites");
+  const tCart = useTranslations("cart");
 
   return (
     <Screen>
@@ -32,6 +33,9 @@ export default function HomeRoute() {
         </Button>
         <Button onPress={() => router.push(routes.favorites)} variant="outline">
           {tFav("eyebrow")}
+        </Button>
+        <Button onPress={() => router.push(routes.cart)} variant="outline">
+          {tCart("eyebrow")}
         </Button>
         <Button onPress={() => router.push(routes.orders)} variant="outline">
           {t("ordersLink")}
