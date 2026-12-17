@@ -1,5 +1,10 @@
 import { useCallback } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import type {
   Cart,
   CartRetrieveParams,
@@ -51,10 +56,53 @@ export function useCart({
 }
 
 /**
+ * Czy waluta to złote, w których backend zwraca odpowiedź mutacji.
+ *
+ * Args:
+ *     currency: Waluta z parametru koszyka; brak albo pusty napis to złote.
+ *
+ * Returns:
+ *     `true` dla PLN, także bez waluty (backend liczy wtedy w złotych).
+ */
+function isPlnCurrency(currency: string | undefined): boolean {
+  return !currency || currency.toUpperCase() === "PLN";
+}
+
+/**
+ * Wpisuje koszyk z odpowiedzi mutacji do cache albo unieważnia wpis.
+ *
+ * `PATCH`, `DELETE` i kod promocyjny zawsze zwracają koszyk w złotych, bo kurs
+ * liczy tylko `GET`. W PLN odpowiedź trafia prosto do cache. W innej walucie
+ * wpis się unieważnia, więc ekran dociąga koszyk w tej walucie zamiast pokazać
+ * kwoty w złotych.
+ *
+ * Args:
+ *     queryClient: Klient cache TanStack Query.
+ *     params: Stan sesji i waluta cen, pod którą leży wpis.
+ *     cart: Koszyk z odpowiedzi mutacji.
+ */
+export async function storeCartResponse(
+  queryClient: QueryClient,
+  {
+    isAuthenticated,
+    currency,
+  }: Pick<UseCartParams, "isAuthenticated" | "currency">,
+  cart: Cart,
+): Promise<void> {
+  const queryKey = cartQueryKey(isAuthenticated, currency);
+  if (isPlnCurrency(currency)) {
+    queryClient.setQueryData(queryKey, cart);
+    return;
+  }
+  await queryClient.invalidateQueries({ queryKey });
+}
+
+/**
  * Mutacje koszyka: zmiana ilości, usunięcie pozycji i kod promocyjny.
  *
  * Każda odpowiedź zawiera cały koszyk, więc hook podmienia nim wpis w cache
- * i ekran przelicza sumę bez osobnego odczytu.
+ * i ekran przelicza sumę bez osobnego odczytu. W walucie innej niż PLN wpis
+ * tylko się unieważnia (zob. `storeCartResponse`).
  *
  * Args:
  *     params: Stan sesji, waluta cen i magazyn tokena gościa.
@@ -68,14 +116,12 @@ export function useCartMutations({
   guestStorage,
 }: UseCartParams) {
   const queryClient = useQueryClient();
-  const queryKey = cartQueryKey(isAuthenticated, currency);
   const context = { isAuthenticated, guestStorage };
 
   const storeCart = useCallback(
-    (cart: Cart) => {
-      queryClient.setQueryData(queryKey, cart);
-    },
-    [queryClient, queryKey],
+    (cart: Cart) =>
+      storeCartResponse(queryClient, { isAuthenticated, currency }, cart),
+    [queryClient, isAuthenticated, currency],
   );
 
   const quantityMutation = useMutation({
