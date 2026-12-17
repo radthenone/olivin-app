@@ -2,7 +2,7 @@
 
 - Design system: TpPcCt6VbCbQpciMXd2J36 (wersja 1797031949-0bc3); canvasy: home: EXzMn9oVStQsm6WStn9Yrs (wersja 1797196950-b8cc, kopia DS: aktualna)
 - Sync: aktualny (`meta.ref` = `dev@aacf7a7`; od tego commita 0 zmian w `frontend/packages/tokens` i `frontend/web/src/components/ui`)
-- Ostrzeżenie: indeks DS nieaktualny: Cover (w `project/components/`, brak w `meta.components`), zapisz DS na stronie
+- Ostrzeżenie: indeks DS bez Cover (w `project/components/`, brak w `meta.components`). To okładka DS (`@dsCard`, tylko `preview.html`); dopisanie do indeksu by ją zepsuło, więc bez akcji.
 - Kod: ceee237 (origin/dev; worktree `chore/greeting` na tym samym commicie)
 - Zakres odczytu: indeks DS (tokeny, komponenty, assety), manifest kanwy i lista assetów, nawigacja i sekcja hero `Main.dc.html`, końcówka `Mobile.dc.html`, spec 495. Nieodczytane: widoki login/register i arkusz konta w `Mobile.dc.html` (pozycje oznaczone „do potwierdzenia”).
 - Nie wykonano: commit, push, `create-task`, notatki i komentarze na planszach, edycja artefaktów, wpisy w `decisions` (brak rozstrzygnięć).
@@ -27,7 +27,7 @@
 - verified-mobile (spec 558): `VerifyEmailScreen` ma tylko formularz kodu, bez stanu potwierdzenia. Issue: #558 (OPEN).
 - collections-mobile, collprod-mobile, nf-cat-mobile, nf-coll-mobile (spec 583): brak ekranów kolekcji i not-found na mobile. Issue: #583 (OPEN); drzewo kategorii: #365.
 - start-mobile, shell-mobile (spec 498, 495): brak arkuszy menu i konta (`sheet` w `frontend/mobile` bez trafień). Issue: #498 (OPEN). Uwaga: #495 zamknięty, a spec 495 przypisuje wdrożenie mobile osobnemu issue.
-- Cover (DS, `project/components/Cover`, tylko `preview.html`): brak w kodzie i w `meta.components`. Decyzja (2026-12-14): to okładka DS (`@dsCard`), nie komponent UI ani kopia hero. Bez issue i bez kodu; wpis do indeksu DS robi użytkownik w CD.
+- Cover (DS, `project/components/Cover`, tylko `preview.html`): brak w kodzie i w `meta.components`. Decyzja (2026-12-14): to okładka DS (`@dsCard`), nie komponent UI ani kopia hero. Bez issue i bez kodu; dopisanie do indeksu DS (`meta.components`) by ją zepsuło, więc bez akcji.
 - Przycisk Apple (login/social, web i mobile): brak w kodzie i na kanwie (notatka „Apple wraca razem z #205”). Issue: #205 (OPEN, future-idea). Zgodne, bez akcji.
 
 ## Konflikty
@@ -124,7 +124,7 @@ Podsumowanie: 51 ekranów. implemented 12, spec 10, draft 29.
 1. Main: usunąć licznik „2” przy koszyku. Ikony koszyka i zamówień ukryć do #550/#552 (albo po pytaniu 1).
 2. Main: dodać widoki `complete` (web) i `collprod` (web). Lista katalogu według pytania 3.
 3. Mobile: widok listy katalogu przed #365.
-4. DS: dopisać `Cover` do indeksu jako okładkę DS (użytkownik w CD). Zapisać DS na stronie (ostrzeżenie wyżej).
+4. DS: Cover bez akcji. To okładka DS (`@dsCard`, tylko `preview.html`); dopisanie do indeksu by ją zepsuło.
 5. Kanwa: `6b801002…` nieużywany na planszach; bez akcji.
 6. Poza CD (repo): aktualizacja spec 495 (ulubione, koszyk, zamówienia, „O nas”/„Kontakt”) przez `design-spec`, issue #601.
 
