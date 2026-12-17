@@ -10,6 +10,7 @@ import { Wordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/utils";
 
 import { AccountMenu } from "./account-menu";
+import { CartLink } from "./cart-link";
 import { FavoritesLink } from "./favorites-link";
 import { OrdersLink } from "./orders-link";
 import { CloseIcon, MenuIcon } from "./icons";
@@ -132,6 +133,7 @@ function SidePanel({ categories, countrySwitch }: ShellSlots) {
               <AccountMenu />
               <OrdersLink />
               <FavoritesLink />
+              <CartLink />
               <ThemeToggle />
               <div className="ml-auto">
                 <LanguageSwitch variant="segments" />
@@ -160,6 +162,7 @@ function SidePanel({ categories, countrySwitch }: ShellSlots) {
             <AccountMenu />
             <OrdersLink />
             <FavoritesLink />
+            <CartLink />
             <ThemeToggle />
             <LanguageSwitch variant="compact" />
           </div>
@@ -240,6 +243,7 @@ function MobileBar({ categories, countrySwitch }: ShellSlots) {
             <div className="flex items-center gap-2">
               <OrdersLink />
               <FavoritesLink />
+              <CartLink />
               <ThemeToggle />
               <div className="ml-auto">
                 <LanguageSwitch variant="segments" />
