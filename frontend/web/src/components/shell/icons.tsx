@@ -98,6 +98,14 @@ export function CartIcon({ className }: IconProps) {
   );
 }
 
+export function TrashIcon({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" />
+    </Icon>
+  );
+}
+
 export function PackageIcon({ className }: IconProps) {
   return (
     <Icon className={className}>

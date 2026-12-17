@@ -8,6 +8,7 @@
   "exports": {
     ".": "./index.ts",
     "./auth": "./src/auth/index.ts",
+    "./cart": "./src/cart/index.ts",
     "./catalog": "./src/catalog/index.ts",
     "./catalog/server": "./src/catalog/server.ts",
     "./favorites": "./src/favorites/index.ts",
