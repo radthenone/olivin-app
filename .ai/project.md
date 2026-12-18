@@ -82,6 +82,10 @@ Komendy w **bash** (Git Bash na Windowsie). Nie PowerShell.
 
 - test-fast backend: `task test:backend-fast -- <ścieżki>`
 - test-full backend: `task test:backend-local -- -n auto`
+- smoke backend: `task backend:run` + `curl -fsS http://127.0.0.1:8020/health/`
+- smoke web: `task web:up` + `curl -fsS -o /dev/null -w "%{http_code}" http://localhost:3000/pl` (oraz trasy z zakresu ticketu) + `E2E_LIVE_BACKEND=1 task web:e2e`
+- smoke mobile: `task mobile:smoke`
+- smoke-stop: `docker compose --profile backend --profile web stop` (zatrzymuje, nie usuwa; sieć `olivin-network` jest `external`, wolumeny zostają)
 
 ## Docker (dev)
 
@@ -117,6 +121,10 @@ Testy integracyjne: `docker-compose.test.yml`, próg pokrycia **60%**.
 | `FREE_SHIPPING_THRESHOLD`  | **50000** groszy — próg darmowej dostawy wspólny dla sklepu (`backend/src/core/settings/components/shop.py`); pusta wartość wyłącza |
 
 Zmienne ładowane z `.env` oraz `.envs/dev/**` przez `dotenv:` w `Taskfile.yml` i `core/envs.py`; przy `DJANGO_ENVIRONMENT=testing` (pytest) `core/envs.py` nie czyta żadnego z tych plików.
+
+### Host local (Windows)
+
+Docker i `task` dozwolone. Po zmianie w tierze uruchom `smoke <tier>` i wpisz komendę, URL i kod HTTP do PR. `task web:run` blokuje sesję (`interactive: true`), więc agent używa `task web:up`. Stack ma stałe `container_name` i porty 8020/3000, zastępuje działający stack dev i montuje kod z checkoutu, z którego go uruchomiono (`./backend/src`, `./frontend`). Po smoke agent zatrzymuje stack (`smoke-stop`) tylko wtedy, gdy sam go postawił i żaden inny wątek go nie używa ani na niego nie czeka; zastany działający stack zostawia. Smoke nie uruchamia `down -v`, `db:clean:volumes`, `backend:clean-docker` ani `docker system prune`.
 
 ### Serwer VPS — tylko lekkie komendy
 
@@ -306,15 +314,17 @@ Adaptery w **`core/integrations/`** — kurs kruszcu (`metal_rate/`, dostawca pr
 
 **Backend:** uv sync → Ruff → Pyrefly → `task db:migrations:check` → `task backend:schema:check` → `task test:backend-local -- src/ -m "not integration" -n auto`.
 
-**Frontend:** bun frozen → ESLint → tsc → Prettier.
+**Frontend:** bun frozen → guard `bun.lock` → ESLint → `task lints:frontend:ui:check` → `task web:test` → `bun test ./src` w `frontend/packages/features` i `frontend/packages/schemas` → tsc → `task ovral:check` → Prettier → `task web:e2e` (Playwright, job „Web smoke test”).
+
+**Mobile:** bun frozen → `task mobile:smoke` (bundle web/android/ios) → `task mobile:doctor`.
 
 **Pre-commit:** osobny job uruchamiający te same hooki co `git commit`.
 
-**Frontend w CI dodatkowo:** `task ovral:check` — rozjazd wygenerowanego klienta ze schematem zatrzymuje przepływ.
-
-**Czego CI nie robi:** testów integracyjnych w Dockerze, żadnych testów frontendu (brak runnera), buildów EAS, buildu weba.
+**Czego CI nie robi:** testów integracyjnych w Dockerze, smoke na żywym backendzie, buildów EAS, buildu weba.
 
 ## Kontrole po zmianach
 
 - Backend: `task test:backend-fast -- <ścieżka>`, `task lints:backend:ruff:check`, `task lints:backend:typecheck`
+- Web: `task web:test`
+- Mobile: `bun test ./src` w `frontend/mobile`, `task mobile:smoke`
 - Frontend: `task lints:frontend:lint:check`, `task lints:frontend:typecheck`
