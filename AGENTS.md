@@ -13,7 +13,7 @@
 - **Codegen:** `orval` (efektywny; para backend + klient: tak)
 - **Klienci:** `claude,codex,vscode,antigravity,opencode` → `claude`, `codex`, `vscode`, `antigravity`, `opencode`
 - **Overlay:** `.ai/project.md` przez `get_overlay` — pierwszeństwo przed bundlami.
-- **Komendy:** test-fast backend: `task test:backend-fast -- <ścieżki>`; test-full backend: `task test:backend-local -- -n auto`
+- **Komendy:** test-fast backend: `task test:backend-fast -- <ścieżki>`; test-full backend: `task test:backend-local -- -n auto`; smoke backend: `task backend:run` + `curl -fsS http://127.0.0.1:8020/health/`; smoke web: `task web:up` + `curl -fsS -o /dev/null -w "%{http_code}" http://localhost:3000/pl` (oraz trasy z zakresu ticketu) + `E2E_LIVE_BACKEND=1 task web:e2e`
 - **Bundle:** `backend`, `frontend`, `architecture`, `infra`, `devops`, `payments`, `full`
 - **Moduły (27):** `core:repo-first`, `core:language-pl`, `core:external-knowledge`, `core:tooling-rtk`, `arch:docker-structure`, `arch:taskfile`, `arch:ci-cd`, `arch:monorepo-layout`, `arch:fe-be-separation`, `stack:django-drf`, `stack:django-drf:structure`, `stack:django-drf:backend-standard`, `stack:django-drf:backend-instructions`, `stack:react`, `stack:react:modern`, `stack:frontend:ui-structure`, `arch:design-link`, `stack:expo-router`, `stack:expo-router:structure`, `stack:expo-router:frontend-instructions`, `stack:expo-router:mobile-native`, `stack:expo-router:testing`, `pattern:capability-provider`, `pattern:webhooks`, `core:typing-python`, `core:typing-typescript`, `arch:api-contract`
 
