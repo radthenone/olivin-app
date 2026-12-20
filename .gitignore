@@ -230,6 +230,10 @@ _temp
 !.agents/skills/git-start/**
 !.agents/skills/headless/
 !.agents/skills/headless/**
+!.agents/skills/issue-run/
+!.agents/skills/issue-run/**
+!.agents/skills/issue-run-ticket/
+!.agents/skills/issue-run-ticket/**
 !.agents/skills/issue-stats/
 !.agents/skills/issue-stats/**
 !.agents/skills/kit-project-begin/
@@ -240,8 +244,6 @@ _temp
 !.agents/skills/kit-retro/**
 !.agents/skills/night-run/
 !.agents/skills/night-run/**
-!.agents/skills/night-run-ticket/
-!.agents/skills/night-run-ticket/**
 !.agents/skills/pr-stats/
 !.agents/skills/pr-stats/**
 !.agents/skills/review-architecture/
@@ -280,3 +282,5 @@ _temp
 !.agents/skills/wave-run/**
 skills-lock.json
 # <<< instruction-kit <<<
+# Worktree agentów (T3 Code, wave-run)
+.worktrees/

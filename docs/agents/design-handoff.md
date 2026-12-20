@@ -42,7 +42,7 @@ Komenda `/kit-ai:design-spec`:
   `/kit-ai:git-end` (gałąź bazowa jest chroniona — spec idzie zwykłym PR-em);
 - po merge'u przełącza issue na `ready-for-agent`.
 
-Od tej chwili issue wraca do wspólnej ścieżki: `/kit-ai:night-run` albo `/kit-ai:headless` w dowolnym kliencie
+Od tej chwili issue wraca do wspólnej ścieżki: `/kit-ai:issue-run` albo `/kit-ai:headless` w dowolnym kliencie
 implementuje ekran wyłącznie według speca. Rozjazd kodu i planszy po implementacji wykrywa
 `/kit-ai:design-audit`.
 
