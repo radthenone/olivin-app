@@ -197,7 +197,7 @@ Nie zakładaj, że którakolwiek z nich cokolwiek zawiera. `Cart`, `Order`, `Pay
 
 ### Co zostało z przebudowy
 
-Wykonane: monorepo, web ze stroną główną, pakiety, bramka Orvala. **Niewykonane:** test przeglądarkowy (#55), web w docker-compose (#56), tożsamość wizualna (paleta w tokenach jest robocza).
+Wykonane: monorepo, web ze stroną główną, pakiety, bramka Orvala, tożsamość wizualna (`docs/design/style.md`). **Niewykonane:** test przeglądarkowy (#55), web w docker-compose (#56).
 
 ## Nazewnictwo w kodzie
 
@@ -308,7 +308,7 @@ Adaptery w **`core/integrations/`** — kurs kruszcu (`metal_rate/`, dostawca pr
 
 **Backend:** `core/`, `apps/`, `common/`, `schema.yaml`, `tests/` (centralnie, nie per-app `tests.py`).
 
-**Tokeny designu:** `@olivin/tokens` — paleta robocza (brand/neutral/semantyczne), typografia, promienie, cienie, breakpointy. Adaptery: `frontend/mobile/tailwind.config.js` (v3) i `frontend/web/scripts/generate-tokens-css.mjs` → `frontend/web/app/tokens.css` (v4). Tożsamość wizualna marki **nie jest** jeszcze dobrana.
+**Tokeny designu:** `@olivin/tokens` — paleta (olivine/brand/neutral i role `roles.dark`/`roles.light`), typografia, promienie, cienie, breakpointy. Adaptery: `frontend/mobile/tailwind.config.js` (v3) i `frontend/web/scripts/generate-tokens-css.mjs` → `frontend/web/app/tokens.css` (v4). Wygląd marki (role, typografia, wzorce): `docs/design/style.md`.
 
 ## CI (`.github/workflows/ci.yml`)
 
