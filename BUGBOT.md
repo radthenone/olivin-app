@@ -21,6 +21,8 @@ If the diff changes files under `frontend/web/src/components/ui/` and they impor
 
 - Add a blocking bug titled "Impure UI library component"
 - Body: "Komponenty `ui/` są czyste: bez danych, nawigacji i i18n, style wyłącznie z tokenów `@olivin/tokens` (`.ai/project.md`, Biblioteka komponentów UI)."
+
+Regeneration task for the Orval client in this repo is `task ovral:generate` (namespace `ovral`, not `orval`; `.ai/project.md`, Codegen). Use it in the body of the Orval rule below instead of `task orval:generate`.
 <!-- /project:rules -->
 
 ## Ogólne
@@ -45,7 +47,7 @@ If changed files include API schema, endpoints, routes, or models affecting API
 **and** the project uses Orval (`codegen: orval` in `.ai/project.profile.yaml`; MCP `get_codegen`):
 
 - Add a blocking bug unless the generated API client (`frontend/packages/api/generated/` — key `api-generated:` or `codegen-output:` in `.ai/project.md` → `## Ścieżki`; defaults to `src/api/generated/` under `web:`) was regenerated.
-- Body: "Po zmianie kontraktu API uruchom `task ovral:generate` i commituj wygenerowany klient."
+- Body: "Po zmianie kontraktu API uruchom `task orval:generate` i commituj wygenerowany klient."
 
 If profile says `codegen: manual` or `codegen: none`: do **not** require Orval regeneration.
 

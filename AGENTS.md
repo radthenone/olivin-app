@@ -33,7 +33,7 @@ Komendy kita w tym pliku i `BUGBOT.md` mają nazwy neutralne (np. `git-start`). 
 <!-- kit:brief-rules -->
 ## Klasyfikacja zadań i reguły MCP (#307, #324)
 
-- **Zadanie kodowe:** tworzenie, edycja lub debug plików w `src/`, `tests/`, `templates/`, `modules/`; implementacja, testy, refactor, pytanie o zachowanie kodu do zmiany.
+- **Zadanie kodowe:** tworzenie, edycja lub debug plików projektu (kod, testy, konfiguracja); implementacja, testy, refactor, pytanie o zachowanie kodu do zmiany.
 - **Zadanie proceduralne:** każda komenda z procedury kita (`git-*`, `review-*`, `create-task`, `create-skill`, `night-run`, `headless`, `/tdd`, `kit-project-*`) oraz każda czynność zapisu na GitHub.
 - **Wymóg wywołania:** przed pierwszą edycją przy zadaniu kodowym lub proceduralnym wywołaj `get_overlay`, a `get_bundle` gdy brief wskazuje moduł. W wątpliwości wywołaj `get_overlay` (koszt mały, błędny fix bez overlay kosztuje dużo).
 - **Bez wywołań MCP:** pytania o język, bazę lub Tiery (są w briefie), rozmowa, wyjaśnienie, odpowiedź tekstowa bez zmiany plików.
@@ -67,12 +67,17 @@ Profil (Tiery backend/web/mobile + `codegen:`) w `.ai/project.profile.yaml`; ove
 ## Priorytet źródeł
 
 1. Polecenie użytkownika  
-2. `.ai/project.md` + bundle MCP  
-3. `git-*` / `review-*` / `git-branch-pr`  
-4. Matt (`/grill-me`, `/tdd`)  
-5. Superpowers (worktree, finishing, debug…)  
-6. Autopilot (po otwarciu PR)  
-7. Ten plik  
+2. `.ai/project.md` (overlay projektu)  
+3. Bundle MCP (`get_bundle`, `get_overlay`)  
+4. `git-*` / `review-*` / `git-branch-pr`  
+5. `BUGBOT.md` (reguły review, blok `project:rules`)  
+6. `docs/adr/` (decyzje architektoniczne wiążące dla zmian)  
+7. `CONTEXT.md` (słownik domeny)  
+8. Matt (`/grill-me`, `/tdd`)  
+9. Superpowers (worktree, finishing, debug…)  
+10. Autopilot (po otwarciu PR)  
+11. Reguły Cursor (bootstrap `use-guides.mdc`)  
+12. `AGENTS.md` (ten plik — lokalny bootstrap, ostatnia instancja)  
 
 Konflikt TDD: Matt `/tdd` *albo* Superpowers TDD — nie oba. Domyślnie Matt na nowe feature’e.
 
@@ -157,6 +162,11 @@ Bootstrap: `scripts/bootstrap-project.sh`.
 ## Reguły projektu
 
 <!-- project:agents -->
+### Wygląd (UI)
+
+- Przed zmianą wyglądu w `frontend/**` przeczytaj `docs/design/style.md` i spec ekranu `docs/design/<N>.md` (numer: `screens.*.spec` w `.ai/design.json`). Plansze Claude Design czyta tylko klient Claude; inne modele pracują wyłącznie ze speców w repo.
+- Kolory, kroje, rozmiary i odstępy tylko z ról `@olivin/tokens` (`bg-background`, `text-foreground` …). Bez hexów, `rgba(…)`, arbitralnych `-[…]` i kroków skali (`neutral-950`, `olivine-300`) poza assetami znaku marki.
+- Element bez wzorca w `style.md` i bez opisu w specu → hand-back `needs-human`, nie własny styl.
 <!-- /project:agents -->
 
 ## Agent skills

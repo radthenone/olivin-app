@@ -2,6 +2,7 @@
 name: review-ui
 description: "Reviewer UI/UX. Use when zmiana dotyka ekranów, formularzy, flow użytkownika lub komponentów wspólnych. Wywołuj jako /kit-ai:review-ui."
 readonly: true
+disallowedTools: Write, Edit, MultiEdit, NotebookEdit
 model: claude-opus-5-5
 effort: medium
 ---

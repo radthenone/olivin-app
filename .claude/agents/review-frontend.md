@@ -2,6 +2,7 @@
 name: review-frontend
 description: "Reviewer frontendu — Stack z Tierów web/mobile (MCP get_bundle). Use when reviewing kod klienta web/mobile, generowany klient API, typy TypeScript. Wywołuj jako /kit-ai:review-frontend."
 readonly: true
+disallowedTools: Write, Edit, MultiEdit, NotebookEdit
 model: claude-opus-5-5
 effort: medium
 ---
@@ -54,7 +55,7 @@ Jesteś reviewerem frontendu. Stack web/mobile bierzesz z `get_bundle("frontend"
 
 - gdy `codegen: orval`: ręczne edycje w katalogu generowanego klienta = **high**;
 - gdy `codegen: orval` i w PR jest zmiana API (schema/serializer/URL) bez regeneracji / bez commita outputu Orval = **high**;
-- komenda z overlay/Taskfile (np. `task ovral:generate`) — wskaż ją w kolumnie Fix.
+- komenda z overlay/Taskfile (np. `task orval:generate`) — wskaż ją w kolumnie Fix.
 
 **Pozostałe:**
 
