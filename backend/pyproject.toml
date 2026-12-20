@@ -33,7 +33,7 @@ dependencies = [
     "django-countries>=9.1.0",
     "django-phonenumber-field>=9.1.0",
     "phonenumbers>=9.0.45",
-    "fido2>=2.1.1",
+    "fido2>=2.3.0",
     "google-auth",
     "requests>=2.32.3",
     "weasyprint>=70.0",
