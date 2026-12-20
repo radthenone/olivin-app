@@ -193,7 +193,7 @@ Opisz tu **tylko** rozjazdy tego repo względem docelowych modułów MCP
 
 Nie zakładaj, że którakolwiek z nich cokolwiek zawiera. `Cart`, `Order`, `Payment`, stan magazynowy i rezerwacje już są.
 
-**Nie istnieje po stronie frontendu:** `features/cart`, `features/checkout`, `features/orders`, `features/payments`. Mobile ma `auth`, `account`, `profile`, `catalog`; web nie ma katalogu `src/features/`.
+**Nie istnieje po stronie frontendu:** `features/checkout`, `features/payments`. Mobile ma `auth`, `account`, `profile`, `catalog`, `cart`, `orders`, `favorites`, `delivery-country`; web nie ma katalogu `src/features/`.
 
 ### Co zostało z przebudowy
 
