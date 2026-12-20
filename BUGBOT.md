@@ -8,11 +8,6 @@ Stack każdego Tieru: MCP `get_bundle`. Dostosuj ścieżki i taski do `.ai/proje
 <!-- project:rules -->
 <!-- Reguły olivin ponad szablon kita — ten blok przechodzi przez `kit-ai reload` bez zmian. -->
 
-If the diff adds or renames a class, function, method, variable or test (`test_*`, `class Test*`) whose name is not in English (e.g. `test_pusty_koszyk_jest_odrzucony`, `TestSkladanieZamowienia`):
-
-- Add a blocking bug titled "Non-English identifier"
-- Body: "Nazwy w kodzie po angielsku, także testy; opis zachowania po polsku w docstringu (`.ai/project.md`, Nazewnictwo w kodzie)."
-
 Flag `permission_classes = []` on new DRF viewsets without justification.
 
 If the PR modifies `frontend/`, flag imports from `react-native` in `.web.tsx` files (`task lints:frontend:typecheck` must pass).

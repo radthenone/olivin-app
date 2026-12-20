@@ -328,3 +328,14 @@ Adaptery w **`core/integrations/`** — kurs kruszcu (`metal_rate/`, dostawca pr
 - Web: `task web:test`
 - Mobile: `bun test ./src` w `frontend/mobile`, `task mobile:smoke`
 - Frontend: `task lints:frontend:lint:check`, `task lints:frontend:typecheck`
+
+## Bramki po ścieżkach
+
+`kit-ai gates --run` uruchamia przed pushem komendy reguł pasujących do zmienionych plików. Testy dotknięte ticketem (`task test:backend-fast -- <ścieżki>`) sesja ticketu puszcza osobno.
+
+- `backend/**/*.py`: `task lints:backend:ruff:check && task lints:backend:typecheck`
+- `backend/**/models.py`, `backend/**/migrations/**`: `task db:migrations:check`
+- `backend/**/*.py`: `task backend:schema:check`
+- `frontend/**/*.ts`, `frontend/**/*.tsx`: `task lints:frontend:lint:check && task lints:frontend:typecheck`
+- `frontend/web/**`: `task web:test`
+- `frontend/mobile/**`: `cd frontend/mobile && bun test ./src`
