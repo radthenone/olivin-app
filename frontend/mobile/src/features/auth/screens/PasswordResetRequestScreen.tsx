@@ -5,8 +5,12 @@ import { ErrorMessage } from "@ui/feedback/ErrorMessage";
 import { Button } from "@ui/primitives/Button";
 import { TextField } from "@ui/primitives/TextField";
 import { AuthShell } from "../components/AuthShell";
+import { passwordResetFailureMessage } from "../forms/password-reset-messages";
 import { passwordResetRequestSchema } from "../forms/password-reset.schema";
-import { useRequestPasswordReset } from "../hooks/use-request-password-reset";
+import {
+  passwordResetErrorCode,
+  useRequestPasswordReset,
+} from "@olivin/features/auth";
 
 /**
  * Ekran rozpoczęcia resetu hasła.
@@ -37,7 +41,7 @@ export function PasswordResetRequestScreen() {
       subtitle="Podaj email konta. Jeśli istnieje, wyślemy kod do ustawienia nowego hasła."
       footer={
         <Link href="/login">
-          <Text className="text-center text-base text-neutral-950 underline">
+          <Text className="text-center text-base text-foreground underline">
             Wróć do logowania
           </Text>
         </Link>
@@ -62,7 +66,12 @@ export function PasswordResetRequestScreen() {
       <ErrorMessage
         message={
           formError ??
-          (requestReset.isError ? "Nie udało się wysłać resetu hasła." : null)
+          (requestReset.isError
+            ? passwordResetFailureMessage(
+                passwordResetErrorCode(requestReset.error),
+                "Nie udało się wysłać resetu hasła.",
+              )
+            : null)
         }
       />
 

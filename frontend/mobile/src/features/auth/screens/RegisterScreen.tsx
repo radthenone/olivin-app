@@ -11,7 +11,7 @@ import {
   registerSchema,
   toSignupConsentsBody,
 } from "../forms/register.schema";
-import { useRegister } from "../hooks/use-register";
+import { useRegister } from "@olivin/features/auth";
 
 /**
  * Ekran rejestracji.
@@ -67,7 +67,7 @@ export function RegisterScreen() {
       subtitle="Załóż konto klienta Olivin. Po rejestracji możesz zostać poproszony o potwierdzenie adresu email."
       footer={
         <Link href="/login">
-          <Text className="text-center text-base text-neutral-950 underline">
+          <Text className="text-center text-base text-foreground underline">
             Masz już konto? Zaloguj się
           </Text>
         </Link>

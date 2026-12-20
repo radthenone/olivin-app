@@ -1,0 +1,31 @@
+# Kraj dostawy z Unii i waluta katalogu na mobile (#366).
+#
+# Weryfikuje na stubie katalogu:
+#   1. Ustawienie Polski daje ceny w złotych (zł).
+#   2. Wybór kraju Unii (Niemcy) daje ceny w euro (€).
+#   3. Wybór przetrwa restart aplikacji bez czyszczenia stanu.
+#
+# Wymagania jak w catalog-browse-and-variant.yaml: zalogowany użytkownik,
+# uruchomiony stub API katalogu (EXPO_PUBLIC_CATALOG_API_URL).
+#
+# Uwaga: flow niesprawdzony w CI, dopóki job mobile-e2e (#389) nie trafi na dev.
+appId: com.olivin.frontend
+---
+- launchApp
+- tapOn: "Katalog"
+- tapOn:
+    id: "delivery-country-trigger"
+- tapOn:
+    id: "delivery-country-option-PL"
+- assertVisible: ".*zł.*"
+- tapOn:
+    id: "delivery-country-trigger"
+- tapOn:
+    id: "delivery-country-option-DE"
+- assertVisible: "Niemcy"
+- assertVisible: ".*€.*"
+- stopApp
+- launchApp
+- tapOn: "Katalog"
+- assertVisible: "Niemcy"
+- assertVisible: ".*€.*"

@@ -1,12 +1,15 @@
 ---
-name: review-architecture
+name: kit-ai:review-architecture
 description: Reviewer architektury monorepo. Use when zmiana dotyka kontraktu API, struktury monorepo lub wzorca capability-provider. Wywołuj jako /review-architecture.
 readonly: true
 ---
 
+Język odpowiedzi, prompt dla subagenta i hand-back: z MCP `get_language` (Profil), niezależnie od języka wejścia.
+
 ## Reguły wspólne (obowiązkowe)
 
 Przestrzegaj `AGENTS.md` oraz reguł git/review.
+Standardy projektu czytasz z `CODING_STANDARDS.md` (indeks źródeł w kolejności ważności).
 
 - brak commit/push na chronione branche — tylko PR;
 - przed pushem: `/review-bugbot`.
@@ -33,12 +36,12 @@ Jesteś reviewerem architektury tego repo.
 
 1. `get_bundle("architecture")`.
 2. `get_overlay()` — ścieżki; `codegen:` z profilu (MCP `get_codegen`).
-3. BUGBOT.md — unikaj overlapu.
+3. `CODING_STANDARDS.md` — źródła standardów; unikaj overlapu.
 
 ### Sprawdzaj w diffie
 
 - zgodność z capability-provider / monorepo-layout z bundle;
-- zmiana kontraktu API przy `codegen: orval` bez regeneracji klienta (task z overlay, np. `ovral:generate`);
+- zmiana kontraktu API przy `codegen: orval` bez regeneracji klienta (task z overlay, np. `orval:generate`);
 - logika biznesowa przeciekająca do klienta;
 - brak separacji platform (backend / web / mobile) w kodzie wspólnym.
 

@@ -13,7 +13,6 @@
 | Znaczenie pojęcia domenowego                          | `CONTEXT.md`                            |
 | Dlaczego zdecydowano tak, a nie inaczej               | `docs/adr/`                             |
 | Co ma powstać                                         | zgłoszenia na trackerze                 |
-| Wzorzec implementacji sklepu (referencja, nie prawda) | `backend/src/_temp/`, `frontend/_temp/` |
 
 ## Codegen
 
@@ -29,8 +28,8 @@ Task regeneracji klienta w tym repo: `task ovral:generate` (namespace to `ovral`
 
 | Wejście  | Plik (nie HTTP)                                                                   | Mutator               |
 | -------- | --------------------------------------------------------------------------------- | --------------------- |
-| Allauth  | `backend/src/allauth-schema.json` (snapshot; odśwież `task ovral:schema:allauth`) | `src/auth-mutator.ts` |
-| DRF apps | `backend/src/schema.yaml` (pilnowany przez `backend:schema:check`)                | `src/app-mutator.ts`  |
+| Allauth  | `backend/src/allauth-schema.json` (snapshot; odśwież `task ovral:schema:allauth`) | `frontend/packages/api/src/auth-mutator.ts` |
+| DRF apps | `backend/src/schema.yaml` (pilnowany przez `backend:schema:check`)                | `frontend/packages/api/src/app-mutator.ts`  |
 
 Generowane są też schematy Zod (`.zod.ts`) dla obu wejść.
 
@@ -56,6 +55,8 @@ Katalog kodu każdego Tieru — moduły Stacków odwołują się do tych kluczy 
 - design-tokens: `frontend/packages/tokens/`
 - routes-web: `frontend/web/app/`
 - routes-mobile: `frontend/mobile/app/`
+- api-generated: `frontend/packages/api/generated/`
+- ui: `frontend/web/src/components/ui/`
 - Taskfile: `Taskfile.yml` — główny punkt wejścia komend
 
 ## Taskfile
@@ -76,6 +77,15 @@ Web: `task web:run` (dev, port 3000), `task web:build`, `task web:tokens` (regen
 ### Shell
 
 Komendy w **bash** (Git Bash na Windowsie). Nie PowerShell.
+
+## Komendy
+
+- test-fast backend: `task test:backend-fast -- <ścieżki>`
+- test-full backend: `task test:backend-local -- -n auto`
+- smoke backend: `task backend:run` + `curl -fsS http://127.0.0.1:8020/health/`
+- smoke web: `task web:up` + `curl -fsS -o /dev/null -w "%{http_code}" http://localhost:3000/pl` (oraz trasy z zakresu ticketu) + `E2E_LIVE_BACKEND=1 task web:e2e`
+- smoke mobile: `task mobile:smoke`
+- smoke-stop: `docker compose --profile backend --profile web stop` (zatrzymuje, nie usuwa; sieć `olivin-network` jest `external`, wolumeny zostają)
 
 ## Docker (dev)
 
@@ -108,16 +118,20 @@ Testy integracyjne: `docker-compose.test.yml`, próg pokrycia **60%**.
 | `EXPO_PUBLIC_EMULATOR_URL` | `10.0.2.2:8020` (emulator Androida)                                                                       |
 | `EXPO_PUBLIC_VERSION`      | `v1` — wersjonowanie API (`URLPathVersioning`)                                                            |
 | Sieć Docker                | **`olivin-network`** — musi istnieć przed `docker compose up`                                             |
-| `FREE_SHIPPING_THRESHOLD`  | **50000** groszy — próg darmowej dostawy wspólny dla sklepu (`components/shop.py`); pusta wartość wyłącza |
+| `FREE_SHIPPING_THRESHOLD`  | **50000** groszy — próg darmowej dostawy wspólny dla sklepu (`backend/src/core/settings/components/shop.py`); pusta wartość wyłącza |
 
 Zmienne ładowane z `.env` oraz `.envs/dev/**` przez `dotenv:` w `Taskfile.yml` i `core/envs.py`; przy `DJANGO_ENVIRONMENT=testing` (pytest) `core/envs.py` nie czyta żadnego z tych plików.
+
+### Host local (Windows)
+
+Docker i `task` dozwolone. Po zmianie w tierze uruchom `smoke <tier>` i wpisz komendę, URL i kod HTTP do PR. `task web:run` blokuje sesję (`interactive: true`), więc agent używa `task web:up`. Stack ma stałe `container_name` i porty 8020/3000, zastępuje działający stack dev i montuje kod z checkoutu, z którego go uruchomiono (`./backend/src`, `./frontend`). Po smoke agent zatrzymuje stack (`smoke-stop`) tylko wtedy, gdy sam go postawił i żaden inny wątek go nie używa ani na niego nie czeka; zastany działający stack zostawia. Smoke nie uruchamia `down -v`, `db:clean:volumes`, `backend:clean-docker` ani `docker system prune`.
 
 ### Serwer VPS — tylko lekkie komendy
 
 Dotyczy pracy na zdalnym serwerze (VPS, np. Mikrus), a nie na lokalnej maszynie dewelopera. Rozpoznasz go po Linuksie bez desktopu z małymi zasobami (`nproc` ≤ 2 albo `free -g` ≤ 8 GB) albo po kontenerze LXC (`systemd-detect-virt` → `lxc`). Na takim serwerze mogą działać cudze usługi produkcyjne, które nie mogą paść.
 
 - **Nie** uruchamiaj: `docker compose up/build/run`, `task test:backend`, `test:backend-cmd`, `test:backend-watch`, `test:backend-integration`, `test:backend-build`, `task web:run` (`next dev`), `web:build`, `web:e2e`.
-- **Wolno**: `task test:backend-local`, `test:backend-local-unit`, `lints:backend:ruff:check`, `lints:backend:typecheck`, `lints:frontend:lint:check`, `lints:frontend:typecheck`, `db:migrations:check`, `backend:schema:check`.
+- **Wolno**: `task test:backend-local`, `test:backend-fast`, `test:backend-local-unit`, `lints:backend:ruff:check`, `lints:backend:typecheck`, `lints:frontend:lint:check`, `lints:frontend:typecheck`, `db:migrations:check`, `backend:schema:check`.
 - Resztę weryfikuje CI na GitHubie (ten sam zestaw bez Dockera + e2e) — push brancha i sprawdź checki PR.
 - Nie restartuj `dockerd` i nie czyść cudzych kontenerów ani obrazów (żadnego `docker system prune`).
 
@@ -169,8 +183,8 @@ Opisz tu **tylko** rozjazdy tego repo względem docelowych modułów MCP
 - `backend/src/apps/orders` — **Zamówienie:** `Order` (numer losowy, nie kolejny; użytkownik albo e-mail gościa, kopia adresu, kopia metody dostawy i jej kosztu, `currency`/`exchange_rate` = PLN/1, `discount_amount`/`coupon_amount` = 0, wersja regulaminu) i `OrderItem` (kopia nazwy, SKU, ceny, VAT, grawerunku i rozmiarów — ADR 0010). Statusy `pending`→`paid`→(`in_production`)→`packed`→`shipped`→`delivered`, `cancelled`/`returned`; przejścia w mapie `ALLOWED_TRANSITIONS`, `in_production` tylko przy wyrobie na zamówienie. Przejście w `delivered` (każdą drogą przez `Order.save()`, także z panelu) zapisuje raz `delivered_at` — datę doręczenia, od której biegną terminy zwrotu; tylko do odczytu w panelu i w `GET /orders/{number}/` (`deliveredAt`). `POST /orders/` w jednej transakcji waliduje stan, zgodę na regulamin, limit gościa 10 000 zł i dostępność metody, robi snapshot, zakłada rezerwacje i czyści koszyk. `GET /orders/` tylko dla zalogowanego; `GET /orders/{number}/` gość otwiera numerem **i** `?email=`. `POST /orders/{number}/cancel/` — `pending` od razu, `paid` przez zwrot (patrz Payments). Zadania beat: `cancel_stale_orders` co godzinę. **Dokumenty sprzedaży** (ADR 0026): `SalesDocument` (rodzaj `confirmation`/`invoice`/`correction`, numer ciągły w obrębie rodzaju i roku z licznika `DocumentCounter` blokowanego `select_for_update`, rok i data wg czasu Warszawy, klucz PDF w buckecie `documents`). Zadanie `issue_sales_documents` startuje po commicie przejścia w `paid` (webhook), potwierdzenie zawsze, faktura imienna gdy `Order.invoice_requested` (pole `invoiceRequested` przy `POST /orders/`, dane nabywcy = odbiorca i adres z zamówienia); powtórka niczego nie dubluje. Sprzedawca na wydruku z ustawień `SELLER_NAME`/`SELLER_ADDRESS`/`SELLER_TAX_ID`. `GET /orders/{number}/documents/` — lista z adresem podpisanym na `S3_SIGNED_URL_TTL`, bez stronicowania, gość po `?email=`. Test równoległej numeracji wymaga Postgresa: `TEST_DATABASE=postgres` + `POSTGRES_*`, inaczej pomijany. Zamówienia gościa podpina do konta sygnał allauth `email_confirmed` — dopiero po potwierdzeniu adresu, nie przy rejestracji. **Koszyk:** `Cart` (użytkownik **albo** `session_key` gościa, ograniczenie w bazie; token wydawany przy pierwszym dodaniu pozycji w polu `cartToken` odpowiedzi, a klient podaje go z powrotem w nagłówku żądania `X-Cart-Token`) i `CartItem` (wariant, ilość ≤ 5, grawerunek, `second_size`/`second_engraving_text` dla pary). Koszyk **nie** zamraża ceny — wycena idzie z wariantu przy odczycie. Para tylko z wyrobu na zamówienie (ADR 0024). API `AllowAny`, bez stronicowania: `GET /cart/`, `POST /cart/items/`, `PATCH`/`DELETE /cart/items/{id}/`, `POST /cart/merge/` (tylko zalogowany); każda odpowiedź to cały koszyk z `discountAmount`/`couponAmount` (na razie zerowe). Sam odczyt koszyka też odświeża znacznik aktywności, najwyżej raz na dobę. Zadanie beat `purge_stale_guest_carts` co dobę kasuje koszyki gości bez aktywności 30 dni. Testy w `backend/src/tests/orders/`.
 - `backend/src/apps/shipping` — `ShippingMethod` (rodzaj `courier`/`eu` — wysyłka wyłącznie kurierem, ADR 0036, strefa `PL`/`EU`, stała stawka, górna wartość zamówienia jako `max_order_value`, aktywność). Ubezpieczenia nie ma w modelu — jest wliczone w stawkę (ADR 0028). Próg darmowej dostawy to **ustawienie** `FREE_SHIPPING_THRESHOLD` (grosze, `core/settings/components/shop.py`), nie model. API **tylko do odczytu**: `GET /shipping-methods/?order_value=&zone=`, `AllowAny`, bez stronicowania — metody z kosztem policzonym dla wartości koszyka; metoda w innej walucie niż koszyk jest odfiltrowana, nie zgłaszana błędem. Mutacje wyłącznie w panelu (ADR 0021). `Shipment` (zamówienie, numer śledzenia, `declared_value`) wpisywany **wyłącznie w panelu** — adapter przewoźnika to późniejszy bilet (ADR 0027); klient widzi go tylko do odczytu jako `shipments` w `GET /orders/` i `/orders/{number}/` (numer śledzenia, `shippingMethodKind`, `createdAt`) — `declared_value` nie wychodzi przez API. Testy w `backend/src/tests/shipping/`.
 - `backend/src/common/` — pola, modele bazowe w tym `TranslatableModel`, lokalizacja, pieniądze (`money/`) i slugi katalogu (`slugs.py`).
-- `frontend/mobile/` — aplikacja Expo: ekrany auth (logowanie, rejestracja, MFA, weryfikacja e-mail, reset hasła, logowanie kodem), konto, profil.
-- `frontend/web/` — aplikacja Next.js 16 (App Router, Tailwind v4). **Jedna trasa**: strona główna ze stanem zdrowia backendu. Zero ekranów sklepu.
+- `frontend/mobile/` — aplikacja Expo: ekrany auth (logowanie, rejestracja, MFA, weryfikacja e-mail, reset hasła, logowanie kodem), konto, profil oraz katalog produktów (trasy `products` w grupie `app/(app)`, kod w `src/features/catalog`).
+- `frontend/web/` — aplikacja Next.js 16 (App Router, Tailwind v4), trasy pod `app/[locale]/`: strona główna, katalog (`products`, `categories`, `collections` ze stronami not-found) i auth (`login`, `register`, `reset-password`); poza tym `app/api/revalidate`. Bez koszyka i kasy.
 - `frontend/packages/` — `@olivin/config` (tsconfig, eslint, prettier, loader env), `@olivin/tokens` (tokeny designu, CommonJS + d.ts), `@olivin/api` (klient Orval obu schematów + kontrakt transportu), `@olivin/schemas` i `@olivin/money` (**puste** szkielety).
 
 **Puste szkielety po `startapp` — dziewięć linii kodu każdy, zero modeli, zero migracji:**
@@ -179,11 +193,11 @@ Opisz tu **tylko** rozjazdy tego repo względem docelowych modułów MCP
 
 Nie zakładaj, że którakolwiek z nich cokolwiek zawiera. `Cart`, `Order`, `Payment`, stan magazynowy i rezerwacje już są.
 
-**Nie istnieje po stronie frontendu:** `features/catalog`, `features/cart`, `features/checkout`, `features/orders`, `features/payments`. Są tylko `auth`, `account`, `profile`.
+**Nie istnieje po stronie frontendu:** `features/checkout`, `features/payments`. Mobile ma `auth`, `account`, `profile`, `catalog`, `cart`, `orders`, `favorites`, `delivery-country`; web nie ma katalogu `src/features/`.
 
 ### Co zostało z przebudowy
 
-Wykonane: monorepo, web ze stroną główną, pakiety, bramka Orvala. **Niewykonane:** test przeglądarkowy (#55), web w docker-compose (#56), tożsamość wizualna (paleta w tokenach jest robocza).
+Wykonane: monorepo, web ze stroną główną, pakiety, bramka Orvala, tożsamość wizualna (`docs/design/style.md`). **Niewykonane:** test przeglądarkowy (#55), web w docker-compose (#56).
 
 ## Nazewnictwo w kodzie
 
@@ -236,13 +250,17 @@ Dopisuje `/kit-project-edit` (tryb odstępstwa), jedna linia na wyjątek:
 | Regeneracja projektu natywnego  | `task mobile:prebuild:clean`                                          |
 | Web                             | `task web:run` — Next dev na porcie 3000, natywnie, poza Dockerem     |
 
-`web.output: "static"` w `app.config.js`. Platforma w kodzie przez `moduleSuffixes: [".native", ".web", ""]`. Pliki: `session-token.storage.native.ts` (SecureStore) vs `.web.ts` (cookies). Wybór klienta allauth: `src/core/auth/platform.ts`.
+`web.output: "static"` w `app.config.js`. Platforma w kodzie przez `moduleSuffixes: [".native", ".web", ""]`. Pliki: `session-token.storage.native.ts` (SecureStore) vs `.web.ts` (cookies). Wybór klienta allauth: `frontend/mobile/src/core/config/platform/platform.ts`.
 
 OAuth wymaga **Dev Client**, nie działa w Expo Go.
 
 ## Biblioteka komponentów UI (web)
 
-Komponenty w `web/components/ui/` są czyste: nie pobierają danych, nie nawigują i nie wołają i18n. Teksty dostają przez propsy, a style biorą wyłącznie z tokenów według modułu `stack:frontend:ui-structure` z bundla. Dowolne wartości Tailwinda z liczbą albo kolorem (`-[...]`) też są literałami. Warianty `data-[state=open]:` i `aria-[...]` z shadcn są dozwolone. Układ plików jest płaski, taki jak generuje CLI shadcn. Zmieniamy go, jeśli pierwszy `/design-sync` wymusi foldery. Komponenty złożone z domeny mieszkają w `web/components/<obszar>/` i nie trafiają do synchronizacji z Claude Design. Mobile (RNR) trzyma te same nazwy komponentów, warianty i tokeny (ADR 0003). Tor designu jest opisany w `docs/open-decisions.md`.
+Komponenty w `frontend/web/src/components/ui/` są czyste: nie pobierają danych, nie nawigują i nie wołają i18n. Teksty dostają przez propsy, a style biorą wyłącznie z tokenów według modułu `stack:frontend:ui-structure` z bundla. Dowolne wartości Tailwinda z liczbą albo kolorem (`-[...]`) też są literałami. Warianty `data-[state=open]:` i `aria-[...]` z shadcn są dozwolone. Układ plików jest płaski, taki jak generuje CLI shadcn. Zmieniamy go, jeśli pierwszy `/design-sync` wymusi foldery. Komponenty złożone z domeny mieszkają w `frontend/web/src/components/<obszar>/` i nie trafiają do synchronizacji z Claude Design. Mobile (RNR) trzyma te same nazwy komponentów, warianty i tokeny (ADR 0003). Tor designu jest opisany w `docs/open-decisions.md`.
+
+## Specy layoutu (design)
+
+Każdy spec ekranu w `docs/design/<N>.md` dziedziczy `docs/design/style.md`: role z `@olivin/tokens` i ich mapowanie ze skal artefaktu, typografię, wzorce komponentów i regułę „wg style.md”. Spec opisuje tylko to, czym ekran się różni. Elementu, którego spec nie opisuje, nie improwizujesz: budujesz go z wzorców `style.md`. Gdy żaden wzorzec nie pasuje, robisz hand-back `needs-human`. Spec szkieletu sklepu (panel boczny web, ikony i arkusze mobile): `docs/design/495.md`.
 
 ## Storage
 
@@ -253,7 +271,7 @@ Komponenty w `web/components/ui/` są czyste: nie pobierają danych, nie nawiguj
 
 ## Konwencje API (rozstrzygnięte 2026-09-19)
 
-**W kodzie globalnie** (`core/settings/components/auth.py`, `core/api/`): paginacja, backendy filtrów, limity żądań i domyślna permisja. Limity trzymają historię w cache'u — `CACHES` wskazuje Redisa (`components/cache.py`, `REDIS_CACHE_URL`, domyślnie baza 1), bo pamięć procesu mnoży limit przez liczbę workerów. Reszta punktów niżej dotyczy widoków, które dopiero powstaną.
+**W kodzie globalnie** (`core/settings/components/auth.py`, `core/api/`): paginacja, backendy filtrów, limity żądań i domyślna permisja. Limity trzymają historię w cache'u — `CACHES` wskazuje Redisa (`backend/src/core/settings/components/cache.py`, `REDIS_CACHE_URL`, domyślnie baza 1), bo pamięć procesu mnoży limit przez liczbę workerów. Reszta punktów niżej dotyczy widoków, które dopiero powstaną.
 
 - Permisje: globalnie `IsAuthenticated` zostaje. `AllowAny` odczyt: products, categories, collections, aktywne promotions, shipping-methods. Koszyk gościa po `session_key`. Zapis własnych danych: zalogowany + queryset filtrowany po `request.user`. **Bez django-guardian.**
 - Mutacje katalogu, promocji, kursów kruszcu, metod dostawy — **wyłącznie Django admin** (ADR 0021). Zero POST/PUT/DELETE na te zasoby w API. Staff nie ma osobnego API.
@@ -264,8 +282,8 @@ Komponenty w `web/components/ui/` są czyste: nie pobierają danych, nie nawiguj
 - Throttling DRF (wbudowany): anon 60/min, user 300/min; osobny scope `auth` 10/min, włączany na widoku przez `throttle_scope` — czeka na logowanie i walidację kuponu. Stripe webhook: podpis + idempotencja przez `WebhookEvent`. Stripe Radar włączony. Limity: max 5 szt. na pozycję, gość max 10 000 zł (powyżej wymaga konta).
 - Staff: TOTP obowiązkowe dla `is_staff` (allauth); e-mail do właściciela po aktywacji `MetalRate`; `LogEntry` admina jako audyt.
 - Celery beat (`DatabaseScheduler` jest; aplikacja Celery ładowana z `core/__init__.py`): `propose_metal_rates` pierwszego dnia miesiąca i `translate_published_catalog` co 24 h — **w kodzie**; sprzątanie koszyków gości co dobę, rezerwacje co 5 min (TTL 30 min), `pending` > 24 h → `cancelled` co godzinę — **w kodzie**; MetalRate miesięcznie → proposed; NBP dziennie; porzucone koszyki e-mail po 24 h (opt-in). `Watch` zdarzeniowo, nie cyklicznie.
-- Analityka: Umami self-hosted (kontener + baza na tym samym Postgresie), bez cookies; baner web: „niezbędne” + „marketing” (off), bez „analityczne”. `apps/analytics` usunięta. Mobile: nic.
-- Testy: backend pytest per app + factory_boy, markery, 60%; MSW w `packages/api` wspólny web+mobile; Playwright smoke web; Maestro smoke mobile (ADR 0020). Kolejność: backend → MSW → Playwright → Maestro.
+- Analityka: Umami self-hosted (kontener + baza na tym samym Postgresie), bez cookies; baner web: „niezbędne” + „marketing” (off), bez „analityczne”. Aplikacja analytics usunięta. Mobile: nic.
+- Testy: backend pytest per app + factory_boy, markery, 60%; MSW w `frontend/packages/api/` wspólny web+mobile; Playwright smoke web; Maestro smoke mobile (ADR 0020). Kolejność: backend → MSW → Playwright → Maestro.
 - Paczki instalowane przy bilecie, nie z góry: backend `weasyprint`, `deepl`; frontend `msw`, `expo-notifications`, `expo-file-system`, `expo-sharing`. Widget InPost odpada — ADR 0036 zastąpił paczkomaty wysyłką kurierem. **Nie**: guardian, django-weasyprint, elasticsearch, GA, Plausible CE.
 
 ## Payments
@@ -290,21 +308,34 @@ Adaptery w **`core/integrations/`** — kurs kruszcu (`metal_rate/`, dostawca pr
 
 **Backend:** `core/`, `apps/`, `common/`, `schema.yaml`, `tests/` (centralnie, nie per-app `tests.py`).
 
-**Tokeny designu:** `@olivin/tokens` — paleta robocza (brand/neutral/semantyczne), typografia, promienie, cienie, breakpointy. Adaptery: `mobile/tailwind.config.js` (v3) i `web/scripts/generate-tokens-css.mjs` → `web/app/tokens.css` (v4). Tożsamość wizualna marki **nie jest** jeszcze dobrana.
+**Tokeny designu:** `@olivin/tokens` — paleta (olivine/brand/neutral i role `roles.dark`/`roles.light`), typografia, promienie, cienie, breakpointy. Adaptery: `frontend/mobile/tailwind.config.js` (v3) i `frontend/web/scripts/generate-tokens-css.mjs` → `frontend/web/app/tokens.css` (v4). Wygląd marki (role, typografia, wzorce): `docs/design/style.md`.
 
 ## CI (`.github/workflows/ci.yml`)
 
-**Backend:** uv sync → Ruff → Pyrefly → `task db:migrations:check` → `task backend:schema:check` → `task test:backend-local -- src/ -m "not integration"`.
+**Backend:** uv sync → Ruff → Pyrefly → `task db:migrations:check` → `task backend:schema:check` → `task test:backend-local -- src/ -m "not integration" -n auto`.
 
-**Frontend:** bun frozen → ESLint → tsc → Prettier.
+**Frontend:** bun frozen → guard `bun.lock` → ESLint → `task lints:frontend:ui:check` → `task web:test` → `bun test ./src` w `frontend/packages/features` i `frontend/packages/schemas` → tsc → `task ovral:check` → Prettier → `task web:e2e` (Playwright, job „Web smoke test”).
+
+**Mobile:** bun frozen → `task mobile:smoke` (bundle web/android/ios) → `task mobile:doctor`.
 
 **Pre-commit:** osobny job uruchamiający te same hooki co `git commit`.
 
-**Frontend w CI dodatkowo:** `task ovral:check` — rozjazd wygenerowanego klienta ze schematem zatrzymuje przepływ.
-
-**Czego CI nie robi:** testów integracyjnych w Dockerze, żadnych testów frontendu (brak runnera), buildów EAS, buildu weba.
+**Czego CI nie robi:** testów integracyjnych w Dockerze, smoke na żywym backendzie, buildów EAS, buildu weba.
 
 ## Kontrole po zmianach
 
-- Backend: `task test:backend-local -- <ścieżka>`, `task lints:backend:ruff:check`, `task lints:backend:typecheck`
+- Backend: `task test:backend-fast -- <ścieżka>`, `task lints:backend:ruff:check`, `task lints:backend:typecheck`
+- Web: `task web:test`
+- Mobile: `bun test ./src` w `frontend/mobile`, `task mobile:smoke`
 - Frontend: `task lints:frontend:lint:check`, `task lints:frontend:typecheck`
+
+## Bramki po ścieżkach
+
+`kit-ai gates --run` uruchamia przed pushem komendy reguł pasujących do zmienionych plików. Testy dotknięte ticketem (`task test:backend-fast -- <ścieżki>`) sesja ticketu puszcza osobno.
+
+- `backend/**/*.py`: `task lints:backend:ruff:check && task lints:backend:typecheck`
+- `backend/**/models.py`, `backend/**/migrations/**`: `task db:migrations:check`
+- `backend/**/*.py`: `task backend:schema:check`
+- `frontend/**/*.ts`, `frontend/**/*.tsx`: `task lints:frontend:lint:check && task lints:frontend:typecheck`
+- `frontend/web/**`: `task web:test`
+- `frontend/mobile/**`: `cd frontend/mobile && bun test ./src`

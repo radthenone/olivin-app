@@ -386,3 +386,57 @@ class TestSearchOnPostgres:
     def test_full_text_finds_by_description(self, api_client, catalog):
         """Pełny tekst znajduje po opisie."""
         assert _names(api_client, search="pancerka") == ["Łańcuszek złoty"]
+
+
+@pytest.mark.django_db
+class TestSlugFilter:
+    """Filtr po liście slugów `?slug=a,b,c` (#565)."""
+
+    def test_returns_only_requested_published_products(self, api_client):
+        """Zwraca wyłącznie podane opublikowane produkty; szkice i nieznane pomija."""
+        from tests.factories.products import ProductFactory
+
+        first = PublishedProductFactory(name="Pierwszy")
+        second = PublishedProductFactory(name="Drugi")
+        PublishedProductFactory(name="Trzeci")
+        draft = ProductFactory(name="Szkic")
+
+        names = _names(
+            api_client,
+            slug=f"{first.slug},{second.slug},{draft.slug},missing-slug",
+        )
+
+        assert set(names) == {"Pierwszy", "Drugi"}
+
+    def test_rejects_list_exceeding_max_length(self, api_client):
+        """Lista dłuższa niż 500 slugów jest odrzucana błędem 400."""
+        slugs = ",".join(f"item-{i}" for i in range(501))
+
+        response: Any = api_client.get(reverse("product-list"), {"slug": slugs})
+
+        assert response.status_code == 400
+
+    def test_blank_tokens_return_empty_list(self, api_client):
+        """Same przecinki nie zwracają całego katalogu."""
+        PublishedProductFactory(name="Produkt")
+
+        assert _names(api_client, slug=",,,") == []
+
+    def test_query_budget_does_not_grow_with_slug_list_length(
+        self, api_client, django_assert_max_num_queries
+    ):
+        """Liczba zapytań nie rośnie wraz z długością listy slugów."""
+        products: list[str] = []
+        for index in range(8):
+            product = PublishedProductFactory()
+            ProductVariantFactory(product=product, sku=f"SLUG-{index}", price=10000)
+            assert product.slug is not None
+            products.append(product.slug)
+
+        with django_assert_max_num_queries(12):
+            response: Any = api_client.get(
+                reverse("product-list"), {"slug": ",".join(products)}
+            )
+
+        assert response.status_code == 200
+        assert len(response.json()["results"]) == 8

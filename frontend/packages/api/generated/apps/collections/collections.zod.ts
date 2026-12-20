@@ -30,6 +30,7 @@ export const CollectionsListResponse = zod.object({
   "name": zod.string(),
   "slug": zod.string().regex(collectionsListResponseResultsItemSlugRegExp).describe('Angielski identyfikator w adresie. Puste pole zostanie wypełnione z nazwy przy zapisie. Po zapisaniu nie da się go zmienić.'),
   "description": zod.string().describe('Opis kampanii albo sezonu po polsku'),
+  "isLimited": zod.boolean().describe('Oznacza kolekcję jako limitowaną w sklepie'),
   "productCount": zod.int().describe('Liczba opublikowanych produktów w kolekcji')
 }).describe('Kolekcja na liście — bez produktów, z ich liczbą.\n\nLista kolekcji służy do nawigacji, nie do pokazania katalogu: zagnieżdżenie\nproduktów w każdej z nich zamieniłoby jedno żądanie w cały katalog.\nProdukty pobiera się przez `GET /products/?collection=<slug>`.'))
 })
@@ -54,6 +55,7 @@ export const CollectionsRetrieveResponse = zod.object({
   "name": zod.string(),
   "slug": zod.string().regex(collectionsRetrieveResponseSlugRegExp).describe('Angielski identyfikator w adresie. Puste pole zostanie wypełnione z nazwy przy zapisie. Po zapisaniu nie da się go zmienić.'),
   "description": zod.string().describe('Opis kampanii albo sezonu po polsku'),
+  "isLimited": zod.boolean().describe('Oznacza kolekcję jako limitowaną w sklepie'),
   "productCount": zod.int().describe('Liczba opublikowanych produktów w kolekcji')
 }).describe('Kolekcja na liście — bez produktów, z ich liczbą.\n\nLista kolekcji służy do nawigacji, nie do pokazania katalogu: zagnieżdżenie\nproduktów w każdej z nich zamieniłoby jedno żądanie w cały katalog.\nProdukty pobiera się przez `GET /products/?collection=<slug>`.')
 

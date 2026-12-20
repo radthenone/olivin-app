@@ -23,6 +23,8 @@ export interface Collection {
   readonly slug: string;
   /** Opis kampanii albo sezonu po polsku */
   readonly description: string;
+  /** Oznacza kolekcję jako limitowaną w sklepie */
+  readonly isLimited: boolean;
   /** Liczba opublikowanych produktów w kolekcji */
   readonly productCount: number;
 }

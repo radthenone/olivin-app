@@ -23,7 +23,9 @@ export function ProfileScreen() {
           </Text>
         ) : null}
         {profile.isError ? (
-          <Text className="text-red-600">Nie udało się pobrać profilu.</Text>
+          <Text className="text-destructive">
+            Nie udało się pobrać profilu.
+          </Text>
         ) : null}
       </View>
     </Screen>

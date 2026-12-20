@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from django.contrib.contenttypes.fields import GenericRelation
 from django.core.exceptions import ValidationError
@@ -14,6 +14,9 @@ from common.slugs import (
     english_slug,
     unique_slug,
 )
+
+if TYPE_CHECKING:
+    import uuid
 
 
 class Category(TimestampedModel):
@@ -53,6 +56,8 @@ class Category(TimestampedModel):
         related_name="children",
         help_text="Kategoria nadrzędna; puste oznacza korzeń drzewa",
     )
+    if TYPE_CHECKING:
+        parent_id: uuid.UUID | None
     margin_percent = models.DecimalField(
         max_digits=6,
         decimal_places=2,

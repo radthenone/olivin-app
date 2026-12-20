@@ -1,4 +1,5 @@
 const { loadEnv } = require("@olivin/config/load-env.js");
+const { colors } = require("@olivin/tokens");
 
 loadEnv();
 
@@ -16,7 +17,7 @@ export default {
     slug: "olivin",
     version: getAppVersion(),
     orientation: "portrait",
-    icon: "./assets/images/icon.png",
+    icon: "./assets/brand/icon.png",
     // Identyfikatory pakietów (com.olivin.frontend) zostają: Google i Facebook
     // mają je zarejestrowane razem z odciskiem klucza, zmiana zerwałaby
     // logowanie społecznościowe na urządzeniach.
@@ -41,10 +42,10 @@ export default {
     },
     android: {
       adaptiveIcon: {
-        backgroundColor: "#E6F4FE",
-        foregroundImage: "./assets/images/android-icon-foreground.png",
-        backgroundImage: "./assets/images/android-icon-background.png",
-        monochromeImage: "./assets/images/android-icon-monochrome.png",
+        backgroundColor: colors.neutral[950],
+        foregroundImage: "./assets/brand/android-icon-foreground.png",
+        backgroundImage: "./assets/brand/android-icon-background.png",
+        monochromeImage: "./assets/brand/android-icon-monochrome.png",
       },
       predictiveBackGestureEnabled: false,
       softwareKeyboardLayoutMode: "pan",
@@ -53,7 +54,7 @@ export default {
     web: {
       output: "static",
       bundler: "metro",
-      favicon: "./assets/images/favicon.png",
+      favicon: "./assets/brand/favicon.png",
     },
     plugins: [
       "expo-router",
@@ -66,14 +67,12 @@ export default {
       [
         "expo-splash-screen",
         {
-          image: "./assets/images/splash-icon.png",
+          // Znaki marki buduje web/scripts/build-logo.mjs. Splash zawsze ciemny,
+          // bo ciemny motyw jest domyślny niezależnie od ustawień systemu.
+          image: "./assets/brand/splash-icon.png",
           imageWidth: 200,
           resizeMode: "contain",
-          backgroundColor: "#ffffff",
-          dark: {
-            image: "./assets/images/splash-icon.png",
-            backgroundColor: "#000000",
-          },
+          backgroundColor: colors.neutral[950],
         },
       ],
     ],

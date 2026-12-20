@@ -187,6 +187,7 @@ class TestGemstonesInApi:
 
         assert stone["certificateUrl"] is None
 
+    @pytest.mark.s3
     def test_certificate_gives_signed_url(self, api_client):
         """Certyfikat daje adres podpisany."""
         product = PublishedProductFactory()
@@ -202,6 +203,7 @@ class TestGemstonesInApi:
 
         assert "X-Amz-Signature" in url
 
+    @pytest.mark.s3
     def test_certificate_url_has_expiry(self, api_client):
         """Prywatny bucket `documents` — odnośnik działa przez ustalony czas,
         a nie na zawsze (ADR 0025)."""
@@ -218,6 +220,7 @@ class TestGemstonesInApi:
 
         assert int(expires) > 0
 
+    @pytest.mark.s3
     def test_url_is_not_permanent_bucket_link(self, api_client):
         """Adres nie jest stałym odnośnikiem do bucketa."""
         product = PublishedProductFactory()

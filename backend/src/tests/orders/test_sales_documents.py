@@ -45,6 +45,9 @@ from tests.factories.products import (
 from tests.factories.shipping import ShippingMethodFactory
 from tests.payments.helpers import placed_order
 
+# Dokumenty sprzedaży lądują jako PDF w buckecie `documents`.
+pytestmark = pytest.mark.s3
+
 CONFIRMATION = SalesDocumentKind.CONFIRMATION
 INVOICE = SalesDocumentKind.INVOICE
 

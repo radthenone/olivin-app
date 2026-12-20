@@ -41,6 +41,10 @@ class Collection(TimestampedModel):
             "z nazwy przy zapisie. Po zapisaniu nie da się go zmienić."
         ),
     )
+    is_limited = models.BooleanField(
+        default=False,
+        help_text="Oznacza kolekcję jako limitowaną w sklepie",
+    )
     products = models.ManyToManyField(
         "products.Product",
         related_name="collections",

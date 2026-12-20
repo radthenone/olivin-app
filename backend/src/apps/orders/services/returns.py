@@ -285,7 +285,7 @@ def decide_return_item(
         item.restocked = restock
         item.decision_note = note
         item.agreed_resolution = agreed_resolution
-        item.agreed_amount = agreed_amount
+        item.agreed_amount = agreed_amount  # type: ignore[bad-argument-type]
         item.decided_at = timezone.now()
         item.save()
         if (

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import builtins
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Prefetch, QuerySet
 from django.shortcuts import get_object_or_404
@@ -67,7 +69,7 @@ class OrderViewSet(
     serializer_class = OrderSerializer
     lookup_field = "number"
     lookup_value_regex = "[A-Z0-9]+"
-    filter_backends: list = []
+    filter_backends: builtins.list = []
 
     def get_queryset(self) -> QuerySet[Order]:
         items = OrderItem.objects.select_related("variant").order_by("created_at", "id")

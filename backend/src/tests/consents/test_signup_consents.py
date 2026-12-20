@@ -182,6 +182,27 @@ class TestProviderSignupConsents:
         assert kinds == {"terms", "privacy", "marketing"}
         assert NotificationPreference.for_user(user).marketing_email
 
+    def test_provider_signup_rejects_email_other_than_provider(
+        self, api_client: APIClient, consent_documents: dict
+    ) -> None:
+        """Obcy e-mail w żądaniu → 400, konto nie powstaje."""
+        _pending_social_signup(api_client, "g-owner@test.com")
+
+        response = cast(
+            Response,
+            api_client.post(
+                PROVIDER_SIGNUP_URL,
+                {"email": "g-victim@test.com", **REQUIRED_CONSENTS},
+                format="json",
+            ),
+        )
+
+        assert response.status_code == 400
+        assert any(e.get("param") == "email" for e in _errors(response))
+        assert not CustomUser.objects.filter(
+            email__in=["g-owner@test.com", "g-victim@test.com"]
+        ).exists()
+
     def test_existing_social_account_logs_in_without_signup(self, user: CustomUser):
         """Istniejące konto społecznościowe jest rozpoznane — bez kroku signup."""
         SocialAccount.objects.create(user=user, provider="google", uid="known")
@@ -281,10 +302,10 @@ class TestAppClientProviderSignup:
         user = CustomUser.objects.get(email="tok-g@test.com")
         assert Consent.objects.filter(user=user).count() == 2
 
-    def test_existing_email_account_connects_without_signup(
+    def test_existing_email_account_is_not_entered_by_social_login(
         self, api_client: APIClient, user: CustomUser
     ):
-        """Konto e-mail logujące się przez Google wchodzi bez kroku signup."""
+        """Google z adresem istniejącego konta nie loguje do niego ani go nie podpina."""
         EmailAddress.objects.create(
             user=user, email=user.email, verified=True, primary=True
         )
@@ -292,9 +313,10 @@ class TestAppClientProviderSignup:
 
         body = _token_login(api_client, _google_login(user.email, "existing-g"))
 
-        assert "provider_signup" not in _pending_flows(body)
+        assert "provider_signup" in _pending_flows(body)
+        assert body["meta"]["is_authenticated"] is False
         assert CustomUser.objects.count() == users_before
-        assert SocialAccount.objects.filter(user=user, uid="existing-g").exists()
+        assert not SocialAccount.objects.filter(uid="existing-g").exists()
 
 
 def test_passkey_signup_without_consents_is_rejected(

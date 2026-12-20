@@ -1,0 +1,394 @@
+{
+  "home": {
+    "title": "Olivin",
+    "description": "Sklep jubilerski. Katalog, koszyk i kasa powstaną w kolejnych krokach.",
+    "catalogLink": "Katalog",
+    "ordersLink": "Zamówienia",
+    "hero": {
+      "slogan": "Blask oliwinu. <br></br>Na zawsze Twój.",
+      "cta": "Zobacz kolekcję",
+      "imageAlt": "Kobieta w czarnej sukni ze złotym naszyjnikiem z zawieszką i pierścionkiem"
+    }
+  },
+  "health": {
+    "heading": "Stan backendu",
+    "checking": "Sprawdzanie…",
+    "error": "Backend nie odpowiada. Uruchom go i odśwież stronę.",
+    "responding": "Backend odpowiada: {status}",
+    "missingStatus": "brak statusu",
+    "services": {
+      "database": "Baza danych",
+      "redis": "Redis",
+      "storage": "Pamięć plików"
+    }
+  },
+  "catalog": {
+    "product": {
+      "description": "Opis",
+      "material": "Materiał",
+      "fineness": "Próba",
+      "rating": "Ocena {rating, number} z 5",
+      "productionTime": "Czas realizacji: {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+      "variants": "Warianty",
+      "engravingAvailable": "Grawer dostępny — {price}",
+      "priceLoading": "Wczytywanie ceny…",
+      "notFound": {
+        "title": "Nie znaleziono produktu",
+        "description": "Ten produkt nie istnieje albo został wycofany ze sklepu."
+      },
+      "availability": {
+        "available": "Dostępny",
+        "lowStock": "Ostatnie sztuki",
+        "unavailable": "Niedostępny"
+      },
+      "stones": "Kamienie",
+      "attributes": {
+        "metalColor": "Kolor kruszcu",
+        "size": "Rozmiar",
+        "length": "Długość",
+        "stone": "Kamień"
+      },
+      "attributeNone": "Brak",
+      "lengthValue": "{value} cm",
+      "selectVariant": "Wybór wariantu"
+    },
+    "category": {
+      "heading": "Kategorie",
+      "notFound": {
+        "title": "Nie znaleziono kategorii",
+        "description": "Ta kategoria nie istnieje albo została usunięta ze sklepu."
+      }
+    },
+    "collection": {
+      "heading": "Kolekcje",
+      "eyebrow": "Odkrywaj",
+      "empty": "Brak kolekcji",
+      "limited": "Limitowana",
+      "notFound": {
+        "title": "Nie znaleziono kolekcji",
+        "description": "Ta kolekcja nie istnieje albo została wycofana ze sklepu."
+      },
+      "promotion": "do −{percent}%"
+    },
+    "list": {
+      "title": "Katalog produktów",
+      "description": "Przeglądaj biżuterię w sklepie Olivin.",
+      "productCount": "{count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
+      "empty": "Brak produktów do wyświetlenia.",
+      "allProducts": "Wszystkie produkty",
+      "emptyFiltered": "Brak produktów spełniających wybrane kryteria.",
+      "clearFilters": "Wyczyść filtry"
+    },
+    "card": {
+      "fromPrice": "od {price}",
+      "viewProduct": "Zobacz produkt"
+    },
+    "pagination": {
+      "label": "Stronicowanie",
+      "previous": "Poprzednia",
+      "next": "Następna",
+      "pageOf": "Strona {page} z {totalPages}"
+    },
+    "material": {
+      "gold": "Złoto",
+      "silver": "Srebro",
+      "platinum": "Platyna",
+      "palladium": "Pallad"
+    },
+    "metalColor": {
+      "yellow": "Żółte złoto",
+      "white": "Białe złoto",
+      "rose": "Różowe złoto",
+      "bicolor": "Dwukolorowe"
+    },
+    "stone": {
+      "diamond": "Diament",
+      "sapphire": "Szafir",
+      "ruby": "Rubin",
+      "emerald": "Szmaragd",
+      "pearl": "Perła",
+      "amber": "Bursztyn",
+      "topaz": "Topaz",
+      "amethyst": "Ametyst",
+      "cubic_zirconia": "Cyrkonia",
+      "moissanite": "Moissanit"
+    },
+    "search": {
+      "label": "Szukaj w katalogu",
+      "placeholder": "Szukaj biżuterii…",
+      "submit": "Szukaj",
+      "clear": "Wyczyść wyszukiwanie"
+    },
+    "sort": {
+      "label": "Sortowanie",
+      "newest": "Najnowsze",
+      "priceAsc": "Cena: od najniższej",
+      "priceDesc": "Cena: od najwyższej",
+      "nameAsc": "Nazwa: A-Z",
+      "nameDesc": "Nazwa: Z-A"
+    },
+    "filters": {
+      "heading": "Filtry",
+      "clear": "Wyczyść filtry",
+      "apply": "Zastosuj filtry",
+      "all": "Wszystkie",
+      "material": "Kruszec",
+      "fineness": "Próba kruszcu",
+      "metalColor": "Kolor kruszcu",
+      "stone": "Rodzaj kamienia",
+      "size": "Rozmiar",
+      "length": "Długość",
+      "priceInCurrency": "Cena ({currency})",
+      "priceFrom": "Od",
+      "priceTo": "Do"
+    },
+    "error": {
+      "network": "Brak połączenia z siecią",
+      "retry": "Spróbuj ponownie",
+      "general": "Wystąpił błąd podczas ładowania danych"
+    },
+    "accessibility": {
+      "productImage": "Zdjęcie produktu {name}",
+      "galleryImage": "Zdjęcie {index} z {total} produktu {name}"
+    }
+  },
+  "auth": {
+    "eyebrow": "Konto",
+    "login": {
+      "title": "Zaloguj się",
+      "description": "Wejdź do konta Olivin, żeby zarządzać profilem i zamówieniami.",
+      "email": "E-mail",
+      "password": "Hasło",
+      "submit": "Zaloguj",
+      "submitting": "Logowanie…",
+      "forgotPassword": "Nie pamiętasz hasła?",
+      "codeLink": "Zaloguj się kodem",
+      "or": "lub",
+      "noAccount": "Nie masz konta?",
+      "registerLink": "Załóż konto"
+    },
+    "loginCode": {
+      "title": "Zaloguj się kodem",
+      "description": "Podaj adres e-mail, a wyślemy jednorazowy kod do logowania.",
+      "email": "E-mail",
+      "requestSubmit": "Wyślij kod",
+      "requestSubmitting": "Wysyłanie…",
+      "requestFailed": "Nie udało się wysłać kodu logowania. Spróbuj ponownie.",
+      "confirmTitle": "Wpisz kod z e-maila",
+      "confirmDescription": "Wysłaliśmy jednorazowy kod na podany adres e-mail. Wpisz go poniżej.",
+      "code": "Kod logowania",
+      "confirmSubmit": "Zaloguj kodem",
+      "confirmSubmitting": "Logowanie…",
+      "backToPassword": "Wróć do logowania hasłem"
+    },
+    "register": {
+      "title": "Utwórz konto",
+      "description": "Załóż konto klienta Olivin. Wyślemy kod potwierdzający na podany adres e-mail.",
+      "email": "E-mail",
+      "username": "Nazwa użytkownika",
+      "usernameHint": "3–30 znaków: litery, cyfry, kropka, myślnik lub podkreślenie.",
+      "password": "Hasło",
+      "passwordHint": "Minimum 8 znaków.",
+      "passwordConfirm": "Powtórz hasło",
+      "consentsLegend": "Zgody",
+      "consentTerms": "Akceptuję regulamin.",
+      "consentPrivacy": "Akceptuję politykę prywatności.",
+      "consentMarketing": "Chcę otrzymywać informacje marketingowe e-mailem (opcjonalnie).",
+      "required": "(wymagane)",
+      "submit": "Utwórz konto",
+      "submitting": "Tworzenie konta…",
+      "haveAccount": "Masz już konto?",
+      "loginLink": "Zaloguj się"
+    },
+    "verifyEmail": {
+      "title": "Potwierdź e-mail",
+      "description": "Wysłaliśmy kod potwierdzający na adres podany przy rejestracji. Wpisz go poniżej.",
+      "code": "Kod z e-maila",
+      "submit": "Potwierdź e-mail",
+      "submitting": "Potwierdzanie…",
+      "success": "E-mail potwierdzony. Konto jest gotowe.",
+      "backToHome": "Przejdź do sklepu"
+    },
+    "mfa": {
+      "title": "Weryfikacja dwuetapowa",
+      "description": "Podaj kod z aplikacji uwierzytelniającej albo kod odzyskiwania, żeby dokończyć logowanie.",
+      "code": "Kod MFA",
+      "submit": "Potwierdź",
+      "submitting": "Sprawdzanie…",
+      "success": "Kod przyjęty. Jesteś zalogowany.",
+      "backToHome": "Przejdź do sklepu"
+    },
+    "passwordReset": {
+      "title": "Odzyskaj hasło",
+      "description": "Podaj adres e-mail konta. Wyślemy kod do ustawienia nowego hasła.",
+      "email": "E-mail",
+      "requestSubmit": "Wyślij kod",
+      "requestSubmitting": "Wysyłanie…",
+      "requestFailed": "Nie udało się wysłać kodu resetu. Spróbuj ponownie.",
+      "confirmTitle": "Ustaw nowe hasło",
+      "confirmDescription": "Wpisz kod z e-maila i nowe hasło.",
+      "code": "Kod z e-maila",
+      "password": "Nowe hasło",
+      "passwordHint": "Minimum 8 znaków.",
+      "confirmSubmit": "Ustaw hasło",
+      "confirmSubmitting": "Zapisywanie…",
+      "backToLogin": "Wróć do logowania"
+    },
+    "header": {
+      "signedInAs": "Zalogowano jako {name}",
+      "logout": "Wyloguj",
+      "loggingOut": "Wylogowywanie…",
+      "login": "Zaloguj się"
+    },
+    "errors": {
+      "emailRequired": "Podaj adres e-mail.",
+      "emailInvalid": "Podaj poprawny adres e-mail.",
+      "emailTaken": "Konto z tym adresem e-mail już istnieje.",
+      "usernameRequired": "Podaj nazwę użytkownika.",
+      "usernameInvalid": "Nazwa użytkownika może zawierać litery, cyfry, kropkę, myślnik i podkreślenie (3–30 znaków).",
+      "usernameTaken": "Ta nazwa użytkownika jest już zajęta.",
+      "passwordRequired": "Podaj hasło.",
+      "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
+      "passwordInvalid": "Hasło nie spełnia wymagań bezpieczeństwa.",
+      "passwordConfirmRequired": "Powtórz hasło.",
+      "passwordMismatch": "Hasła muszą być takie same.",
+      "consentRequired": "Zaakceptuj regulamin i politykę prywatności.",
+      "codeRequired": "Wpisz kod z e-maila.",
+      "codeInvalid": "Kod jest nieprawidłowy lub wygasł.",
+      "codeExpired": "Kod wygasł albo wykorzystano limit prób. Zamów nowy kod.",
+      "invalidCredentials": "Nieprawidłowy e-mail lub hasło.",
+      "tooManyAttempts": "Zbyt wiele prób. Odczekaj chwilę.",
+      "registrationFailed": "Nie udało się utworzyć konta. Spróbuj ponownie.",
+      "verificationFailed": "Nie udało się potwierdzić e-maila. Spróbuj ponownie.",
+      "mfaCodeRequired": "Wpisz kod MFA.",
+      "mfaCodeInvalid": "Nieprawidłowy kod MFA.",
+      "mfaFailed": "Nie udało się potwierdzić kodu. Spróbuj ponownie.",
+      "mfaExpired": "Logowanie wygasło. Zaloguj się ponownie.",
+      "generic": "Nie udało się zalogować. Spróbuj ponownie."
+    },
+    "provider": {
+      "continueGoogle": "Kontynuuj z Google",
+      "continueFacebook": "Kontynuuj z Facebook",
+      "backToLogin": "Wróć do logowania",
+      "signup": {
+        "title": "Dokończ rejestrację",
+        "description": "Google lub Facebook podało nam adres e-mail. Wybierz nazwę użytkownika i zaakceptuj zgody, żeby założyć konto.",
+        "email": "Adres e-mail z konta dostawcy",
+        "submit": "Załóż konto",
+        "submitting": "Tworzenie konta…",
+        "failed": "Nie udało się dokończyć rejestracji. Spróbuj ponownie."
+      },
+      "errors": {
+        "cancelled": "Logowanie zostało anulowane. Spróbuj ponownie.",
+        "notAllowed": "Nie możemy założyć konta z tym dostawcą. Zaloguj się e-mailem albo skontaktuj się z nami.",
+        "reauthentication": "Potwierdź logowanie u dostawcy jeszcze raz.",
+        "failed": "Logowanie przez dostawcę nie powiodło się. Spróbuj ponownie."
+      }
+    }
+  },
+  "delivery": {
+    "shipTo": "Wysyłka do",
+    "countries": {
+      "PL": "Polska",
+      "DE": "Niemcy",
+      "FR": "Francja",
+      "IT": "Włochy",
+      "ES": "Hiszpania",
+      "AT": "Austria",
+      "BE": "Belgia",
+      "BG": "Bułgaria",
+      "HR": "Chorwacja",
+      "CY": "Cypr",
+      "CZ": "Czechy",
+      "DK": "Dania",
+      "EE": "Estonia",
+      "FI": "Finlandia",
+      "GR": "Grecja",
+      "HU": "Węgry",
+      "IE": "Irlandia",
+      "LV": "Łotwa",
+      "LT": "Litwa",
+      "LU": "Luksemburg",
+      "MT": "Malta",
+      "NL": "Holandia",
+      "PT": "Portugalia",
+      "RO": "Rumunia",
+      "SK": "Słowacja",
+      "SI": "Słowenia",
+      "SE": "Szwecja"
+    },
+    "saveError": "Nie udało się zapisać kraju dostawy w profilu.",
+    "close": "Zamknij"
+  },
+  "orders": {
+    "eyebrow": "Konto",
+    "title": "Twoje zamówienia",
+    "orderNumber": "Zamówienie {number}",
+    "pieces": "{count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
+    "details": "Szczegóły",
+    "empty": "Nie masz jeszcze zamówień",
+    "continueShopping": "Kontynuuj zakupy",
+    "loadError": "Nie udało się wczytać zamówień.",
+    "retry": "Spróbuj ponownie",
+    "loading": "Wczytywanie zamówień",
+    "back": "Wróć",
+    "status": {
+      "pending": "Oczekuje na zapłatę",
+      "paid": "Opłacone",
+      "in_production": "W produkcji",
+      "packed": "Spakowane",
+      "shipped": "Wysłane",
+      "delivered": "Dostarczone",
+      "cancelled": "Anulowane",
+      "returned": "Zwrócone"
+    }
+  },
+  "cart": {
+    "eyebrow": "Koszyk",
+    "title": "Twój koszyk",
+    "items": "Produkty",
+    "discount": "Rabat",
+    "coupon": "Kupon",
+    "shipping": "Dostawa",
+    "shippingNote": "obliczana w kasie",
+    "promoLabel": "Kod promocyjny",
+    "promoPlaceholder": "np. ZIMA",
+    "promoApply": "Zastosuj",
+    "promoApplied": "Kod {code} dodany",
+    "promoInvalid": "Ten kod promocyjny nie jest aktywny.",
+    "promoError": "Nie udało się zastosować kodu. Spróbuj ponownie.",
+    "total": "Razem",
+    "checkout": "Przejdź do kasy",
+    "checkoutSoon": "Wkrótce",
+    "continueShopping": "Kontynuuj zakupy",
+    "empty": "Twój koszyk jest pusty",
+    "loadError": "Nie udało się wczytać koszyka.",
+    "retry": "Spróbuj ponownie",
+    "decreaseQuantity": "Zmniejsz ilość",
+    "increaseQuantity": "Zwiększ ilość",
+    "remove": "Usuń z koszyka",
+    "removeShort": "Usuń",
+    "quantityError": "Nie udało się zmienić ilości. Spróbuj ponownie.",
+    "removeError": "Nie udało się usunąć pozycji. Spróbuj ponownie.",
+    "pair": "Para obrączek",
+    "engraving": "Grawer: {text}",
+    "back": "Wróć"
+  },
+  "favorites": {
+    "eyebrow": "Ulubione",
+    "title": "Zapisane dla Ciebie",
+    "remove": "Usuń z ulubionych",
+    "removeError": "Nie udało się usunąć produktu z ulubionych. Spróbuj ponownie.",
+    "addToCart": "Do koszyka",
+    "addedToCart": "Dodano do koszyka",
+    "addToCartError": "Nie udało się dodać produktu do koszyka.",
+    "unavailable": "Niedostępny",
+    "empty": "Nie masz jeszcze ulubionych",
+    "continueShopping": "Kontynuuj zakupy",
+    "loadError": "Nie udało się wczytać ulubionych.",
+    "retry": "Spróbuj ponownie",
+    "guestSignIn": "Zaloguj się",
+    "back": "Wróć",
+    "guestPromptSuffix": ", żeby zachować ulubione na wszystkich urządzeniach."
+  }
+}

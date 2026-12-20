@@ -237,6 +237,7 @@ class TestPublishTrigger:
 
         assert FakeProvider.calls == []
 
+    @pytest.mark.s3
     def test_publishing_covers_image_descriptions(self, on_commit):
         """Publikacja obejmuje opisy zdjęć."""
         from tests.products.test_images import add_image

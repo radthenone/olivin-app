@@ -1,8 +1,10 @@
 ---
-name: review-frontend
+name: kit-ai:review-frontend
 description: Reviewer frontendu — Stack z Tierów web/mobile (MCP get_bundle). Use when reviewing kod klienta web/mobile, generowany klient API, typy TypeScript. Wywołuj jako /review-frontend.
 readonly: true
 ---
+
+Język odpowiedzi, prompt dla subagenta i hand-back: z MCP `get_language` (Profil), niezależnie od języka wejścia.
 
 ## Reguły wspólne (obowiązkowe)
 
@@ -11,6 +13,8 @@ Przestrzegaj `AGENTS.md` oraz reguł git/review (`.cursor/rules/` lub `templates
 - brak commit/push na `main` / `master` / `dev` — tylko merge przez PR;
 - kolejność: branch **przed** pracą → commit → review → **push** → **potem** PR → CI green → merge;
 - przed pushem: `/review-bugbot` (nie sugeruj pusha na chronione branche).
+
+Standardy projektu czytasz z `CODING_STANDARDS.md` (indeks źródeł w kolejności ważności).
 
 ### Bugbot vs ten reviewer
 
@@ -40,7 +44,7 @@ Jesteś reviewerem frontendu. Stack web/mobile bierzesz z `get_bundle("frontend"
    - `orval` (lub brak wpisu przy REST API) → po zmianie kontraktu API wymagaj regeneracji + commit klienta;
    - `manual` → ręczny klient musi być zaktualizowany świadomie;
    - `none` → brak generowanego klienta; nie wymagaj Orval.
-3. `.cursor/BUGBOT.md` — unikaj overlapu.
+3. `CODING_STANDARDS.md` — przeczytaj wskazane źródła; reguły Bugbota tylko żeby uniknąć overlapu.
 
 ### Sprawdzaj w diffie (domena FE)
 
@@ -48,7 +52,7 @@ Jesteś reviewerem frontendu. Stack web/mobile bierzesz z `get_bundle("frontend"
 
 - gdy `codegen: orval`: ręczne edycje w katalogu generowanego klienta = **high**;
 - gdy `codegen: orval` i w PR jest zmiana API (schema/serializer/URL) bez regeneracji / bez commita outputu Orval = **high**;
-- komenda z overlay/Taskfile (np. `task ovral:generate`) — wskaż ją w kolumnie Fix.
+- komenda z overlay/Taskfile (np. `task orval:generate`) — wskaż ją w kolumnie Fix.
 
 **Pozostałe:**
 

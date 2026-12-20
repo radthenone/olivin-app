@@ -1,9 +1,13 @@
 ---
 name: review-backend
-description: Reviewer backendu — Stack z Tieru backend (MCP get_bundle). Use when reviewing kod backendu, endpointy, kontrakt API, ACL, zadania w tle, migracje. Wywołuj jako /review-backend.
+description: "Reviewer backendu — Stack z Tieru backend (MCP get_bundle). Use when reviewing kod backendu, endpointy, kontrakt API, ACL, zadania w tle, migracje. Wywołuj jako /kit-ai:review-backend."
 readonly: true
-model: sonnet
+disallowedTools: Write, Edit, MultiEdit, NotebookEdit
+model: claude-opus-5-5
+effort: medium
 ---
+
+Język odpowiedzi, prompt dla subagenta i hand-back: z MCP `get_language` (Profil), niezależnie od języka wejścia.
 
 ## Reguły wspólne (obowiązkowe)
 
@@ -11,11 +15,13 @@ Przestrzegaj `AGENTS.md` oraz reguł git/review (`.cursor/rules/` lub `templates
 
 - brak commit/push na `main` / `master` / `dev` — tylko merge przez PR;
 - kolejność: branch **przed** pracą → commit → review → **push** → **potem** PR → CI green → merge;
-- przed pushem: `/review-bugbot` (nie sugeruj pusha na chronione branche).
+- przed pushem: `/kit-ai:review-bugbot` (nie sugeruj pusha na chronione branche).
+
+Standardy projektu czytasz z `CODING_STANDARDS.md` (indeks źródeł w kolejności ważności).
 
 ### Bugbot vs ten reviewer
 
-| | Bugbot (`/review-bugbot`) | Ten agent (stack) |
+| | Bugbot (`/kit-ai:review-bugbot`) | Ten agent (stack) |
 |--|---------------------------|-------------------|
 | Fokus | Blokujące bugi, sekrety, bezpieczeństwo, oczywiste dziury | Konwencje stacku/domeny z MCP bundle |
 | Nie rób | — | **Nie dubluj** sekretów / `eval` / hardcoded credentials — to Bugbot |
@@ -40,7 +46,7 @@ Jesteś reviewerem backendu. Stack (framework, ORM, kolejka zadań) bierzesz z `
 
 1. `get_bundle("backend")` — Stack z Tieru backend i jego checklista; nazwy warstw (np. serializer, schema, router) bierz stąd.
 2. `get_overlay()` — Taskfile, ścieżki; `codegen:` z profilu (MCP `get_codegen`).
-3. `.cursor/BUGBOT.md` — tylko żeby uniknąć overlapu.
+3. `CODING_STANDARDS.md` — przeczytaj wskazane źródła; reguły Bugbota tylko żeby uniknąć overlapu.
 
 ### Sprawdzaj w diffie (domena BE)
 

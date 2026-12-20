@@ -1,0 +1,20 @@
+{
+  "copy": [
+    ".mcp.json",
+    ".vscode/mcp.json",
+    ".codex/config.toml",
+    ".agents/mcp_config.json",
+    ".agents/hooks.json",
+    ".agents/hooks",
+    "opencode.json",
+    ".ai/.kit-bootstrap.json",
+    ".ai/.kit-doctor.json",
+    ".env",
+    ".claude/settings.local.json"
+  ],
+  "link": [
+    ".agents/skills"
+  ],
+  "setup": [],
+  "venv": "auto"
+}

@@ -344,3 +344,25 @@ class TestIsFavoriteOnCatalog:
 
         with django_assert_max_num_queries(12):
             authenticated_client.get(reverse("product-list"))
+
+
+@pytest.mark.django_db
+class TestVariantCountOnCatalog:
+    """Liczba wariantów na liście produktów (#565)."""
+
+    def test_returns_variant_count_per_product(self, api_client: APIClient):
+        """Lista zwraca liczbę wariantów każdego produktu."""
+        empty = PublishedProductFactory()
+        single = PublishedProductFactory()
+        ProductVariantFactory(product=single, sku="SINGLE-1", price=10000)
+        multi = PublishedProductFactory()
+        ProductVariantFactory(product=multi, sku="MULTI-1", price=10000)
+        ProductVariantFactory(product=multi, sku="MULTI-2", price=20000)
+
+        status_code, body = _get(api_client, reverse("product-list"))
+
+        assert status_code == status.HTTP_200_OK
+        counts = {row["slug"]: row["variantCount"] for row in body["results"]}
+        assert counts[empty.slug] == 0
+        assert counts[single.slug] == 1
+        assert counts[multi.slug] == 2

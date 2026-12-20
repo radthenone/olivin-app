@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { View } from "react-native";
+import { colors } from "@olivin/tokens";
 
 type TotpQrCodeProps = {
   uri?: string | null;
@@ -57,12 +58,17 @@ export function TotpQrCode({ uri }: TotpQrCodeProps) {
         height={192}
         role="img"
         shapeRendering="crispEdges"
-        style={{ border: "1px solid #e5e5e5", borderRadius: 6 }}
+        // Kod QR zostaje czarno-biały w obu motywach, bo czytnik potrzebuje kontrastu.
+        style={{ border: `1px solid ${colors.neutral[200]}`, borderRadius: 6 }}
         viewBox={`0 0 ${qr?.size ?? 1} ${qr?.size ?? 1}`}
         width={192}
       >
-        <rect fill="#ffffff" height={qr?.size ?? 1} width={qr?.size ?? 1} />
-        <g fill="#171717">
+        <rect
+          fill={colors.neutral[0]}
+          height={qr?.size ?? 1}
+          width={qr?.size ?? 1}
+        />
+        <g fill={colors.neutral[900]}>
           {qr?.darkModules.map((module) => (
             <rect
               height="1"

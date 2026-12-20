@@ -3,6 +3,8 @@ mode: "agent"
 description: "Sync GitHub issue title/body to actual file diffs. Use when /git-check, issue stale vs branch work. Wywołuj jako /git-check."
 ---
 
+Język odpowiedzi i hand-backu: z MCP `get_language` (Profil), niezależnie od języka wejścia.
+
 ## Reguły wspólne
 
 Przestrzegaj `.cursor/rules/git-branch-pr.mdc` i `AGENTS.md`. Chronione: `main` / `master` / `dev`.
@@ -63,7 +65,7 @@ EOF
    - Brak issue → STOP (nie twórz nowego; zasugeruj `/git-start`).
 3. **Baza** — `<base>` = `BASE` z bloku niżej.
 
-Baza (ta sama reguła w `/git-start`, `/git-check`, `/git-end`, `/night-run`): linia `base: <gałąź>`
+Baza (ta sama reguła w `/git-start`, `/git-check`, `/git-end`, `/issue-run`): linia `base: <gałąź>`
 w `.ai/project.md`, jeśli jest; inaczej `dev` tylko wtedy, gdy `origin/dev` istnieje i **nie jest
 w tyle** za gałęzią domyślną (nie jest jej ścisłym przodkiem); inaczej gałąź domyślna repo.
 Gdy ostatnie scalone PR-y szły gdzie indziej — jedna linijka ostrzeżenia, wybór bez zmian.

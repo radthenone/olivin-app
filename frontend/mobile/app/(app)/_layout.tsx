@@ -2,6 +2,7 @@ import { Redirect, Stack, usePathname } from "expo-router";
 import { useAuthContext } from "@core/auth/auth.provider";
 import { useCurrentProfile } from "@features/account/hooks/use-current-profile";
 import { isProfileComplete } from "@features/account/services/profile.service";
+import { useThemeRoles } from "@core/theme/use-theme-roles";
 
 /**
  * Layout route group dla zalogowanej części aplikacji.
@@ -14,6 +15,7 @@ export default function AppLayout() {
   const pathname = usePathname();
   const auth = useAuthContext();
   const profile = useCurrentProfile({ enabled: auth.isAuthenticated });
+  const roles = useThemeRoles();
   const shouldCompleteProfile =
     auth.isAuthenticated &&
     profile.isSuccess &&
@@ -28,7 +30,7 @@ export default function AppLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: "#ffffff" },
+        contentStyle: { backgroundColor: roles.background },
       }}
     />
   );

@@ -61,6 +61,8 @@ x-celery: &celery
       condition: service_healthy
     olivin-libretranslate:
       condition: service_healthy
+    olivin-django:
+      condition: service_healthy
   volumes:
     - ./backend/src:/app/src:z
   entrypoint: ["/celery/celery-entrypoint.sh"]

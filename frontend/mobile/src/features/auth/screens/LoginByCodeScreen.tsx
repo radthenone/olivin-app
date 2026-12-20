@@ -6,11 +6,20 @@ import { Button } from "@ui/primitives/Button";
 import { TextField } from "@ui/primitives/TextField";
 import { AuthShell } from "../components/AuthShell";
 import {
-  confirmLoginCodeSchema,
-  requestLoginCodeSchema,
-} from "../forms/login-by-code.schema";
-import { useConfirmLoginCode } from "../hooks/use-confirm-login-code";
-import { useRequestLoginCode } from "../hooks/use-request-login-code";
+  loginCodeFailureMessage,
+  loginCodeValidationMessage,
+} from "../forms/login-code-messages";
+import {
+  loginCodeErrorCode,
+  useConfirmLoginCode,
+  useRequestLoginCode,
+} from "@olivin/features/auth";
+import {
+  confirmLoginCodeFormSchema,
+  requestLoginCodeFormSchema,
+  toConfirmLoginCodeBody,
+  toRequestLoginCodeBody,
+} from "@olivin/schemas";
 
 type LoginByCodeStep = "email" | "code";
 
@@ -58,15 +67,16 @@ export function LoginByCodeScreen() {
   }
 
   function handleRequestCode() {
-    const parsed = requestLoginCodeSchema.safeParse({ email });
+    const parsed = requestLoginCodeFormSchema.safeParse({ email });
 
     if (!parsed.success) {
-      setFormError(parsed.error.issues[0]?.message ?? "Sprawdź email.");
+      setFormError(loginCodeValidationMessage(parsed.error, "Sprawdź email."));
       return;
     }
 
     setFormError(null);
-    requestLoginCode.mutate(parsed.data, {
+    confirmLoginCode.reset();
+    requestLoginCode.mutate(toRequestLoginCodeBody(parsed.data), {
       onSuccess: () => {
         setStep("code");
         setCode("");
@@ -76,15 +86,23 @@ export function LoginByCodeScreen() {
   }
 
   function handleConfirmCode() {
-    const parsed = confirmLoginCodeSchema.safeParse({ code });
+    const parsed = confirmLoginCodeFormSchema.safeParse({ code });
 
     if (!parsed.success) {
-      setFormError(parsed.error.issues[0]?.message ?? "Sprawdź kod.");
+      setFormError(loginCodeValidationMessage(parsed.error, "Sprawdź kod."));
       return;
     }
 
     setFormError(null);
-    confirmLoginCode.mutate(parsed.data);
+    confirmLoginCode.mutate(toConfirmLoginCodeBody(parsed.data), {
+      onError: (error) => {
+        // Etap potwierdzenia przepadł — wracamy do adresu, żeby zamówić nowy kod.
+        if (loginCodeErrorCode(error) === "codeExpired") {
+          setStep("email");
+          setCode("");
+        }
+      },
+    });
   }
 
   const isPending = requestLoginCode.isPending || confirmLoginCode.isPending;
@@ -98,7 +116,7 @@ export function LoginByCodeScreen() {
       subtitle="Podaj email, a wyślemy jednorazowy kod do szybkiego logowania."
       footer={
         <Link href="/login">
-          <Text className="text-center text-base text-neutral-950 underline">
+          <Text className="text-center text-base text-foreground underline">
             Wróć do logowania hasłem
           </Text>
         </Link>
@@ -126,13 +144,13 @@ export function LoginByCodeScreen() {
             Jeśli konto istnieje, kod logowania został wysłany.
           </Text>
 
-          <View className="gap-2 rounded-md border border-neutral-200 bg-neutral-50 p-3">
-            <Text className="text-sm font-medium text-neutral-950">
+          <View className="gap-2 rounded-md border border-border bg-card p-3">
+            <Text className="text-sm font-medium text-foreground">
               {isCodeExpired
                 ? "Kod wygasł. Wyślij nowy kod."
                 : `Kod ważny jeszcze ${formatCountdown(codeTtlSeconds)}.`}
             </Text>
-            <Text className="text-sm leading-5 text-neutral-600">
+            <Text className="text-sm leading-5 text-muted-foreground">
               Jeśli wiadomość nie dotarła, możesz poprosić o kolejny kod.
             </Text>
           </View>
@@ -169,10 +187,16 @@ export function LoginByCodeScreen() {
         message={
           formError ??
           (requestLoginCode.isError
-            ? "Nie udało się wysłać kodu logowania."
+            ? loginCodeFailureMessage(
+                loginCodeErrorCode(requestLoginCode.error),
+                "Nie udało się wysłać kodu logowania.",
+              )
             : null) ??
           (confirmLoginCode.isError
-            ? "Nie udało się potwierdzić kodu logowania."
+            ? loginCodeFailureMessage(
+                loginCodeErrorCode(confirmLoginCode.error),
+                "Nie udało się potwierdzić kodu logowania.",
+              )
             : null)
         }
       />

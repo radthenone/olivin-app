@@ -43,6 +43,9 @@ from tests.orders.test_sales_documents import _stored_pdf
 from tests.factories.orders import OrderFactory, OrderItemFactory
 from tests.factories.products import ProductFactory, ProductVariantFactory
 
+# Rozliczenie zwrotu wystawia korektę — PDF w buckecie `documents`.
+pytestmark = pytest.mark.s3
+
 DELIVERED = "2027-03-01 12:00:00+01:00"
 LATER = "2027-03-05 12:00:00+01:00"
 SHIPPING = 2000

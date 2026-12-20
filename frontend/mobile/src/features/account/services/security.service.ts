@@ -1,11 +1,16 @@
 import { allauthClient } from "@core/config/platform";
 import {
   deleteAllauthClientV1AccountAuthenticatorsTotp,
+  getAllauthClientV1AccountAuthenticators,
   getAllauthClientV1AccountAuthenticatorsTotp,
   postAllauthClientV1AccountAuthenticatorsTotp,
 } from "@olivin/api/generated/auth/account-2fa/account-2fa";
 import { postAllauthClientV1AccountPasswordChange } from "@olivin/api/generated/auth/account-password/account-password";
 import { postAllauthClientV1AccountEmail } from "@olivin/api/generated/auth/account-email/account-email";
+import {
+  mapAuthenticatorsResponseToTotpStatus,
+  mapTotpSetupResponse,
+} from "./totp-mappers";
 
 type AuthResponseLike = {
   status: number;
@@ -32,29 +37,16 @@ function ensureExpectedStatus(
 export const securityService = {
   async getTotpAuthenticator() {
     const response =
+      await getAllauthClientV1AccountAuthenticators(allauthClient);
+
+    return mapAuthenticatorsResponseToTotpStatus(response);
+  },
+
+  async getTotpSetup() {
+    const response =
       await getAllauthClientV1AccountAuthenticatorsTotp(allauthClient);
 
-    if (response.status === 200) {
-      return {
-        status: "active" as const,
-        authenticator: response.data.data,
-        setup: null,
-      };
-    }
-
-    if (response.status === 404) {
-      return {
-        status: "inactive" as const,
-        authenticator: null,
-        setup: response.data.meta,
-      };
-    }
-
-    return {
-      status: "unavailable" as const,
-      authenticator: null,
-      setup: null,
-    };
+    return mapTotpSetupResponse(response);
   },
 
   async activateTotp(data: { code: string }) {

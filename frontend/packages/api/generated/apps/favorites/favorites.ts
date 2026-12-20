@@ -28,6 +28,7 @@ import type {
   Favorite,
   FavoriteMerge,
   FavoriteWrite,
+  FavoritesCreateParams,
   FavoritesListParams,
   FavoritesMergeCreateParams,
   PaginatedFavoriteList
@@ -188,19 +189,27 @@ export type favoritesCreateResponseSuccess = (favoritesCreateResponse201) & {
 
 export type favoritesCreateResponse = (favoritesCreateResponseSuccess)
 
-export const getFavoritesCreateUrl = () => {
+export const getFavoritesCreateUrl = (params?: FavoritesCreateParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/favorites/`
+  return stringifiedParams.length > 0 ? `/favorites/?${stringifiedParams}` : `/favorites/`
 }
 
 /**
  * Idempotentne — dodanie już ulubionego produktu nie jest błędem.
  * @summary Dodanie do ulubionych
  */
-export const favoritesCreate = async (favoriteWrite: FavoriteWrite, options?: Parameters<typeof appInstance>[1]): Promise<favoritesCreateResponse> => {
+export const favoritesCreate = async (favoriteWrite: FavoriteWrite,
+    params?: FavoritesCreateParams, options?: Parameters<typeof appInstance>[1]): Promise<favoritesCreateResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -216,7 +225,7 @@ export const favoritesCreate = async (favoriteWrite: FavoriteWrite, options?: Pa
     }
     return headers;
   };
-return appInstance<favoritesCreateResponse>(getFavoritesCreateUrl(),
+return appInstance<favoritesCreateResponse>(getFavoritesCreateUrl(params),
   {
     ...options,
     method: 'POST',
@@ -246,9 +255,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof favoritesCreate>>, FavoritesCreateMutationVariables> = (props) => {
-          const {data} = props ?? {};
+          const {data,params} = props ?? {};
 
-          return  favoritesCreate(data,requestOptions)
+          return  favoritesCreate(data,params,requestOptions)
         }
 
 
@@ -261,7 +270,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type FavoritesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof favoritesCreate>>>
     export type FavoritesCreateMutationBody = BodyType<FavoriteWrite>
     export type FavoritesCreateMutationError = ErrorType<unknown>
-    export type FavoritesCreateMutationVariables = {data: BodyType<FavoriteWrite>}
+    export type FavoritesCreateMutationVariables = {data: BodyType<FavoriteWrite>;params?: FavoritesCreateParams}
 
     /**
  * @summary Dodanie do ulubionych

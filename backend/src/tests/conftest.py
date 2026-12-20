@@ -1,8 +1,17 @@
 from __future__ import annotations
 
+import functools
 import os
+from collections.abc import Generator
+from typing import NoReturn
 
 import pytest
+
+# Import przed pierwszym `freeze_time`: `SimpleRateThrottle.timer = time.time`
+# wykonany pod zamrożonym czasem łapie `fake_time` jako metodę i każdy request
+# pada na `TypeError` (widoczne przy przebiegu samego `src/tests/orders/`).
+import rest_framework.throttling  # noqa: F401
+from botocore.client import BaseClient
 from django.core.cache import cache
 from moto import mock_aws
 from rest_framework.test import APIClient
@@ -10,15 +19,88 @@ from rest_framework.test import APIClient
 from apps.accounts.models import CustomUser
 
 
-@pytest.fixture(autouse=True)
-def mock_s3_storage(request):
-    """Globalny mock AWS/S3 dla testów unit/in-memory.
+PDF_LIBRARIES_SKIP_REASON = (
+    "WeasyPrint nie ładuje Pango/GObject (np. Windows bez GTK) — poza CI test "
+    "PDF jest pomijany; w CI brak bibliotek dalej oblewa build"
+)
 
-    Dla testów integracyjnych (marker `integration`) mock jest wyłączony,
-    bo testy mają korzystać z prawdziwego S3.
+
+@functools.cache
+def _pdf_libraries_missing() -> bool:
+    """Czy WeasyPrint nie może załadować bibliotek systemowych (ADR 0026).
+
+    Returns:
+        bool: `True`, gdy import WeasyPrint pada na ładowaniu Pango/GObject.
+    """
+    try:
+        import weasyprint  # noqa: F401
+    except OSError:
+        return True
+    return False
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(
+    item: pytest.Item, call: pytest.CallInfo[None]
+) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    """Porażkę z braku bibliotek PDF zamienia na skip, ale tylko poza CI.
+
+    PDF powstaje pośrednio (wystawienie dokumentu po zapłacie, korekta przy
+    zwrocie), więc testów nie da się oznaczyć z góry. Błąd przychodzi też
+    opakowany, np. w `celery.exceptions.Retry`, dlatego liczy się treść
+    raportu, nie typ wyjątku. Przy `CI=true` porażka zostaje, żeby zniknięcie
+    bibliotek z obrazu CI było widoczne.
+    """
+    report = yield
+    if (
+        report.failed
+        and os.environ.get("CI", "").lower() != "true"
+        and "cannot load library" in report.longreprtext
+        and _pdf_libraries_missing()
+    ):
+        report.outcome = "skipped"
+        line = item.location[1]
+        report.longrepr = (
+            str(item.path),
+            line + 1 if line is not None else 0,
+            f"Skipped: {PDF_LIBRARIES_SKIP_REASON}",
+        )
+    return report
+
+
+S3_MARKER_MISSING = (
+    "Test woła S3 bez markera `s3`. Oznacz go `@pytest.mark.s3` "
+    "(albo moduł `pytestmark = pytest.mark.s3`), żeby dostał mock z bucketami."
+)
+
+
+def _refuse_s3_call(*args: object, **kwargs: object) -> NoReturn:
+    """Bezpiecznik: zatrzymuje każde wywołanie API boto3 w teście bez mocka.
+
+    Raises:
+        RuntimeError: Zawsze, z instrukcją dodania markera `s3`.
+    """
+    raise RuntimeError(S3_MARKER_MISSING)
+
+
+@pytest.fixture(autouse=True)
+def mock_s3_storage(request, monkeypatch):
+    """Mock AWS/S3 tylko dla testów z markerem `s3`.
+
+    Uruchomienie moto i założenie bucketów kosztuje ok. 0,5 s na test, więc
+    płacą je tylko testy storage. Pozostałe dostają bezpiecznik: wywołanie
+    API boto3 pada od razu z czytelnym błędem, zamiast łączyć się z prawdziwym
+    S3. Podpisanie adresu nie woła API, więc działa bez mocka. Dla testów
+    integracyjnych (marker `integration`) nie ma ani mocka, ani bezpiecznika,
+    bo korzystają z prawdziwego S3.
     """
 
     if request.node.get_closest_marker("integration") is not None:
+        yield
+        return
+
+    if request.node.get_closest_marker("s3") is None:
+        monkeypatch.setattr(BaseClient, "_make_api_call", _refuse_s3_call)
         yield
         return
 

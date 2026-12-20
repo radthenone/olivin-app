@@ -12,10 +12,5 @@ echo "Waiting for PostgreSQL..."
 echo "Waiting for Redis..."
 /wait-for/redis.sh
 
-if [ "${ENVIRONMENT:-development}" == "development" ]; then
-    echo "Running migrations..."
-    python manage.py migrate --noinput
-fi
-
 mkdir -p logs
 exec "$@"

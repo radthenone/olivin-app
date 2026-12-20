@@ -35,7 +35,7 @@ export function ConsentSwitches({
             onValueChange={(next) => onChange({ ...value, [key]: next })}
             value={value[key]}
           />
-          <Text className="flex-1 text-base text-neutral-950">{label}</Text>
+          <Text className="flex-1 text-base text-foreground">{label}</Text>
         </View>
       ))}
     </>

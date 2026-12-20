@@ -21,7 +21,8 @@ permissions:
 jobs:
   backend:
     name: Backend
-    runs-on: ubuntu-latest
+    # ubuntu-24.04: na Ubuntu 26.04 setup-python nie ma Pythona z .python-version (3.12.10).
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -67,11 +68,12 @@ jobs:
         run: task backend:schema:check
 
       - name: Backend tests
-        run: task test:backend-local -- src/ -m "not integration"
+        run: task test:backend-local -- src/ -m "not integration" -n auto
 
   frontend:
     name: Frontend
-    runs-on: ubuntu-latest
+    # ubuntu-24.04: na Ubuntu 26.04 instalacja zależności Playwrighta (--with-deps) bywa niestabilna.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -95,12 +97,39 @@ jobs:
           key: ${{ runner.os }}-bun-${{ hashFiles('frontend/bun.lock') }}
           restore-keys: ${{ runner.os }}-bun-
 
+      - name: Guard bun.lock against duplicate keys
+        run: python3 scripts/check_bun_lock_duplicates.py frontend/bun.lock
+
+      # --ignore-scripts: node-datachannel (z trustedDependencies dla lokalnego
+      # expo-device-hub) nie jest używany w CI, a jego prebuild okresowo pada.
       - name: Sync frontend dependencies
         working-directory: frontend
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: ESLint
         run: task lints:frontend:lint:check
+
+      # Komponenty ui/ nie mogą nosić własnych kolorów ani arbitralnych
+      # wartości z liczbą — to samo, co robi `bun run lint`, ale jako osobny,
+      # czytelny krok CI.
+      - name: UI purity
+        run: task lints:frontend:ui:check
+
+      - name: Web unit tests
+        run: task web:test
+
+      # Wspólne hooki auth mają logikę, której nie widzi żadna z aplikacji:
+      # mapowanie sesji allauth i cykl życia tokena przez adapter (#350).
+      - name: Features unit tests
+        working-directory: frontend/packages/features
+        run: bun test ./src
+
+      # Schematy formularzy opierają się na zod z Orvala. Test pilnuje, że
+      # rejestracja i weryfikacja e-maila wysyłają dokładnie ten kształt, który
+      # opisuje wygenerowany klient (#351).
+      - name: Schemas unit tests
+        working-directory: frontend/packages/schemas
+        run: bun test ./src
 
       - name: TypeScript
         run: task lints:frontend:typecheck
@@ -116,9 +145,10 @@ jobs:
       - name: Prettier check
         run: task lints:frontend:format:check
 
-      # Jedyny test przeglądarkowy: strona główna wstaje i pokazuje stan backendu.
-      # Odpowiedź /health/ jest podstawiana w teście, więc Django nie jest tu
-      # potrzebne — sprawdzana jest hydratacja i to, co widzi użytkownik.
+      # Testy przeglądarkowe: strona główna i routing języka (przekierowanie /,
+      # prefiksy /pl i /en, trasy techniczne poza proxy). Odpowiedź /health/ jest
+      # podstawiana w testach, więc Django nie jest tu potrzebne — sprawdzana jest
+      # hydratacja i to, co widzi użytkownik.
       - name: Install Playwright browser
         working-directory: frontend/web
         run: bun x playwright install --with-deps chromium
@@ -126,13 +156,27 @@ jobs:
       - name: Web smoke test
         run: task web:e2e
 
+      # `error-context.md` i zrzuty z padniętych testów pokazują, w jakim stanie
+      # była strona. Sam log mówi tylko, na którą asercję test czekał.
+      - name: Upload Playwright results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: |
+            frontend/web/test-results/
+            frontend/web/playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore
+
   # Lint i typy przechodziły, a aplikacja mobilna się nie bundlowała (#72: Tailwind v4
   # pod NativeWindem). Ten job robi to, co Metro przy starcie aplikacji — bundel dla
   # web, android i ios — bez emulatora i bez sekretów. Uruchomienia na urządzeniu nie
   # sprawdza; patrz frontend/mobile/README.md.
   mobile:
     name: Mobile smoke
-    runs-on: ubuntu-latest
+    # ubuntu-24.04: spójne środowisko runnera z pozostałymi jobami CI.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -155,9 +199,11 @@ jobs:
           key: ${{ runner.os }}-bun-${{ hashFiles('frontend/bun.lock') }}
           restore-keys: ${{ runner.os }}-bun-
 
+      # --ignore-scripts: node-datachannel (z trustedDependencies dla lokalnego
+      # expo-device-hub) nie jest używany w CI, a jego prebuild okresowo pada.
       - name: Sync frontend dependencies
         working-directory: frontend
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Bundle web, android and ios
         run: task mobile:smoke
@@ -178,7 +224,8 @@ jobs:
   # Hooki dotykają obu stron repo, stąd i uv, i Bun w jednym jobie.
   pre-commit:
     name: Pre-commit hooks
-    runs-on: ubuntu-latest
+    # ubuntu-24.04: na Ubuntu 26.04 setup-python nie ma Pythona z .python-version (3.12.10).
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -210,9 +257,14 @@ jobs:
         working-directory: backend
         run: uv sync --frozen --all-extras
 
+      - name: Guard bun.lock against duplicate keys
+        run: python3 scripts/check_bun_lock_duplicates.py frontend/bun.lock
+
+      # --ignore-scripts: node-datachannel (z trustedDependencies dla lokalnego
+      # expo-device-hub) nie jest używany w CI, a jego prebuild okresowo pada.
       - name: Sync frontend dependencies
         working-directory: frontend
-        run: bun install --frozen-lockfile
+        run: bun install --frozen-lockfile --ignore-scripts
 
       # Hooki formatują w miejscu, więc `--all-files` kończy się błędem, gdy cokolwiek
       # zmieniły — to jest ten sygnał, o który chodzi.

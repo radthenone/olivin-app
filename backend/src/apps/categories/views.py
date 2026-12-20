@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import builtins
+
 from django.http import Http404
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny
@@ -30,7 +32,7 @@ class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
     # stronę bez swojego korzenia. Taksonomia liczy dziesiątki węzłów.
     pagination_class = None
 
-    def _tree(self) -> tuple[list[Category], dict[str, object]]:
+    def _tree(self) -> tuple[builtins.list[Category], dict[str, object]]:
         """Całe drzewo jednym zapytaniem wraz z kontekstem serializera.
 
         `filter_queryset` zostaje w łańcuchu, choć dziś żaden filtr nie jest

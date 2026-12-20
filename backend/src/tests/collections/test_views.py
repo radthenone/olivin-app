@@ -54,6 +54,44 @@ class TestCollectionListAccess:
         assert code == status.HTTP_200_OK
         assert body["slug"] == "winter"
 
+    def test_list_includes_is_limited_flag(self, api_client: APIClient):
+        """Lista kolekcji wystawia flagę `isLimited` dla obu stanów."""
+        CollectionFactory(
+            name="Regularna",
+            slug="regular",
+            is_limited=False,
+            products=[PublishedProductFactory()],
+        )
+        CollectionFactory(
+            name="Limitowana",
+            slug="limited",
+            is_limited=True,
+            products=[PublishedProductFactory()],
+        )
+
+        code, body = _get(api_client, reverse("collection-list"))
+
+        assert code == status.HTTP_200_OK
+        by_slug = {row["slug"]: row for row in body["results"]}
+        assert by_slug["regular"]["isLimited"] is False
+        assert by_slug["limited"]["isLimited"] is True
+
+    def test_detail_includes_is_limited_flag(self, api_client: APIClient):
+        """Szczegół kolekcji wystawia flagę `isLimited`."""
+        CollectionFactory(
+            name="Limitowana",
+            slug="limited",
+            is_limited=True,
+            products=[PublishedProductFactory()],
+        )
+
+        code, body = _get(
+            api_client, reverse("collection-detail", kwargs={"slug": "limited"})
+        )
+
+        assert code == status.HTTP_200_OK
+        assert body["isLimited"] is True
+
     def test_unknown_slug_is_404(self, api_client: APIClient):
         """Nieznany slug daje 404."""
         code, _ = _get(

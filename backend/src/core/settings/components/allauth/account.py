@@ -1,5 +1,7 @@
 ACCOUNT_LOGIN_METHODS = {"email"}
-ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+# Nazwa użytkownika jest opcjonalna: klient webu ją wybiera, a konto z mobile
+# albo z logowania społecznościowego dostaje `anon<liczba>` z modelu (#195).
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*", "username"]
 
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
@@ -29,6 +31,7 @@ ACCOUNT_RATE_LIMITS = {
     "signup": "10/m/ip",
     "reset_password": "10/m/ip,5/m/key",
     "confirm_email": "5/m/key",
+    "request_login_code": "20/m/ip,3/m/key",
     "login_by_code": "10/m/ip,5/m/key",
     "login_by_code_resend": "3/m/key",
     "webauthn_login_request": "10/m/ip",
