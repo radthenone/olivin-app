@@ -8,8 +8,7 @@
     }
   },
   "enabledPlugins": {
-    "superpowers@superpowers-marketplace": false,
-    "superpowers@claude-plugins-official": false
+    "superpowers@superpowers-marketplace": false
   },
   "env": {
     "MCP_TIMEOUT": "90000",
