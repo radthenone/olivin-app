@@ -276,5 +276,7 @@ _temp
 !.agents/skills/teacher-backend/**
 !.agents/skills/teacher-frontend/
 !.agents/skills/teacher-frontend/**
+!.agents/skills/wave-run/
+!.agents/skills/wave-run/**
 skills-lock.json
 # <<< instruction-kit <<<
