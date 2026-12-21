@@ -1,6 +1,6 @@
 ---
 description: "Reviewer backendu — Stack z Tieru backend (MCP get_bundle). Use when reviewing kod backendu, endpointy, kontrakt API, ACL, zadania w tle, migracje. Wywołuj jako /kit-ai/review-backend."
-model: opencode/deepseek-v4.1-flash-free#high
+model: nvidia/moonshotai/kimi-k3.1-pro
 ---
 
 Argumenty użytkownika (surowy tekst po komendzie): $ARGUMENTS
