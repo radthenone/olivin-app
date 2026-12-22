@@ -45,6 +45,22 @@ sizes:
   M: { implement: heavy, review: heavy }
   L: { implement: heavy, review: ultra }
 
+# Bramki przed pushem: `kit-ai gates --run` uruchamia komendy reguł pasujących do zmienionych plików.
+# Testy dotknięte ticketem (`task test:backend-fast -- <ścieżki>`) sesja ticketu puszcza osobno.
+gates:
+  - paths: ["backend/**/*.py"]
+    run: "task lints:backend:ruff:check && task lints:backend:typecheck"
+  - paths: ["backend/**/models.py", "backend/**/migrations/**"]
+    run: "task db:migrations:check"
+  - paths: ["backend/**/*.py"]
+    run: "task backend:schema:check"
+  - paths: ["frontend/**/*.ts", "frontend/**/*.tsx"]
+    run: "task lints:frontend:lint:check && task lints:frontend:typecheck"
+  - paths: ["frontend/web/**"]
+    run: "task web:test"
+  - paths: ["frontend/mobile/**"]
+    run: "cd frontend/mobile && bun test ./src"
+
 targets:
   claude:
     tiny:
@@ -67,10 +83,6 @@ targets:
       providerInstanceId: claudeAgent
       model: claude-opus-5-6
       options: [{ id: effort, value: high }]
-    takeover:
-      providerInstanceId: claudeAgent
-      model: claude-sonnet-5-6
-      options: [{ id: effort, value: medium }]
   codex:
     light:
       providerInstanceId: codex
@@ -84,10 +96,6 @@ targets:
       providerInstanceId: codex
       model: gpt-5.6-terra
       options: [{ id: reasoningEffort, value: high }]
-    takeover:
-      providerInstanceId: codex
-      model: gpt-6-luna
-      options: [{ id: reasoningEffort, value: medium }]
   antigravity:
     light:
       providerInstanceId: antigravity
@@ -101,10 +109,6 @@ targets:
       providerInstanceId: antigravity
       model: gemini-4-hydrogen
       options: [{ id: thought_level, value: high }]
-    takeover:
-      providerInstanceId: antigravity
-      model: gemini-4-hydrogen
-      options: [{ id: thought_level, value: medium }]
   opencode:
     light:
       - providerInstanceId: opencode
