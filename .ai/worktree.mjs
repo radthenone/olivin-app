@@ -327,21 +327,21 @@ function performLink(mainRoot, wtPath, linkList, warnings) {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     const stat = fs.statSync(src);
     if (isWin) {
+      // Git na Windows kasuje pliki przez junction, a worktree usuwa też obce narzędzie, np. T3 Code (#817).
       if (stat.isDirectory()) {
-        fs.symlinkSync(src, dest, "junction");
-        linked.push(item);
-      } else {
-        fs.copyFileSync(src, dest);
-        warnings.push(`link pliku na Windows skopiowany zamiast symlinka: ${item}`);
-        linked.push(item);
+        warnings.push(`pominięto link do katalogu na Windows (instalację zależności dodaj do worktree.setup): ${item}`);
+        continue;
       }
+      fs.copyFileSync(src, dest);
+      warnings.push(`link pliku na Windows skopiowany zamiast symlinka: ${item}`);
+      linked.push(item);
     } else {
       fs.symlinkSync(src, dest);
       linked.push(item);
     }
   }
 
-  if (linkList && linkList.some((it) => it.includes("node_modules"))) {
+  if (linked.some((it) => it.includes("node_modules"))) {
     warnings.push("link do node_modules: pakiety workspace (bun/pnpm/yarn) wskazują główne drzewo");
     warnings.push(
       "Zależności z link i overlay są wspólne z głównym checkoutem, więc traktuj je jako tylko do odczytu (postinstall, ensurepip i cache zmieniają środowisko główne)"
@@ -436,6 +436,10 @@ function setupVenvOverlay(mainRoot, wtPath, venvMode, warnings) {
   if (!mainSp || !wtSp) return "overlay";
 
   const rewrittenPaths = [];
+  // Python nie czyta .pth z katalogu dodanego przez .pth, więc ich względne ścieżki i proste importy
+  // (np. pywin32: `win32`, `import pywin32_bootstrap`) przenosimy do pliku overlay (#817).
+  const nestedDirs = [];
+  const nestedImports = [];
   const pthFiles = fs.readdirSync(mainSp).filter((f) => f.endsWith(".pth"));
   for (const pth of pthFiles) {
     const fullPth = path.join(mainSp, pth);
@@ -448,7 +452,15 @@ function setupVenvOverlay(mainRoot, wtPath, venvMode, warnings) {
     for (const l of lines) {
       const trimmed = l.trim();
       if (!trimmed || trimmed.startsWith("#")) continue;
-      if (!path.isAbsolute(trimmed)) continue;
+      if (/^import [A-Za-z_][\w.]*$/.test(trimmed)) {
+        nestedImports.push(trimmed);
+        continue;
+      }
+      if (!path.isAbsolute(trimmed)) {
+        const nested = path.join(mainSp, trimmed);
+        if (!trimmed.startsWith("import ") && fs.existsSync(nested)) nestedDirs.push(nested);
+        continue;
+      }
       const rel = relInside(mainRoot, trimmed);
       if (rel !== null) {
         rewrittenPaths.push(path.join(wtPath, rel));
@@ -456,7 +468,7 @@ function setupVenvOverlay(mainRoot, wtPath, venvMode, warnings) {
     }
   }
 
-  const pthContent = [...rewrittenPaths, mainSp].join("\n") + "\n";
+  const pthContent = [...rewrittenPaths, mainSp, ...nestedDirs, ...nestedImports].join("\n") + "\n";
   fs.writeFileSync(path.join(wtSp, "_kit_worktree.pth"), pthContent, "utf8");
 
   warnings.push("Overlay nie ma console scripts w bin/, więc testy uruchamia się przez python -m …");
