@@ -1,6 +1,6 @@
 ---
 description: "Porównaj kod projektu z artefaktami designu z .ai/design.json — trzy listy (brakuje w designie, brakuje w kodzie, konflikty), każda pozycja z akcją (notatka na planszy, issue przez create-task, decyzja po grillowaniu), raport w docs/design/audit.md. Use when /kit-ai/design-audit, 'porównaj kod z designem', 'audyt designu', 'co się rozjechało między designem a kodem'. Wywołuj jako /kit-ai/design-audit."
-model: opencode/deepseek-v4.1-flash-free#high
+model: nvidia/moonshotai/kimi-k3.1-pro
 ---
 
 Argumenty użytkownika (surowy tekst po komendzie): $ARGUMENTS

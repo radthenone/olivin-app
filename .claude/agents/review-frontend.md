@@ -3,8 +3,8 @@ name: review-frontend
 description: "Reviewer frontendu — Stack z Tierów web/mobile (MCP get_bundle). Use when reviewing kod klienta web/mobile, generowany klient API, typy TypeScript. Wywołuj jako /kit-ai:review-frontend."
 readonly: true
 disallowedTools: Write, Edit, MultiEdit, NotebookEdit
-model: claude-opus-5-5
-effort: medium
+model: claude-opus-5-6
+effort: low
 ---
 
 Język odpowiedzi, prompt dla subagenta i hand-back: z MCP `get_language` (Profil), niezależnie od języka wejścia.

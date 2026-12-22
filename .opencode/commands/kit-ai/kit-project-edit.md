@@ -47,10 +47,11 @@ Cały wywiad od zera: /kit-ai/kit-project-begin
    | `codegen` | Profil | `orval` \| `none` \| `graphql` |
    | `clients` | Profil | `all` albo lista z MCP `get_clients` |
    | `language` | Profil | `pl` \| `en` |
-   | Model zapasowy przy limicie (#257, #515) | Profil: łańcuch pod tierem w `targets.<klient>.<tier>` (lista wpisów; `issue-run` bierze następny przy 429/quota); `targets.<klient>.takeover` opcjonalny, brak = kopia `standard` | id modelu z listy providera |
+   | Model zapasowy przy porażce (#257, #515, #793) | Profil: łańcuch pod tierem w `targets.<klient>.<tier>` (lista wpisów, np. kilku dostawców opencode: `opencode/<model>`, `nvidia/<model>`, `tokenrouter/<model>`; `issue-run` bierze następny przy limicie, błędzie providera, braku hand-backu albo niedostępnym modelu; po wyczerpaniu: limit → pauza do resetu, inaczej needs-human) | id modelu z listy providera |
    | Pytanie tak/nie (docker, taskfile, ci-cd, …) | Profil `include:` / `patterns:` | Wpisy z linii `Zapis` pytania |
    | Ścieżka Tieru, inna sekcja | `.ai/project.md` | Tekst użytkownika |
    | `server:` (server-guard: `guard`, `deny`, `allow`) | Profil, sekcja `server` | `guard: auto` albo `off`; `deny`/`allow`: dosłowne wywołania (allow projektu > deny projektu > lista kita) |
+   | Ścieżki chronione i bramki (`merge:`, `gates:`, #776) | Profil | `merge.protected`: globy (zaproponuj z wykrytych katalogów auth, płatności, migracji; bez UI i kodu generowanego); `merge.protected_mode`: `review` \| `human`; `gates`: lista `{paths, run}` |
 
    Wartość spoza dozwolonych → pokaż listę, nie zgaduj. Brak Stacka w katalogu → `none` +
    podpowiedź `/kit-ai/create-task` w repo kita.
@@ -73,7 +74,7 @@ Cały wywiad od zera: /kit-ai/kit-project-begin
    web i mobile są `none` — `list_questions` po zmianie). Tier `none` → Stack web/mobile:
    zaproponuj kolejne `/kit-ai/kit-project-edit` na `design-tokens` i `routes-*` z wykryciem
    z `detect:` katalogu.
-3. **Zapis** zaakceptowanej zmiany: jednej linii albo wszystkich linii tego samego wpisu (np. blok `targets.<klient>.takeover` z kilku linii) wraz z brakującymi kluczami nadrzędnymi (`targets:`, `<klient>:`) w tej samej zmianie; komentarze i reszta pliku nietknięte → MCP
+3. **Zapis** zaakceptowanej zmiany: jednej linii albo wszystkich linii tego samego wpisu (np. blok `targets.<klient>.heavy` z kilku linii) wraz z brakującymi kluczami nadrzędnymi (`targets:`, `<klient>:`) w tej samej zmianie; komentarze i reszta pliku nietknięte → MCP
    `reload_workspace(dry_run=True)`; błąd → przywróć oryginał, pokaż błąd. OK →
    `reload_workspace(dry_run=False)`. Zmiana tylko w `.ai/project.md` → bez reloadu
    (serwer czyta overlay na żywo).
@@ -135,6 +136,8 @@ leży w `.ai/.kit-doctor.json`. Wtedy wchodzisz w ten tryb sam.
    | `INFO` o pakiecie workspace'u | overlay | Dopisz pakiet (albo jego katalog nadrzędny) do `## Ścieżki` / sekcji struktury |
    | `missing-path-key` (reguła szablonu `BUGBOT.md` na ścieżce domyślnej, której nie ma; `ui` / `api-generated` domyślnie idą za `web:`) | overlay: `## Ścieżki` | Dopisz klucz z `value` (wartość z `suggestion`), potem reload — szablon wyrenderuje regułę z tą ścieżką. Bez `suggestion`, a komunikat ma „kandydaci w drzewie” → pokaż listę do wyboru (w jednym podglądzie partii) i dopisz klucz z wybraną ścieżką |
    | `negated-path-exists` | overlay | Zdanie twierdzi, że ścieżki nie ma, a jest — popraw albo usuń zdanie |
+   | `invalid-gates-config` | Profil: `merge:` / `gates:` | Popraw klucz z komunikatu (typ, pusty glob, tryb `review`/`human`, pole spoza `paths`/`run`) |
+   | `deprecated-overlay-gates` | overlay → Profil `gates:` | Przenieś każdą linię `- \`glob\`: \`komenda\`` z `## Bramki po ścieżkach` do `gates:` jako `{paths, run}` i usuń sekcję |
    | `stale-kit-content` w `BUGBOT.md` | blok `project:rules` + reload | Własne linie przenieś do bloku; resztę odświeży reload |
    | `stale-kit-content` w `AGENTS.md` | blok `project:agents` + reload | Własne linie przenieś do bloku; resztę odświeży reload |
    | `uncertain-migration` w `BUGBOT.md` / `AGENTS.md` | blok `project:rules` / `project:agents` + reload | Pokaż propozycję z `value` (linie projektu, po jednej w linii); po akceptacji wpisz je do bloku, potem reload odświeży resztę pliku z szablonu |

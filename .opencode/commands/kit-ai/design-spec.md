@@ -1,6 +1,6 @@
 ---
 description: "Zamień planszę i widok z .ai/design.json w spec layoutu docs/design/<N>.md w formacie stack:frontend:ui-structure, zwykłym PR-em kita, a po merge'u przełącz issue design: layout na ready-for-agent. Use when /kit-ai/design-spec <N>, 'napisz spec layoutu z planszy', 'spec dla issue design: layout'. Wywołuj jako /kit-ai/design-spec."
-model: opencode/deepseek-v4.1-flash-free#high
+model: nvidia/moonshotai/kimi-k3.1-pro
 ---
 
 Argumenty użytkownika (surowy tekst po komendzie): $ARGUMENTS

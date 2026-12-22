@@ -3,8 +3,8 @@ name: subagent-backend
 description: "Backend reviewer do pracy w dwóch okienkach razem z subagent-frontend. Use when robisz cross-review backend/frontend w dwóch osobnych oknach Cursor. Wywołuj jako /kit-ai:subagent-backend."
 readonly: true
 disallowedTools: Write, Edit, MultiEdit, NotebookEdit
-model: claude-haiku-5-5
-effort: max
+model: claude-opus-5-6
+effort: low
 ---
 
 ## Reguły wspólne (obowiązkowe)
