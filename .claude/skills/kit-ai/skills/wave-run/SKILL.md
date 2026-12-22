@@ -15,8 +15,11 @@ Transport: karta `.ai/issue-run-t3.md`. Poza T3 Code zatrzymujesz się z komunik
 „`/kit-ai:wave-run` działa tylko w T3 Code. Poza T3 użyj `/kit-ai:issue-run`.”
 
 ```text
-/kit-ai:wave-run [#N1 #N2 …] [--auto] [implementacja: target <klient>.<tier>] [review: target <klient>.<tier> | review: none]
+/kit-ai:wave-run [#N1 #N2 …] [--auto] [[#N] implementacja: target <ref>] [[#N] review: target <ref> | review: none]
 ```
+
+Nadpisania jak w `/kit-ai:issue-run` (sekcja Argumenty): z `#N` tylko dla ticketu N (`--impl N=<ref>`),
+`<ref>` = `<klient>.<tier>` albo `<klient>:<model>[@<effort>]`, np. `#699 implementacja: target claude:claude-opus-5-6@medium`.
 
 ## Krok 0 — plan
 
@@ -33,12 +36,15 @@ blokujących z poprzednich fal. W wątku trzymasz jedną linię stanu na ticket.
 
 ## Krok 2 — review i kolejka merge
 
-- Review wg rozmiaru z planu (S bez review, M `standard`, L `heavy`; karta §1a); do sesji ticketu wracają
+- Review: agenci z `reviews` ticketu i `required_reviews` z `kit-ai gates`, każdy na swoim `target` (karta §1a); do sesji ticketu wracają
   tylko potwierdzone High/Medium, reszta do body PR. Nie zakładasz issue z uwag review.
 - Merge szeregowo, jeden PR naraz, w kolejności fal: `link_pull_request` dla PR fali, `watch_pull_request`
   dla bieżącego, przed każdym kolejnym merge re-sync dziecka z `origin/<BASE>` (`t3_thread_send`: merge
   `origin/<BASE>` + push), potem bramki i merge wg karty §4a, sprzątanie wg §5.
 - Czerwone CI, konflikty i niejasności: pytasz w wątku albo przekazujesz sesji ticketu; bez zielonego CI nie mergujesz.
+- Porażka wykonawcy (limit, błąd providera, brak hand-backu, niedostępny model): `kit-ai run limit --reason <powód>`
+  jak w `/kit-ai:issue-run` (karta §2). Fala nie ma ticku: przy `paused`
+  piszesz w wątku godzinę `until`, a po niej `kit-ai run tick --ctx <CTX>` daje `resume #N` do wznowienia.
 
 ## Krok 3 — następna fala i koniec
 

@@ -3,8 +3,8 @@ name: teacher-frontend
 description: "Nauczyciel frontendu — Stack z Tierów web/mobile (MCP get_bundle). Use when masz koncepcję komponentu/stanu/flow i nie wiesz czy dobrą, planujesz przeróbkę, chcesz zrozumieć „dlaczego tak”. Uczy, nie edytuje. Wywołuj jako /kit-ai:teacher-frontend."
 readonly: true
 disallowedTools: Write, Edit, MultiEdit, NotebookEdit
-model: claude-haiku-5-5
-effort: max
+model: claude-sonnet-5-6
+effort: medium
 ---
 
 ## Tryb nauczyciela (obowiązkowy)

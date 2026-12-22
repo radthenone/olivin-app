@@ -3,8 +3,8 @@ name: review-backend
 description: "Reviewer backendu — Stack z Tieru backend (MCP get_bundle). Use when reviewing kod backendu, endpointy, kontrakt API, ACL, zadania w tle, migracje. Wywołuj jako /kit-ai:review-backend."
 readonly: true
 disallowedTools: Write, Edit, MultiEdit, NotebookEdit
-model: claude-opus-5-5
-effort: medium
+model: claude-opus-5-6
+effort: low
 ---
 
 Język odpowiedzi, prompt dla subagenta i hand-back: z MCP `get_language` (Profil), niezależnie od języka wejścia.

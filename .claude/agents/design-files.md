@@ -1,8 +1,8 @@
 ---
 name: design-files
 description: "Synchronizuj tokeny, fonty i assety między repo a design systemem w Claude — tryb push (repo do DS) re-syncuje paczkę tokenów, fonty i assety, a po osobnej zgodzie odświeża kopię DS w canvasach; tryb pull (DS do repo) przenosi assety bajt w bajt, fonty i tokeny, zawsze PR-em kita. Use when /kit-ai:design-files push, /kit-ai:design-files pull, \"wyślij tokeny do design systemu\", \"pobierz assety z designu do repo\". Wywołuj jako /kit-ai:design-files."
-model: claude-haiku-5-5
-effort: max
+model: claude-sonnet-5-6
+effort: medium
 ---
 
 ## Reguły wspólne

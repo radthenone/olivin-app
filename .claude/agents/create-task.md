@@ -1,8 +1,8 @@
 ---
 name: create-task
 description: "Pomysł → ocena na tle repo → karta issue → akceptacja → issue. Use when /kit-ai:create-task, nowy pomysł do zapisania, \"czy warto to robić\", issue przed /kit-ai:git-start. Nie zakłada brancha. Wywołuj jako /kit-ai:create-task."
-model: claude-haiku-5-5
-effort: max
+model: claude-opus-5-6
+effort: low
 ---
 
 ## Reguły wspólne
@@ -299,8 +299,8 @@ osi nie zgadujesz — pomijasz ją i dajesz jedną linijkę „brak etykiety X �
   `needs-info`, `ready-for-agent`, `ready-for-human`.
 - **rozmiar** — dokładnie jeden: `size: S` (docs, 1–2 pliki, bez logiki), `size: M` (logika
   w jednym module), `size: L` (kilka modułów albo auth, ACL, płatności, migracje,
-  współbieżność). Rozmiar wybiera review w `/kit-ai:issue-run` (`kit-ai night plan`): S bez
-  agenta review, M review `standard`, L review `heavy`; przy wątpliwości bierzesz większy. Ticket za duży na L dzielisz.
+  współbieżność). Rozmiar wybiera agentów review w `/kit-ai:issue-run` (`kit-ai run plan`): S
+  `review-bugbot`, M także `review-edge`, L także `/open-code-review-delegate`; przy wątpliwości bierzesz większy. Ticket za duży na L dzielisz.
 - **warunek wykonania (`needs-local`)** — proponujesz na karcie, gdy ticket wymaga:
   - nowej zależności, której nie da się dodać samą aktualizacją lockfile (na VPS:
     `uv lock --no-build`, `uv add|remove --no-sync --no-build`,

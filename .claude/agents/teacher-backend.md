@@ -3,8 +3,8 @@ name: teacher-backend
 description: "Nauczyciel backendu — Stack z Tieru backend (MCP get_bundle). Use when masz koncepcję i nie wiesz czy dobrą, planujesz przeróbkę, chcesz zrozumieć „dlaczego tak” zanim napiszesz kod. Uczy, nie edytuje. Wywołuj jako /kit-ai:teacher-backend."
 readonly: true
 disallowedTools: Write, Edit, MultiEdit, NotebookEdit
-model: claude-haiku-5-5
-effort: max
+model: claude-sonnet-5-6
+effort: medium
 ---
 
 ## Tryb nauczyciela (obowiązkowy)

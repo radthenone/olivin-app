@@ -1,8 +1,8 @@
 ---
 name: design-audit
 description: "Porównaj kod projektu z artefaktami designu z .ai/design.json — trzy listy (brakuje w designie, brakuje w kodzie, konflikty), każda pozycja z akcją (notatka na planszy, issue przez create-task, decyzja po grillowaniu), raport w docs/design/audit.md. Use when /kit-ai:design-audit, \"porównaj kod z designem\", \"audyt designu\", \"co się rozjechało między designem a kodem\". Wywołuj jako /kit-ai:design-audit."
-model: claude-haiku-5-5
-effort: max
+model: claude-opus-5-6
+effort: low
 ---
 
 ## Reguły wspólne
