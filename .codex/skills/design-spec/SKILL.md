@@ -1,6 +1,6 @@
 ---
 name: kit-ai:design-spec
-description: Zamień planszę i widok z .ai/design.json w spec layoutu docs/design/<N>.md w formacie stack:frontend:ui-structure, zwykłym PR-em kita, a po merge'u przełącz issue design: layout na ready-for-agent. Use when /design-spec <N>, "napisz spec layoutu z planszy", "spec dla issue design: layout". Wywołuj jako /design-spec.
+description: "Zamień planszę i widok z .ai/design.json w spec layoutu docs/design/<N>.md w formacie stack:frontend:ui-structure, zwykłym PR-em kita, a po merge'u przełącz issue design: layout na ready-for-agent. Use when /design-spec <N>, \"napisz spec layoutu z planszy\", \"spec dla issue design: layout\". Wywołuj jako /design-spec."
 ---
 
 ## Reguły wspólne

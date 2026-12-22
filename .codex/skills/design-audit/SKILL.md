@@ -1,6 +1,6 @@
 ---
 name: kit-ai:design-audit
-description: Porównaj kod projektu z artefaktami designu z .ai/design.json — trzy listy (brakuje w designie, brakuje w kodzie, konflikty), każda pozycja z akcją (notatka na planszy, issue przez create-task, decyzja po grillowaniu), raport w docs/design/audit.md. Use when /design-audit, "porównaj kod z designem", "audyt designu", "co się rozjechało między designem a kodem". Wywołuj jako /design-audit.
+description: "Porównaj kod projektu z artefaktami designu z .ai/design.json — trzy listy (brakuje w designie, brakuje w kodzie, konflikty), każda pozycja z akcją (notatka na planszy, issue przez create-task, decyzja po grillowaniu), raport w docs/design/audit.md. Use when /design-audit, \"porównaj kod z designem\", \"audyt designu\", \"co się rozjechało między designem a kodem\". Wywołuj jako /design-audit."
 ---
 
 ## Reguły wspólne
