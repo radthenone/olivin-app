@@ -1,6 +1,6 @@
 ---
 name: kit-ai:design-link
-description: Połącz projekt z artefaktami designu jednym przebiegiem — design system i canvasy zapisz w .ai/design.json jako ekrany (plansza plus widok) i dopisz linki zwrotne do repo w artefaktach. Use when /design-link, "połącz z artefaktami designu", "nowy canvas" albo "nowy widok w prototypie". Wywołuj jako /design-link.
+description: "Połącz projekt z artefaktami designu jednym przebiegiem — design system i canvasy zapisz w .ai/design.json jako ekrany (plansza plus widok) i dopisz linki zwrotne do repo w artefaktach. Use when /design-link, \"połącz z artefaktami designu\", \"nowy canvas\" albo \"nowy widok w prototypie\". Wywołuj jako /design-link."
 ---
 
 ## Reguły wspólne
