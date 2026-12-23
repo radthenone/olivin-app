@@ -441,6 +441,7 @@ class TestCartQueryCount:
         one, many = self._cart_with_items(1), self._cart_with_items(5)
         first = one.items.first()  # type: ignore[missing-attribute]
         second = many.items.first()  # type: ignore[missing-attribute]
+        assert first is not None and second is not None
 
         with CaptureQueriesContext(connection) as single:
             api_client.patch(
@@ -461,6 +462,7 @@ class TestCartQueryCount:
         one, many = self._cart_with_items(2), self._cart_with_items(6)
         first = one.items.first()  # type: ignore[missing-attribute]
         second = many.items.first()  # type: ignore[missing-attribute]
+        assert first is not None and second is not None
 
         with CaptureQueriesContext(connection) as single:
             api_client.delete(_item_url(first.pk), **{TOKEN_HEADER: one.session_key})
