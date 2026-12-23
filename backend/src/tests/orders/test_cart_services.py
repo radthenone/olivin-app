@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.db import DatabaseError
 from django.utils import timezone
 
 from apps.orders.models import MAX_ITEM_QUANTITY, Cart, CartItem
+from apps.orders.services import cart as cart_service
 from apps.orders.services import (
     add_item,
     get_cart,
@@ -315,6 +317,28 @@ class TestMerge:
             merge_carts(guest=guest, target=target)
 
         assert guest.items.count() == 1  # type: ignore[missing-attribute]
+
+    def test_merge_aborts_when_item_disappears(self, monkeypatch):
+        """Pozycja konta skasowana w trakcie scalania nie zabiera towaru gościa."""
+        guest = GuestCartFactory()
+        target = CartFactory()
+        variant = _variant()
+        stock(variant, 10)
+        guest_item = CartItemFactory(cart=guest, variant=variant)
+        target_item = CartItemFactory(cart=target, variant=variant)
+        allowed_quantity = cart_service._allowed_quantity
+
+        def delete_then_count(wanted: int, available: int | None) -> int:
+            """Udaje równoległe usunięcie między odczytem a zapisem."""
+            CartItem.objects.filter(pk=target_item.pk).delete()
+            return allowed_quantity(wanted, available)
+
+        monkeypatch.setattr(cart_service, "_allowed_quantity", delete_then_count)
+
+        with pytest.raises(DatabaseError):
+            merge_carts(guest=guest, target=target)
+
+        assert CartItem.objects.filter(pk=guest_item.pk, cart=guest).exists()
 
     def test_merge_refreshes_updated_at(self):
         """Pozycja przeniesiona i zsumowana dostają nową datę zmiany."""

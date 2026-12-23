@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Any
 
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.db.models import QuerySet
 from django.utils import timezone
 
@@ -334,7 +334,11 @@ def merge_carts(*, guest: Cart, target: Cart) -> Cart:
         # i `auto_now` — jedno i drugie dzieje się więc tutaj.
         merged.clean()
         changed.append(merged)
-    CartItem.objects.bulk_update(changed, ["cart", "quantity", "updated_at"])
+    updated = CartItem.objects.bulk_update(changed, ["cart", "quantity", "updated_at"])
+    # Pozycja skasowana równolegle nie zgłasza się sama, jak przy `save()`,
+    # a `guest.delete()` zabrałby wtedy towar z obu koszyków.
+    if updated != len(changed):
+        raise DatabaseError("Pozycja koszyka zniknęła w trakcie scalania.")
     # Pozycje gościa zsumowane z pozycjami konta kasuje `guest.delete()` niżej.
 
     # Kod wpisany jako gość nie przepada przy logowaniu, ale nie nadpisuje
