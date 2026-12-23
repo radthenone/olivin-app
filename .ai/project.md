@@ -104,7 +104,7 @@ Testy integracyjne: `docker-compose.test.yml`, próg pokrycia **60%**.
 | Sieć Docker                | **`olivin-network`** — musi istnieć przed `docker compose up`                                             |
 | `FREE_SHIPPING_THRESHOLD`  | **50000** groszy — próg darmowej dostawy wspólny dla sklepu (`backend/src/core/settings/components/shop.py`); pusta wartość wyłącza |
 
-Zmienne ładowane z `.env` oraz `.envs/dev/**` przez `dotenv:` w `Taskfile.yml` i `core/envs.py`; przy `DJANGO_ENVIRONMENT=testing` (pytest) `core/envs.py` nie czyta żadnego z tych plików.
+`.env` i `.envs/dev/**` ładuje `Taskfile.yml` (`dotenv:`); `core/envs.py` czyta `.envs/dev/backend/*` tylko przy ustawieniach deweloperskich, a przy `DJANGO_ENVIRONMENT=testing` (pytest) nie czyta żadnych plików.
 
 ### Host local (Windows)
 
@@ -298,13 +298,15 @@ Adaptery w **`core/integrations/`** — kurs kruszcu (`metal_rate/`, dostawca pr
 
 **Backend:** uv sync → Ruff → Pyrefly → `task db:migrations:check` → `task backend:schema:check` → `task test:backend-local -- src/ -m "not integration" -n auto`.
 
+**Backend integration:** osobny job z Postgresem i S3, `task test:backend-integration-local`; wymagany przy merge do `dev`.
+
 **Frontend:** bun frozen → guard `bun.lock` → ESLint → `task lints:frontend:ui:check` → `task web:test` → `bun test ./src` w `frontend/packages/features` i `frontend/packages/schemas` → tsc → `task ovral:check` → Prettier → `task web:e2e` (Playwright, job „Web smoke test”).
 
 **Mobile:** bun frozen → `task mobile:smoke` (bundle web/android/ios) → `task mobile:doctor`.
 
 **Pre-commit:** osobny job uruchamiający te same hooki co `git commit`.
 
-**Czego CI nie robi:** testów integracyjnych w Dockerze, smoke na żywym backendzie, buildów EAS, buildu weba.
+**Czego CI nie robi:** smoke na żywym backendzie, buildów EAS, buildu weba.
 
 ## Kontrole po zmianach
 
