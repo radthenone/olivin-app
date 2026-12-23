@@ -5,7 +5,7 @@
 
 name: olivin-app-kit-test
 language: pl
-clients: claude,codex,vscode,opencode,antigravity
+clients: claude,codex,opencode,antigravity
 
 backend: django
 web: react
@@ -189,7 +189,6 @@ council:
 worktree:
   copy:
     - .mcp.json
-    - .vscode/mcp.json
     - .codex/config.toml
     - .agents/mcp_config.json
     - .agents/hooks.json
