@@ -44,6 +44,25 @@ print(json.dumps({
 """
 
 
+# Start jak w gunicornie (`django.setup`) albo w workerze Celery (dodatkowo
+# konfiguracja logowania Celery), potem błąd z tracebackiem na wskazanym loggerze.
+LOG_PROBE = """
+import logging, sys
+from pathlib import Path
+import core.paths
+core.paths.PROJECT_DIR = Path(sys.argv[1])
+import django
+django.setup()
+if LOGGER.startswith("celery"):
+    from core.celery import app
+    app.log.setup(loglevel="INFO")
+try:
+    raise RuntimeError("boom-656")
+except RuntimeError:
+    logging.getLogger(LOGGER).error("failure-656", exc_info=True)
+"""
+
+
 @pytest.fixture
 def project_dir(tmp_path: Path) -> Path:
     """Katalog projektu z deweloperskim kluczem w `.envs/dev`."""
@@ -54,20 +73,21 @@ def project_dir(tmp_path: Path) -> Path:
 
 
 def load_settings(
-    project_dir: Path, env: dict[str, str]
+    project_dir: Path, env: dict[str, str], probe: str = PROBE
 ) -> subprocess.CompletedProcess[str]:
     """Ładuje `core.settings` w świeżym procesie, jak przy starcie aplikacji.
 
     Args:
         project_dir: Katalog, z którego czytane są pliki `.env`.
         env: Zmienne środowiskowe procesu (poza systemowymi).
+        probe: Kod wykonywany w procesie.
 
     Returns:
         Wynik procesu; przy sukcesie stdout kończy się linią JSON z ustawieniami.
     """
     system = {key: os.environ[key] for key in SYSTEM_VARIABLES if key in os.environ}
     return subprocess.run(
-        [sys.executable, "-c", PROBE, str(project_dir)],
+        [sys.executable, "-c", probe, str(project_dir)],
         cwd=SRC_DIR,
         env={
             **system,
@@ -130,6 +150,33 @@ class TestProductionSelection:
 
         assert result.returncode != 0
         assert "ImproperlyConfigured: DJANGO_ENVIRONMENT" in result.stderr
+
+
+class TestProductionErrorLogging:
+    """Błędy na produkcji zostawiają traceback w logach kontenera (#656)."""
+
+    @pytest.mark.parametrize("logger", ["django.request", "apps.orders.tasks"])
+    def test_error_with_traceback_goes_to_stdout(self, project_dir: Path, logger: str):
+        """Przy `DEBUG=False` błąd żądania i aplikacji trafia z tracebackiem na stdout."""
+        probe = f"LOGGER = {logger!r}\n{LOG_PROBE}"
+
+        result = load_settings(project_dir, PRODUCTION_ENV, probe)
+
+        assert result.returncode == 0, result.stderr
+        assert "failure-656" in result.stdout
+        assert "Traceback (most recent call last)" in result.stdout
+        assert "RuntimeError: boom-656" in result.stdout
+
+    def test_celery_task_error_is_logged_with_traceback(self, project_dir: Path):
+        """Po konfiguracji logowania Celery błąd zadania nadal ma traceback."""
+        probe = f"LOGGER = 'celery.app.trace'\n{LOG_PROBE}"
+
+        result = load_settings(project_dir, PRODUCTION_ENV, probe)
+
+        assert result.returncode == 0, result.stderr
+        output = result.stdout + result.stderr
+        assert "failure-656" in output
+        assert "RuntimeError: boom-656" in output
 
 
 class TestEnvironmentName:

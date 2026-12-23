@@ -81,3 +81,28 @@ CSRF_COOKIE_SECURE = True
 
 # Email backend for production
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+# Logi kontenera: przy `DEBUG=False` domyślna konfiguracja Django nie wypisuje
+# nic na konsolę, więc traceback błędu 500 ginął (#656). `django` bez własnych
+# handlerów propaguje do `root`, jak reszta loggerów.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "container": {
+            "format": "{asctime} {levelname} {name} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "stdout": {
+            "class": "logging.StreamHandler",
+            "stream": "ext://sys.stdout",
+            "formatter": "container",
+        },
+    },
+    "root": {"handlers": ["stdout"], "level": "INFO"},
+    "loggers": {
+        "django": {"handlers": [], "level": "INFO", "propagate": True},
+    },
+}
