@@ -79,6 +79,7 @@
     "settings-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "settings" },
     "nf-cat-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "nfCat", "spec": 583 },
     "nf-coll-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "nfColl", "spec": 583 },
-    "nf-prod-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "nfProd" }
+    "nf-prod-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "nfProd" },
+    "products-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "products" }
   }
 }
