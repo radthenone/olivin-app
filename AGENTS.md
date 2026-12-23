@@ -10,8 +10,9 @@
 - **Baza brancha:** `dev`, jeśli `origin/dev` istnieje i nie jest w tyle za default; inaczej default (brak `base:` w `.ai/project.md`).
 - **Profil:** `olivin-app-kit-test` — `.ai/project.profile.yaml`
 - **Tiery:** backend=`django` web=`react` mobile=`expo`
+- **Ścieżki (`paths:` w Profilu):** backend=`backend/`, web=`frontend/web/`, mobile=`frontend/mobile/`, design-tokens=`frontend/packages/tokens/`, routes-web=`frontend/web/app/`, routes-mobile=`frontend/mobile/app/`, api-generated=`frontend/packages/api/generated/`, ui=`frontend/web/src/components/ui/`, taskfile=`Taskfile.yml`
 - **Codegen:** `orval` (efektywny; para backend + klient: tak)
-- **Klienci:** `claude,codex,vscode,antigravity,opencode` → `claude`, `codex`, `vscode`, `antigravity`, `opencode`
+- **Klienci:** `claude,codex,antigravity,opencode` → `claude`, `codex`, `antigravity`, `opencode`
 - **Overlay:** `.ai/project.md` przez `get_overlay` — pierwszeństwo przed bundlami.
 - **Komendy:** test-fast backend: `task test:backend-fast -- <ścieżki>`; test-full backend: `task test:backend-local -- -n auto`; smoke backend: `task backend:run` + `curl -fsS http://127.0.0.1:8020/health/`; smoke web: `task web:up` + `curl -fsS -o /dev/null -w "%{http_code}" http://localhost:3000/pl` (oraz trasy z zakresu ticketu) + `E2E_LIVE_BACKEND=1 task web:e2e`
 - **Bundle:** `backend`, `frontend`, `architecture`, `infra`, `devops`, `payments`, `full`
@@ -25,7 +26,6 @@ Komendy kita w tym pliku i `BUGBOT.md` mają nazwy neutralne (np. `git-start`). 
 |---|---|---|
 | `claude` | `/kit-ai:<komenda>` | — |
 | `codex` | `$kit-ai:<komenda>` | w T3: `/skill:kit-ai:<komenda>` |
-| `vscode` | `/<komenda>` | odłożony (#522) |
 | `antigravity` | `/kit-ai:<komenda>` | w T3: `/skill:kit-ai:<komenda>` |
 | `opencode` | `/kit-ai/<komenda>` | — |
 <!-- /kit:brief -->
@@ -45,10 +45,10 @@ Komendy kita w tym pliku i `BUGBOT.md` mają nazwy neutralne (np. `git-start`). 
 
 | Warstwa | Co | Gdzie | Po co |
 |---------|-----|------|--------|
-| **1. Fundament** | instruction-kit MCP + `git-*` + `review-*` | `.cursor/mcp.json`, `.ai/`, agents | Stack, konwencja gita, Managed Worktree, review |
+| **1. Fundament** | instruction-kit MCP + `git-*` + `review-*` | konfiguracja MCP klienta, `.ai/`, agents | Stack, konwencja gita, Managed Worktree, review |
 | **2. Proces** | mattpocock | skills | `/grill-me`, `/tdd` — *jak* budować feature |
 | **3. Meta / izolacja** | Superpowers | plugin / skills | worktree, brainstorm, debug, **finishing** branch |
-| **4. PR → green** | Autopilot (Cursor) | skill Autopilot | pętla CI + komentarze na istniejącym PR |
+| **4. PR → green** | Autopilot | skill Autopilot | pętla CI + komentarze na istniejącym PR |
 
 Kit = prawda o stacku, nazwach branchy **i** metodzie Managed Worktree. Matt = proces feature. Superpowers = sesja / decyzja o worktree / finisz. Autopilot = dociąganie PR. **Nie** zamieniaj kita na Matta/Superpowers.
 
@@ -69,21 +69,20 @@ Profil (Tiery backend/web/mobile + `codegen:`) w `.ai/project.profile.yaml`; ove
 1. Polecenie użytkownika  
 2. `.ai/project.md` (overlay projektu)  
 3. Bundle MCP (`get_bundle`, `get_overlay`)  
-4. `git-*` / `review-*` / `git-branch-pr`  
+4. `git-*` / `review-*`  
 5. `BUGBOT.md` (reguły review, blok `project:rules`)  
 6. `docs/adr/` (decyzje architektoniczne wiążące dla zmian)  
 7. `CONTEXT.md` (słownik domeny)  
 8. Matt (`/grill-me`, `/tdd`)  
 9. Superpowers (worktree, finishing, debug…)  
 10. Autopilot (po otwarciu PR)  
-11. Reguły Cursor (bootstrap `use-guides.mdc`)  
-12. `AGENTS.md` (ten plik — lokalny bootstrap, ostatnia instancja)  
+11. `AGENTS.md` (ten plik — lokalny bootstrap, ostatnia instancja)  
 
 Konflikt TDD: Matt `/tdd` *albo* Superpowers TDD — nie oba. Domyślnie Matt na nowe feature’e.
 
 ## Branch / PR / Superpowers / Autopilot
 
-Pełna reguła: `.cursor/rules/git-branch-pr.mdc`.
+Nazwa brancha: `<typ>/<N>-<slug>` z issue, `<typ>/<slug>` bez. Typy: `feat`, `fix`, `hotfix`, `docs`, `chore`, `refactor`, `test`, `ci`, `perf`, `style`, `build`, `release`.
 
 ```text
 [/grill-me gdy scope niejasny] → git-start → [worktree?] → kod [+/tdd]
@@ -133,23 +132,31 @@ Bez pary backend + klient (web/mobile) efektywny codegen to zawsze `none`. Revie
 
 Wyjście (odpowiedzi, statusy, prompty dla subagentów, hand-backi) idzie w języku `language` z Profilu niezależnie od języka wejścia (wejście: prompty, skille, wyniki narzędzi, powiadomienia, hand-backi od subagentów).
 
+## Wygląd (UI)
+
+Projekt ma połączenie z Claude Design (`.ai/design.json`). Przed zmianą UI:
+
+- Przeczytaj przewodnik stylu: `docs/design/style.md`.
+- Dla ekranu ze specem przeczytaj `docs/design/<N>.md` (`N` = `screens.<ekran>.spec` w `.ai/design.json`) i trzymaj się go.
+- Styluj wyłącznie rolami tokenów, bez literałów kolorów, odstępów i typografii.
+- Brak przewodnika albo wzorca w przewodniku i specu → nie wymyślaj wyglądu: zatrzymaj się i zgłoś `needs-human` (etykieta `ready-for-human`).
+
 ## Slash commands
 
 | Prefiks | Przykłady | Źródło |
 |---------|-----------|--------|
-| `compact` | **Cursor only** — alias Summarize; nie Claude/Codex | kit → `.cursor/skills/compact/` |
 | `kit-project-begin` | Po `kit-ai install`: pytania o projekt → Profil + `.ai/project.md` → reload | kit |
 | `kit-project-edit` | Jedna zmiana konfiguracji albo odstępstwo od modułu w `.ai/project.md` | kit |
 | `design-link` | Jeden przebieg: artefakty designu → `.ai/design.json` i linki zwrotne do repo (wymaga klienta Claude z MCP artefaktów) | kit |
 | `design-audit` | Porównanie kodu z artefaktami designu → trzy listy z akcjami i raport `docs/design/audit.md` (wymaga klienta Claude z MCP artefaktów; bez niego tylko kod i spece) | kit |
 | `design-spec` | `design-spec <N>`: plansza i widok z `.ai/design.json` → spec `docs/design/<N>.md` zwykłym PR-em, po merge'u issue na `ready-for-agent` (wymaga klienta Claude z MCP artefaktów) | kit |
 | `git-*` | `git-start`, `git-check`, `git-commit`, `git-end` | kit |
-| `review-*` | `review-backend`, `review-bugbot` | kit + Cursor |
+| `review-*` | `review-backend`, `review-bugbot` | kit |
 | `subagent-*` | `subagent-backend` | kit |
 | `teacher-*` | `teacher-backend`, `teacher-frontend`, `teacher-architecture` | kit |
 | `issue-run` | `issue-run #A #B` — praca na liście issue w nocy albo w dzień (`night-run` = alias) | kit |
 | `/grill-me`, `/tdd`, … | proces | mattpocock |
-| Superpowers / Autopilot | worktree, finishing, CI loop | plugin / skills Cursor |
+| Superpowers / Autopilot | worktree, finishing, CI loop | plugin / skills |
 
 ## Code review
 

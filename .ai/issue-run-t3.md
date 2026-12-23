@@ -2,22 +2,25 @@
 
 Instalowana jako `.ai/issue-run-t3.md`. Zastępuje transport `/issue-run` i
 `/wave-run` w T3 Code (delegacja, review, PR, merge, tick), nie zmienia kroków procedury.
-Stan nocy trzyma `kit-ai run` (`state.json` w `<CTX>`), nie ta karta.
 
 ## 0. Narzędzia T3 i obserwacja PR
 
 - T3 w użyciu = zmienna `T3CODE_THREAD_ID` ustawiona i ten plik istnieje (każdy provider).
 - Każde narzędzie T3 (`delegate_task`, `task_status`, `task_cancel`, `t3_thread_send`, `link_pull_request`,
   `watch_pull_request`, `unwatch_pull_request`, `schedule_task`, `delete_scheduled_task`,
-  `t3_pending_request`, `t3_thread_organize`, `orchestrator_capabilities`): najpierw natywnie; brak w sesji
+  `t3_pending_request`, `t3_thread_organize`, `t3_thread_group`, `orchestrator_capabilities`): najpierw natywnie; brak w sesji
   → fallback `acp-mcp-call` przez `T3_ACP_MCP_NODE`; obie ścieżki zawodzą → needs-human. Bez `sleep`,
   `gh pr checks --watch` i pętli odpytywania.
+- Grupa wątków runu: raz po `kit-ai run start` (także po wznowieniu) weź pola z `kit-ai run brief --ctx <CTX> --role group`
+  i wołaj z nimi `t3_thread_group`: na starcie bez `threadId` (wątek orkiestratora), po każdym `delegate_task`
+  (ticket, review, fallback, resume) z `threadId: <childThreadId>`. Wątek w innej grupie zostaje (bez `ungroup`).
+  Błąd albo brak tego narzędzia pomijasz, bez needs-human.
 - PR obserwuje **wątek główny** (orkiestrator albo sesja interaktywna, która otworzyła PR): po
   `link_pull_request` woła `watch_pull_request` przed końcem tury. **Dziecko delegowane nigdy nie woła
   `watch_pull_request` i nie merguje.**
 - Chudy zestaw MCP (#783): `kit-ai run start` w T3 dopisuje `.claude/issue-run-settings.json` do
-  `.claude/settings.local.json` checkoutu orkiestratora i głównego (T3 kopiuje go do nowych worktree), więc
-  sesje ticketu, review i kolejne tury orkiestratora nie ładują serwerów z listy zakazanych; `finished=now` je zdejmuje.
+  `.claude/settings.local.json` checkoutu orkiestratora i głównego (T3 kopiuje go do nowych worktree);
+  `finished=now` go zdejmuje.
 
 ## 1. Sesja ticketu
 
@@ -28,17 +31,19 @@ bo `isolation: worktree` bierze jego `HEAD`.
 `target`, `task` z `kit-ai run brief` (rola wg procedury: `implement`, `fallback`, `resume`). `isolation: "shared"`
 (zapas, wznowienie) = dziecko pracuje w worktree poprzedniej sesji wskazanym w `task`, z jej commitami i WIP.
 `title` = branch z planu (T3 wyprowadza z niego branch worktree); ten sam `clientRequestId` przy ponowieniu nie
-tworzy drugiego dziecka.
+tworzy drugiego dziecka. `--parallel`: tickety z `start` naraz, `.ai/issue-run-reference.md` §9.
 
-Z wyniku zapisz `kit-ai run set --ctx <CTX> #N task=<taskId> thread=<childThreadId>`. Wynik nie ma ścieżki
+Ticket z polem `env` (`needs-local` z VPS): `brief` daje `target.environmentId`, reszta wg
+`.ai/issue-run-reference.md` §8.
+
+Dodaj dziecko do grupy (§0). Z wyniku zapisz `kit-ai run set --ctx <CTX> #N task=<taskId> thread=<childThreadId>`. Wynik nie ma ścieżki
 worktree: od razu `t3_thread_read(threadId: <childThreadId>, limit: 1)` → `worktree=<thread.worktreePath>`;
 pusta → zapis przy następnym ticku albo z hand-backu (do tego czasu tick liczy postęp ze stanu ticketu).
-Pole `link` wyniku to link do wątku w komentarzu needs-human.
 
 ## 1a. Review
 
 Na każdego agenta z `reviews` ticketu osobny `delegate_task` z `role: "review"`, `mode: "wait"` (`timeoutMs` ≤ 45000;
-przekroczenie nie anuluje review — kończysz turę i czekasz), `isolation: "shared"` i polami `target`, `task` z
+przekroczenie nie anuluje review — kończysz turę i czekasz; `childThreadId` do grupy, §0), `isolation: "shared"` i polami `target`, `task` z
 `kit-ai run brief --ctx <CTX> #N --role review --agent <agent>`.
 Findingi do sesji ticketu: `t3_thread_send(threadId: <thread>, message: <tabela>)`.
 
@@ -49,10 +54,15 @@ Findingi do sesji ticketu: `t3_thread_send(threadId: <thread>, message: <tabela>
   aż do dostępnego wpisu albo `needs-human` (bez cichej zamiany spoza łańcucha). Wykonawca `opencode`: najpierw
   instancja `opencode2`, gdy wyłączona albo nieobecna — `opencode`.
 - Porażka sesji albo review (limit, błąd providera, koniec dziecka bez hand-backu w `task_status`, `cancel #N`)
-  → `kit-ai run limit … --reason <powód>` wg procedury: `fallback` = nowe `delegate_task` z `brief --role fallback`
-  (pusty `worktree` ticketu → najpierw `t3_thread_read` starego dziecka i `worktree=`); `paused` = żadnego `delegate_task` na tym kliencie
-  do `resume #N` z ticku; `halt` = koniec nocy. Wznowienie: `t3_thread_send(threadId: <thread>, message: „limit minął,
-  kontynuuj”)`; `task_status` pokazuje zakończone dziecko → nowe `delegate_task` z `brief --role resume`.
+  → `kit-ai run limit … --reason <powód>` wg procedury. Błąd `usage_limit` → `--reason limit --reset <resetAt>`; sam tekst
+  „… quota reached … Resets in 4h5m19s” → `--reset 4h5m19s`; inny błąd providera, zerwane połączenie → `--reason provider`.
+- `fallback` = zamknięcie starej sesji (niżej), potem nowe `delegate_task` z `brief --role fallback`; `paused` = żadnego
+  `delegate_task` na tym kliencie do `resume #N` z ticku; `halt` = koniec nocy. Wznowienie: `t3_thread_send(threadId: <thread>,
+  message: „limit minął, kontynuuj”)`; dziecko zakończone w `task_status` albo `nowa sesja` w ticku → zamknięcie starej
+  sesji (jeśli była) i nowe `delegate_task` z `brief --role resume`.
+- **Zamknięcie starej sesji:** pusty `worktree` → `t3_thread_read` i `worktree=`; `task_cancel` starego `taskId`, także gdy
+  run ma już `failed` (T3 może go sam wznowić); `task_status`: dopóki pracuje, nowa nie startuje. Do starego wątku nie
+  piszesz. Jego spóźniony wynik nie zmienia stanu ticketu; znów pracuje → anuluj ponownie.
 
 ## 4. Czekanie i PR
 
@@ -69,10 +79,10 @@ Findingi do sesji ticketu: `t3_thread_send(threadId: <thread>, message: <tabela>
 
 ## 4a. Merge po zielonym CI (tylko wątek główny)
 
-1. Bramki z procedury (`kit-ai gates --ctx <CTX> --ticket N --format json` w worktree ticketu: `auto_merge`, Spec bez `niespełnione`,
+1. Bramki z procedury (`kit-ai gates --ctx <CTX> --ticket N --format json` w worktree ticketu, z `env`: `.ai/issue-run-reference.md` §8: `auto_merge`, Spec bez `niespełnione`,
    brak „bez merge” w celu). Nie przechodzi → needs-human albo PR otwarty; bez merge.
 2. Odczytaj PR tuż przed merge (`gh pr view <PR> --json headRefOid,mergeable,statusCheckRollup`) i merguj ten head:
-   `gh pr merge <PR> --merge --match-head-commit <headRefOid>` (T3 też odrzuca merge, gdy head przesunął się od odczytu).
+   `gh pr merge <PR> --merge --match-head-commit <headRefOid>`.
 3. Komentarz `## Final report (issue-run) — #<N>` na PR, `gh issue close <N>` z linkiem.
 4. Sprzątanie (§5).
 
@@ -84,14 +94,12 @@ w tym wątku; ponowienie z tym samym `clientRequestId` zwraca istniejące zadani
 Ticket `working` bez `worktree`: przy ticku najpierw `t3_thread_read` dziecka i `worktree=<worktreePath>`, gdy już jest.
 
 Tick nie wznawia orkiestratora po Stop ani błędzie: tick zakolejkowany w przerwanej turze czeka, kolejne
-kończą się `failed`, a wątek rusza dopiero po wiadomości z zewnątrz (próba #780). Dlatego drugi
+kończą się `failed`, a wątek rusza dopiero po wiadomości z zewnątrz. Dlatego drugi
 `schedule_task` = watchdog z polami z `kit-ai run brief --ctx <CTX> --role watchdog` (co 30 min, osobny wątek,
 świeża sesja; wznawia orkiestratora przez `kit-ai run watchdog`). Zapisz `watchdog=<scheduledTaskId>`. Koniec nocy:
-`delete_scheduled_task` ticku i watchdoga, dopiero potem ewentualne `settle` wątku orkiestratora
-(archiwizacja wątku z żywym zadaniem psuje jego biegi).
+`delete_scheduled_task` ticku i watchdoga, dopiero potem ewentualne `settle` wątku orkiestratora.
 
-Host T3 musi działać przez całą noc (bez uśpienia i wyłączenia): zadania i wybudzenia biegną tylko na
-żywym serwerze T3. Zatrzymanie (Stop) wątku orkiestratora zatrzymuje też jego dzieci.
+Zatrzymanie (Stop) wątku orkiestratora zatrzymuje też jego dzieci.
 
 ## 5. Sprzątanie po MERGED
 

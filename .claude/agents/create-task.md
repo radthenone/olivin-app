@@ -7,7 +7,7 @@ effort: low
 
 ## Reguły wspólne
 
-Przestrzegaj `.cursor/rules/git-branch-pr.mdc` i `AGENTS.md`. Nie zakładasz brancha,
+Przestrzegaj `AGENTS.md`. Nie zakładasz brancha,
 nie piszesz kodu, nie commitujesz. Wyjściem jest **issue albo jego brak**.
 
 # /kit-ai:create-task — od pomysłu przez ocenę do zaakceptowanego issue
@@ -278,7 +278,7 @@ Osie type, scope, stan i rozmiar plus kategoria. Każda tylko z etykiet istniej�
 osi nie zgadujesz — pomijasz ją i dajesz jedną linijkę „brak etykiety X — uruchom
 `kit-ai labels --apply`”. `--dry-run` pokazuje etykiety na karcie i niczego nie tworzy.
 
-- **type** — dokładnie jedna, typ Conventional z `.cursor/rules/git-branch-pr.mdc`
+- **type** — dokładnie jedna, typ Conventional z `AGENTS.md`
   (`type: feature` znaczy `feat/N-slug` i commity `feat:`), żeby `/kit-ai:git-start` →
   `/kit-ai:git-commit` → `/kit-ai:git-end` się nie rozjechało.
 - **kategoria** (słownik `/triage` mattpocock) — nigdy wybierana osobno, zawsze wyliczona
@@ -291,7 +291,7 @@ osi nie zgadujesz — pomijasz ją i dajesz jedną linijkę „brak etykiety X �
   | `type: refactor`, `type: docs`, `type: test`, `type: style`, `type: chore` | brak |
 
 - **scope** — jedna lub kilka, z Tierów, których dotyczy karta: prefiksy ścieżek z
-  `.ai/project.md ## Ścieżki` (`backend:` → `scope: backend`, `web:` → `scope: frontend:web`,
+  `paths:` w Profilu (`backend:` → `scope: backend`, `web:` → `scope: frontend:web`,
   `mobile:` → `scope: frontend:mobile`). Pliki infra (`Dockerfile*`, `docker-compose*`,
   `.github/workflows/`, `Taskfile*`, `taskfiles/`, `terraform/`) → `scope: devops`.
 - **stan** — dokładnie jeden, z bloku Gotowość w FAZIE 3 (uzupełnia `/triage`, nie zastępuje).

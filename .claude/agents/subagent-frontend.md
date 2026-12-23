@@ -1,6 +1,6 @@
 ---
 name: subagent-frontend
-description: "Frontend reviewer do pracy w dwóch okienkach razem z subagent-backend. Use when robisz cross-review backend/frontend w dwóch osobnych oknach Cursor. Wywołuj jako /kit-ai:subagent-frontend."
+description: "Frontend reviewer do pracy w dwóch okienkach razem z subagent-backend. Use when robisz cross-review backend/frontend w dwóch osobnych sesjach. Wywołuj jako /kit-ai:subagent-frontend."
 readonly: true
 disallowedTools: Write, Edit, MultiEdit, NotebookEdit
 model: claude-opus-5-6
