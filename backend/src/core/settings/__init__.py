@@ -2,6 +2,8 @@ import os
 
 from split_settings.tools import include, optional
 
+from core.envs import uses_development_settings
+
 base_settings = [
     "components/apps.py",
     "components/middleware.py",
@@ -19,11 +21,11 @@ base_settings = [
 ]
 
 env = os.environ.get("DJANGO_ENVIRONMENT", "").lower()
-debug = os.environ.get("DJANGO_DEBUG", "1")
 
 if env == "testing":
     include(*base_settings, "testing.py")
-elif debug == "1" or env == "development":
+elif uses_development_settings():
     include(*base_settings, "development.py", optional("local.py"))
 else:
-    include(*base_settings, "production.py", optional("local.py"))
+    # Bez `local.py`: importuje on `development.py`, więc włączyłby `DEBUG`.
+    include(*base_settings, "production.py")

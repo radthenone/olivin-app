@@ -6,16 +6,16 @@ These settings are common to all environments.
 
 import os
 
-from core.envs import load_valid_envs
+from core.envs import DEFAULT_SECRET_KEY, load_valid_envs
 from core.paths import SRC_DIR
 
 load_valid_envs()
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = str(os.environ.get("DJANGO_SECRET_KEY", "secret_key"))
+SECRET_KEY = str(os.environ.get("DJANGO_SECRET_KEY", DEFAULT_SECRET_KEY))
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = bool(os.environ.get("DJANGO_DEBUG", 1))
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
 # Internationalization
 LANGUAGE_CODE = "en-us"
