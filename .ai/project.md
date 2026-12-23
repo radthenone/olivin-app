@@ -43,22 +43,6 @@ Baza PR-ów — opcjonalnie. Bez tej linii agenci biorą `dev`, gdy nie jest w t
 branchem, inaczej default branch. Wymuszenie: dopisz w osobnej linii np. `base: dev`
 (sama linia, od początku wiersza).
 
-## Ścieżki
-
-Katalog kodu każdego Tieru — moduły Stacków odwołują się do tych kluczy zamiast zakładać
-`backend/` czy `frontend/`. Stack każdego Tieru: `.ai/project.profile.yaml`. Uzupełnia
-`/kit-project-begin` (MCP `list_questions`); Tier `none` — usuń linię.
-
-- backend: `backend/`
-- web: `frontend/web/`
-- mobile: `frontend/mobile/`
-- design-tokens: `frontend/packages/tokens/`
-- routes-web: `frontend/web/app/`
-- routes-mobile: `frontend/mobile/app/`
-- api-generated: `frontend/packages/api/generated/`
-- ui: `frontend/web/src/components/ui/`
-- Taskfile: `Taskfile.yml` — główny punkt wejścia komend
-
 ## Taskfile
 
 Preferuj `task <namespace>:<nazwa>` zamiast surowych komend Docker/bash.

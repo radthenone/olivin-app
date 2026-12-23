@@ -201,3 +201,14 @@ worktree:
     - .claude/settings.local.json
   # .venv w roocie: kit sam robi nakładkę
   venv: auto
+
+paths:
+  backend: backend/
+  web: frontend/web/
+  mobile: frontend/mobile/
+  design-tokens: frontend/packages/tokens/
+  routes-web: frontend/web/app/
+  routes-mobile: frontend/mobile/app/
+  api-generated: frontend/packages/api/generated/
+  ui: frontend/web/src/components/ui/
+  taskfile: Taskfile.yml  # główny punkt wejścia komend

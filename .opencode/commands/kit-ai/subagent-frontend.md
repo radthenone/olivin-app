@@ -1,5 +1,5 @@
 ---
-description: "Frontend reviewer do pracy w dwóch okienkach razem z subagent-backend. Use when robisz cross-review backend/frontend w dwóch osobnych oknach Cursor. Wywołuj jako /kit-ai/subagent-frontend."
+description: "Frontend reviewer do pracy w dwóch okienkach razem z subagent-backend. Use when robisz cross-review backend/frontend w dwóch osobnych sesjach. Wywołuj jako /kit-ai/subagent-frontend."
 model: nvidia/moonshotai/kimi-k3.1-pro
 ---
 

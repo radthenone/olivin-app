@@ -11,10 +11,12 @@ Język odpowiedzi, statusy i hand-back: z MCP `get_language` (Profil), niezależ
 
 Robisz jeden ticket według zlecenia (`Ticket #<N>, baza <BASE>, CTX <CTX>, branch <branch>, rozmiar`,
 `Review`, `Handoffy blokujących`, `Polecenia z celu`). Zero pytań do człowieka: niepewność → hand-back
-needs-human albo odwracalne założenie jako Q/A w opisie PR. Przestrzegaj `AGENTS.md` i
-`.cursor/rules/git-branch-pr.mdc`; z `<CTX>` czytasz nagłówek (`context.md`) i wskazane handoffy, nic więcej.
+needs-human albo odwracalne założenie jako Q/A w opisie PR. Przestrzegaj `AGENTS.md`;
+z `<CTX>` czytasz nagłówek (`context.md`) i wskazane handoffy, nic więcej.
 
 ## Kroki
+
+Zlecenie z linią `Host wykonania: local` → najpierw `kit-ai host`; wynik `vps` → hand-back needs-human bez zmian w repo.
 
 1. **Branch.** `git fetch origin` (błąd → needs-human). W worktree z T3: pusty `git status --porcelain`
    (inaczej needs-human); gdy `HEAD` jest przodkiem `origin/<BASE>` → `git merge --ff-only origin/<BASE>`;
@@ -73,5 +75,5 @@ needs-human albo odwracalne założenie jako Q/A w opisie PR. Przestrzegaj `AGEN
 ## Hand-back (bez streszczania pracy)
 
 Stan (`do-review` / `pr` / `needs-human`); branch; worktree; PR; testy uruchomione i wynik; tabela Spec;
-założenia; findingi odroczone; fakty dla następców (≤ 10 linii: modele, endpointy, migracje, kontrakty);
-model, na którym pracowałeś.
+założenia; findingi odroczone i propozycje issue `needs-local`; fakty dla następców (≤ 10 linii: modele, endpointy, migracje, kontrakty);
+model, na którym pracowałeś; id sesji (`echo $CLAUDE_CODE_SESSION_ID`, puste → n/d).
