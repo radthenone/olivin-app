@@ -9,6 +9,9 @@ import sys
 from pathlib import Path
 
 import pytest
+from django.core.exceptions import ImproperlyConfigured
+
+from core.envs import uses_development_settings
 
 SRC_DIR = Path(__file__).resolve().parents[2]
 
@@ -118,6 +121,48 @@ class TestProductionSelection:
 
         assert result.returncode != 0
         assert "ImproperlyConfigured: DJANGO_SECRET_KEY" in result.stderr
+
+    def test_production_only_in_dotenv_raises(self, project_dir: Path):
+        """`production` wpisane tylko w `.env` zatrzymuje start zamiast dać debug."""
+        (project_dir / ".env").write_text("DJANGO_ENVIRONMENT=production\n")
+
+        result = load_settings(project_dir, {})
+
+        assert result.returncode != 0
+        assert "ImproperlyConfigured: DJANGO_ENVIRONMENT" in result.stderr
+
+
+class TestEnvironmentName:
+    """Nazwa środowiska jest normalizowana, a nieznana zatrzymuje start."""
+
+    @pytest.mark.parametrize("name", ["prod", "staging"])
+    def test_unknown_environment_raises(
+        self, monkeypatch: pytest.MonkeyPatch, name: str
+    ):
+        """Nieznana nazwa rzuca, zamiast włączyć tryb deweloperski."""
+        monkeypatch.setenv("DJANGO_ENVIRONMENT", name)
+
+        with pytest.raises(ImproperlyConfigured, match="DJANGO_ENVIRONMENT"):
+            uses_development_settings()
+
+    @pytest.mark.parametrize("name", ["production ", " Production"])
+    def test_production_name_is_normalized(
+        self, monkeypatch: pytest.MonkeyPatch, name: str
+    ):
+        """Białe znaki i wielkość liter nie wyłączają trybu produkcyjnego."""
+        monkeypatch.setenv("DJANGO_ENVIRONMENT", name)
+        monkeypatch.delenv("DJANGO_DEBUG", raising=False)
+
+        assert uses_development_settings() is False
+
+    def test_compose_test_environment_is_not_development(
+        self, monkeypatch: pytest.MonkeyPatch
+    ):
+        """`test` z `DJANGO_DEBUG=0` (`docker-compose.test.yml`) jest dozwolone."""
+        monkeypatch.setenv("DJANGO_ENVIRONMENT", "test")
+        monkeypatch.setenv("DJANGO_DEBUG", "0")
+
+        assert uses_development_settings() is False
 
 
 class TestDevelopmentSelection:

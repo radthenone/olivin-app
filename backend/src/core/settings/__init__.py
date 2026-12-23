@@ -1,8 +1,6 @@
-import os
-
 from split_settings.tools import include, optional
 
-from core.envs import uses_development_settings
+from core.envs import current_environment, uses_development_settings
 
 base_settings = [
     "components/apps.py",
@@ -20,9 +18,7 @@ base_settings = [
     "base.py",
 ]
 
-env = os.environ.get("DJANGO_ENVIRONMENT", "").lower()
-
-if env == "testing":
+if current_environment() == "testing":
     include(*base_settings, "testing.py")
 elif uses_development_settings():
     include(*base_settings, "development.py", optional("local.py"))
