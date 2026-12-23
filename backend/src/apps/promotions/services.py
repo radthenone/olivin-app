@@ -13,7 +13,7 @@ from apps.accounts.services.membership_service import is_premium
 from apps.categories.models import Category
 from apps.collections.models import Collection
 from apps.orders.models import CartItem, OrderStatus
-from apps.products.pricing import cost_floor
+from apps.products.pricing import MetalRates, active_metal_rates, cost_floor
 from apps.promotions.models import Promotion, PromotionKind
 from common.money import Money
 
@@ -68,9 +68,13 @@ def best_promotions(
         return {}
 
     covers = _scope_checker(candidates, rows)
+    # Kursy raz na koszyk — inaczej próg kosztu pyta bazę o każdą pozycję.
+    metal_rates = active_metal_rates()
     result: dict[Any, AppliedPromotion] = {}
     for item in rows:
-        applied = _best_for(item, [p for p in candidates if covers(p, item)])
+        applied = _best_for(
+            item, [p for p in candidates if covers(p, item)], metal_rates
+        )
         if applied is not None:
             result[item.pk] = applied
     return result
@@ -186,10 +190,12 @@ def _scope_checker(
     return covers
 
 
-def _best_for(item: CartItem, promotions: list[Promotion]) -> AppliedPromotion | None:
+def _best_for(
+    item: CartItem, promotions: list[Promotion], metal_rates: MetalRates
+) -> AppliedPromotion | None:
     if not promotions:
         return None
-    headroom = _headroom(item)
+    headroom = _headroom(item, metal_rates)
     if headroom is None or headroom.amount <= 0:
         return None
 
@@ -203,11 +209,9 @@ def _best_for(item: CartItem, promotions: list[Promotion]) -> AppliedPromotion |
     return best
 
 
-def _headroom(item: CartItem) -> Money | None:
+def _headroom(item: CartItem, metal_rates: MetalRates) -> Money | None:
     """Ile towaru pozycji wolno obniżyć: cena minus koszt wariantu (ADR 0022)."""
-    # ponytail: koszt liczony per pozycja (kurs + składniki = 2 zapytania);
-    # przy koszykach po kilkadziesiąt pozycji wczytać kursy hurtem.
-    floor = cost_floor(item.variant)
+    floor = cost_floor(item.variant, metal_rates)
     goods = item.goods_price
     if floor is None or floor.currency != goods.currency:
         return None

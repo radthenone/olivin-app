@@ -25,6 +25,7 @@ from tests.factories.orders import (
     GuestCartFactory,
     GuestOrderFactory,
     OrderFactory,
+    OrderItemFactory,
 )
 from tests.factories.products import (
     ProductVariantFactory,
@@ -471,3 +472,52 @@ class TestOrderShipments:
 
         assert len(response.json()["results"]) == 4
         assert len(many) == len(single)
+
+
+@pytest.mark.django_db
+class TestOrderQueryCount:
+    """Liczba zapytań historii zamówień nie zależy od liczby zamówień i pozycji."""
+
+    @staticmethod
+    def _order(user: CustomUser, items: int) -> Order:
+        """Zamówienie z `items` pozycjami i jedną przesyłką."""
+        order = OrderFactory(user=user)
+        OrderItemFactory.create_batch(items, order=order)
+        ShipmentFactory(order=order)
+        return order
+
+    def test_order_list(
+        self,
+        authenticated_client: APIClient,
+        user: CustomUser,
+        django_assert_max_num_queries,
+    ):
+        """Lista kosztuje tyle samo dla 1 zamówienia i dla 5 większych."""
+        self._order(user, items=1)
+        with CaptureQueriesContext(connection) as single:
+            authenticated_client.get(_orders_url())
+
+        for _ in range(4):
+            self._order(user, items=3)
+        with django_assert_max_num_queries(len(single)):
+            response: Any = authenticated_client.get(_orders_url())
+
+        results = response.json()["results"]
+        assert len(results) == 5
+        assert sum(len(order["items"]) for order in results) == 13
+
+    def test_order_detail(
+        self,
+        authenticated_client: APIClient,
+        user: CustomUser,
+        django_assert_max_num_queries,
+    ):
+        """Szczegół zamówienia kosztuje tyle samo dla 1 i 5 pozycji."""
+        one, many = self._order(user, items=1), self._order(user, items=5)
+
+        with CaptureQueriesContext(connection) as single:
+            authenticated_client.get(_order_url(one.number))
+        with django_assert_max_num_queries(len(single)):
+            response: Any = authenticated_client.get(_order_url(many.number))
+
+        assert len(response.json()["items"]) == 5
