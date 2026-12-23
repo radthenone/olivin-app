@@ -70,6 +70,82 @@ jobs:
       - name: Backend tests
         run: task test:backend-local -- src/ -m "not integration" -n auto
 
+  # Testy z markerem `integration` potrzebują żywego Postgresa i S3. Osobny job,
+  # żeby awaria usługi nie zasłaniała wyniku testów jednostkowych. Redisa tu nie
+  # ma: ustawienia testowe trzymają cache i kolejkę w pamięci procesu.
+  backend-integration:
+    name: Backend integration
+    # ubuntu-24.04: na Ubuntu 26.04 setup-python nie ma Pythona z .python-version (3.12.10).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 3s
+          --health-timeout 5s
+          --health-retries 10
+    # Wartości jednorazowe, ważne tylko w kontenerach tego joba — nie sekrety.
+    env:
+      TEST_DATABASE: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      POSTGRES_PASSWORD: postgres
+      AWS_ACCESS_KEY_ID: testing
+      AWS_SECRET_ACCESS_KEY: testing
+      TEST_S3_ENDPOINT_URL: http://127.0.0.1:8333
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Zwykły krok zamiast `services:`, bo te startują przed checkoutem, a magazyn
+      # potrzebuje entrypointu z repo. Wersja obrazu ma być ta sama co w
+      # docker-compose.yml.
+      - name: Start S3
+        run: >-
+          docker run -d --name olivin-s3
+          -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY
+          -p 127.0.0.1:8333:8333
+          -v "$PWD/docker/s3/entrypoint.sh:/entrypoint-s3.sh:ro"
+          --entrypoint /bin/sh
+          chrislusf/seaweedfs:4.48 /entrypoint-s3.sh
+
+      - name: Install Task
+        uses: arduino/setup-task@v3
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+
+      - name: Sync backend dependencies
+        working-directory: backend
+        run: uv sync --frozen --all-extras
+
+      - name: Wait for S3
+        run: timeout 60 sh -c 'until curl -fsS http://127.0.0.1:8333/healthz; do sleep 1; done'
+
+      - name: Backend integration tests
+        run: task test:backend-integration-local
+
+      - name: S3 logs
+        if: failure()
+        run: docker logs olivin-s3
+
   frontend:
     name: Frontend
     # ubuntu-24.04: na Ubuntu 26.04 instalacja zależności Playwrighta (--with-deps) bywa niestabilna.

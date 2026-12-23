@@ -7,7 +7,7 @@ from rest_framework import status
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
 
-def test_health_check_integration(client):
+def test_health_check_integration(client, synced_buckets):
     """
     Testuje prawdziwe połączenia z zależnymi serwisami (Baza, Redis, S3).
     Dzięki postawieniu wyizolowanego środowiska i użyciu zmiennych z Twojego docker-compose,

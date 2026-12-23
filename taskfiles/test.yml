@@ -51,6 +51,12 @@ tasks:
         cmds:
             - docker-compose -f docker-compose.yml -f docker-compose.test.yml --profile test run --rm olivin-django-test pytest -m "integration" {{.CLI_ARGS}}
 
+    backend-integration-local:
+        desc: Testy integracyjne przez uv, bez kontenera Django (tak działa CI). Wymaga TEST_DATABASE=postgres, POSTGRES_* i TEST_S3_ENDPOINT_URL wskazujących działające usługi.
+        dir: backend
+        cmds:
+            - uv run pytest -m "integration" --no-cov {{.CLI_ARGS}}
+
     backend-watch-local:
         desc: Tryb watch dla testów in-memory (pomija integracyjne)
         dir: backend
