@@ -24,6 +24,26 @@ def security_env(monkeypatch: pytest.MonkeyPatch):
     """Hosty i originy CSRF ustawione — pozostałe testy sprawdzają własne zmienne."""
     monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "olivin.example,api.olivin.example")
     monkeypatch.setenv("CSRF_TRUSTED_ORIGINS", "https://olivin.example")
+    monkeypatch.setenv("DJANGO_SECRET_KEY", "prod-only-key")
+
+
+class TestProductionSecretKey:
+    """Brak własnego `DJANGO_SECRET_KEY` w produkcji zatrzymuje start (#655)."""
+
+    @pytest.mark.parametrize("value", [None, "", "   ", "secret_key"])
+    def test_missing_or_default_secret_key_raises(
+        self, monkeypatch: pytest.MonkeyPatch, value: str | None
+    ):
+        """Brak klucza, pusta wartość i klucz domyślny rzucają ImproperlyConfigured."""
+        monkeypatch.setenv("FRONTEND_URL", "https://olivin.example")
+        monkeypatch.setenv("BACKEND_URL", "https://api.olivin.example")
+        if value is None:
+            monkeypatch.delenv("DJANGO_SECRET_KEY")
+        else:
+            monkeypatch.setenv("DJANGO_SECRET_KEY", value)
+
+        with pytest.raises(ImproperlyConfigured, match="DJANGO_SECRET_KEY"):
+            runpy.run_path(str(PRODUCTION))
 
 
 class TestProductionFrontendUrl:

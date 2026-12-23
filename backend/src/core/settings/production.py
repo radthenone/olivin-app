@@ -7,7 +7,16 @@ import warnings
 
 from django.core.exceptions import ImproperlyConfigured
 
+from core.envs import DEFAULT_SECRET_KEY
+
 DEBUG = False
+
+# Klucz podpisuje sesje i tokeny; wartość domyślna leży w repozytorium, więc
+# start z nią pozwalałby każdemu podrobić podpis.
+if os.environ.get("DJANGO_SECRET_KEY", "").strip() in {"", DEFAULT_SECRET_KEY}:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY (własny, nie domyślny) jest wymagane w produkcji."
+    )
 
 # Linki z maili muszą wskazywać kanoniczną domenę webu (ADR 0038); domyślny
 # `localhost` z `components/email.py` wysłałby klientom martwe linki.
