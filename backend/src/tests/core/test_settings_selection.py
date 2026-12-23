@@ -168,7 +168,11 @@ class TestProductionErrorLogging:
         assert "RuntimeError: boom-656" in result.stdout
 
     def test_celery_task_error_is_logged_with_traceback(self, project_dir: Path):
-        """Po konfiguracji logowania Celery błąd zadania nadal ma traceback."""
+        """Po konfiguracji logowania Celery błąd zadania nadal ma traceback.
+
+        Strażnik regresji: przechodzi też bez `LOGGING` w `production.py`, bo
+        worker sam konfiguruje `root`.
+        """
         probe = f"LOGGER = 'celery.app.trace'\n{LOG_PROBE}"
 
         result = load_settings(project_dir, PRODUCTION_ENV, probe)
