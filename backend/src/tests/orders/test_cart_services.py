@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.db import DatabaseError
+from django.utils import timezone
 
 from apps.orders.models import MAX_ITEM_QUANTITY, Cart, CartItem
+from apps.orders.services import cart as cart_service
 from apps.orders.services import (
     add_item,
     get_cart,
@@ -283,6 +286,75 @@ class TestMerge:
         merged = merge_carts(guest=guest, target=target)
 
         assert merged.items.count() == 2
+
+    def test_made_to_order_item_is_not_capped_at_stock(self):
+        """Wyrób na zamówienie nie ma stanu, więc scalenie nie tnie mu ilości."""
+        guest = GuestCartFactory()
+        target = CartFactory()
+        variant = ProductVariantFactory(product=MadeToOrderProductFactory())
+        CartItemFactory(cart=guest, variant=variant, quantity=2)
+
+        merged = merge_carts(guest=guest, target=target)
+
+        assert merged.items.get().quantity == 2
+
+    @pytest.mark.parametrize("in_target", [False, True])
+    def test_merge_validates_personalisation(self, in_target: bool):
+        """Zapis hurtem nie omija walidacji: grawer na wyrobie bez grawerunku odpada."""
+        guest = GuestCartFactory()
+        target = CartFactory()
+        product = EngravableProductFactory(engraving_price=4900)
+        variant = ProductVariantFactory(product=product)
+        stock(variant, 10)
+        CartItemFactory(cart=guest, variant=variant, engraving_text="Ania")
+        if in_target:
+            CartItemFactory(cart=target, variant=variant, engraving_text="Ania")
+        type(product).objects.filter(pk=product.pk).update(
+            is_engravable=False, engraving_price=None
+        )
+
+        with pytest.raises(ValidationError):
+            merge_carts(guest=guest, target=target)
+
+        assert guest.items.count() == 1  # type: ignore[missing-attribute]
+
+    def test_merge_aborts_when_item_disappears(self, monkeypatch):
+        """Pozycja konta skasowana w trakcie scalania nie zabiera towaru gościa."""
+        guest = GuestCartFactory()
+        target = CartFactory()
+        variant = _variant()
+        stock(variant, 10)
+        guest_item = CartItemFactory(cart=guest, variant=variant)
+        target_item = CartItemFactory(cart=target, variant=variant)
+        allowed_quantity = cart_service._allowed_quantity
+
+        def delete_then_count(wanted: int, available: int | None) -> int:
+            """Udaje równoległe usunięcie między odczytem a zapisem."""
+            CartItem.objects.filter(pk=target_item.pk).delete()
+            return allowed_quantity(wanted, available)
+
+        monkeypatch.setattr(cart_service, "_allowed_quantity", delete_then_count)
+
+        with pytest.raises(DatabaseError):
+            merge_carts(guest=guest, target=target)
+
+        assert CartItem.objects.filter(pk=guest_item.pk, cart=guest).exists()
+
+    def test_merge_refreshes_updated_at(self):
+        """Pozycja przeniesiona i zsumowana dostają nową datę zmiany."""
+        guest = GuestCartFactory()
+        target = CartFactory()
+        moved, shared = _variant(), _variant()
+        stock(moved, 10)
+        stock(shared, 10)
+        CartItemFactory(cart=guest, variant=moved)
+        CartItemFactory(cart=guest, variant=shared)
+        CartItemFactory(cart=target, variant=shared)
+        before = timezone.now()
+
+        merged = merge_carts(guest=guest, target=target)
+
+        assert merged.items.filter(updated_at__gte=before).count() == 2
 
 
 @pytest.mark.django_db

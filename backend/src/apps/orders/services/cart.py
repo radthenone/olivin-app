@@ -6,10 +6,11 @@ from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Any
 
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.db.models import QuerySet
 from django.utils import timezone
 
+from apps.inventory.models import AVAILABLE, InventoryItem
 from apps.orders.models import MAX_ITEM_QUANTITY, Cart, CartItem
 from apps.products.models import ProductVariant
 from apps.promotions.models import Coupon, Promotion, normalise_code
@@ -301,18 +302,44 @@ def merge_carts(*, guest: Cart, target: Cart) -> Cart:
     if guest.pk == target.pk:
         return target
 
-    for item in cart_items(guest):
-        existing = find_item(target, item.variant, Personalisation.of(item))
-        if existing is None:
-            item.quantity = _allowed_quantity(item.variant, item.quantity)
-            item.cart = target
-            item.save(update_fields=["cart", "quantity", "updated_at"])
-            continue
-        existing.quantity = _allowed_quantity(
-            item.variant, existing.quantity + item.quantity
-        )
-        existing.save(update_fields=["quantity", "updated_at"])
-        item.delete()
+    # Pozycje konta i stany raz do słowników, a zapis jednym zapytaniem na
+    # końcu: scalenie nie może kosztować więcej z każdą pozycją gościa.
+    guest_items = list(cart_items(guest))
+    stock = dict(
+        InventoryItem.objects.with_stock()
+        .filter(variant__in=[item.variant for item in guest_items])
+        .values_list("variant_id", AVAILABLE)
+    )
+    in_target = {
+        (item.variant_id, Personalisation.of(item)): item  # type: ignore[missing-attribute]
+        for item in target.items.select_related("variant__product")  # type: ignore[missing-attribute]
+    }
+    changed: list[CartItem] = []
+    now = timezone.now()
+    for item in guest_items:
+        key = (item.variant_id, Personalisation.of(item))  # type: ignore[missing-attribute]
+        merged = in_target.get(key)
+        if merged is None:
+            merged = item
+            merged.cart = target
+            wanted = item.quantity
+        else:
+            wanted = merged.quantity + item.quantity
+        # Wyrób na zamówienie nie ma stanu (ADR 0024), więc nie ma czego ciąć.
+        made_to_order = item.variant.product.is_made_to_order
+        available = None if made_to_order else stock.get(item.variant.pk, 0)
+        merged.quantity = _allowed_quantity(wanted, available)
+        merged.updated_at = now
+        # `bulk_update` omija `save()`, a z nim walidację personalizacji
+        # i `auto_now` — jedno i drugie dzieje się więc tutaj.
+        merged.clean()
+        changed.append(merged)
+    updated = CartItem.objects.bulk_update(changed, ["cart", "quantity", "updated_at"])
+    # Pozycja skasowana równolegle nie zgłasza się sama, jak przy `save()`,
+    # a `guest.delete()` zabrałby wtedy towar z obu koszyków.
+    if updated != len(changed):
+        raise DatabaseError("Pozycja koszyka zniknęła w trakcie scalania.")
+    # Pozycje gościa zsumowane z pozycjami konta kasuje `guest.delete()` niżej.
 
     # Kod wpisany jako gość nie przepada przy logowaniu, ale nie nadpisuje
     # kodu, który konto już miało.
@@ -331,15 +358,21 @@ def merge_carts(*, guest: Cart, target: Cart) -> Cart:
     return target
 
 
-def _allowed_quantity(variant: ProductVariant, wanted: int) -> int:
+def _allowed_quantity(wanted: int, available: int | None) -> int:
     """Ile sztuk wolno zostawić: nie ponad limit i nie ponad stan.
 
     Przy stanie zerowym zostaje jedna sztuka, a nie zero: pozycja, której nie
     da się kupić, ma być widoczna w koszyku, żeby klient wiedział, co odpadło
     i sam ją usunął. Złożenie zamówienia i tak jej nie przepuści.
+
+    Args:
+        wanted: Ilość po zsumowaniu pozycji.
+        available: Dostępna ilość wariantu; `None` dla wyrobu na zamówienie.
+
+    Returns:
+        Ilość przycięta do limitu i stanu, najmniej 1.
     """
     allowed = min(wanted, MAX_ITEM_QUANTITY)
-    available = variant.available
     if available is not None:
         allowed = min(allowed, available)
     return max(allowed, 1)
