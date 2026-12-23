@@ -473,3 +473,31 @@ class TestCartQueryCount:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["itemCount"] == 5
+
+    def test_merge(
+        self, authenticated_client: APIClient, user, django_assert_max_num_queries
+    ):
+        """Scalenie kosztuje tyle samo dla 1 i 5 pozycji, przenoszonych i sumowanych."""
+        target = CartFactory(user=user)
+
+        def guest_cart(count: int) -> Cart:
+            """Koszyk gościa: `count` pozycji nowych i `count` wspólnych z kontem."""
+            guest = self._cart_with_items(2 * count)
+            for item in guest.items.all()[:count]:  # type: ignore[missing-attribute]
+                CartItemFactory(cart=target, variant=item.variant)
+            return guest
+
+        one = guest_cart(1)
+        with CaptureQueriesContext(connection) as single:
+            authenticated_client.post(
+                _merge_url(), {}, **{TOKEN_HEADER: one.session_key}
+            )
+        many = guest_cart(5)
+        with django_assert_max_num_queries(len(single)):
+            response: Any = authenticated_client.post(
+                _merge_url(), {}, **{TOKEN_HEADER: many.session_key}
+            )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.json()["items"]) == 12
+        assert sum(item["quantity"] for item in response.json()["items"]) == 18
