@@ -3,7 +3,9 @@ x-backend-build-prod: &backend-build-prod
   dockerfile: docker/backend/Dockerfile
   target: prod
 
-x-backend-env: &backend-env
+# `!override`, bo compose skleja listy env_file z plików -f: bez niego do
+# produkcji trafiałyby też wartości z ./.envs/dev/backend/*.
+x-backend-env: &backend-env !override
   - ./.envs/prod/backend/django.env
   - ./.envs/prod/backend/db.env
   - ./.envs/prod/backend/cache_broker.env
@@ -11,6 +13,11 @@ x-backend-env: &backend-env
   - ./.envs/prod/backend/s3.env
   - ./.envs/prod/backend/email.env
   - ./.envs/prod/backend/authorization.env
+
+# `environment` wygrywa z env_file, więc ustawienia produkcyjne nie zależą od
+# wpisu w django.env.
+x-backend-environment: &backend-environment
+  DJANGO_ENVIRONMENT: production
 
 # Rotacja logów kontenerów: driver local, jawnie 20 MB x 5 plików (= domyślne local, ADR 0039).
 x-logging: &logging
@@ -45,6 +52,7 @@ services:
   olivin-django:
     build: *backend-build-prod
     env_file: *backend-env
+    environment: *backend-environment
     ports:
       - "${DJANGO_PORT}:8000"
     working_dir: /app/src
@@ -64,6 +72,7 @@ services:
   olivin-celery-worker:
     build: *backend-build-prod
     env_file: *backend-env
+    environment: *backend-environment
     working_dir: /app/src
     entrypoint: ["/celery/celery-entrypoint.sh"]
     command: bash -c "/celery/worker.sh"
@@ -80,6 +89,7 @@ services:
   olivin-celery-beat:
     build: *backend-build-prod
     env_file: *backend-env
+    environment: *backend-environment
     working_dir: /app/src
     entrypoint: ["/celery/celery-entrypoint.sh"]
     command: bash -c "/celery/beat.sh"
@@ -92,3 +102,9 @@ services:
         condition: service_healthy
     networks:
       - olivin-network
+
+  # Bez wpisu tutaj usługa brałaby na prod pliki ./.envs/dev/backend/* z bazy.
+  olivin-celery-flower:
+    env_file: *backend-env
+    environment: *backend-environment
+    logging: *logging
