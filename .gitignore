@@ -184,6 +184,8 @@ _temp
 .agents/skills/*
 !.agents/skills/cleanup/
 !.agents/skills/cleanup/**
+!.agents/skills/create-prompt/
+!.agents/skills/create-prompt/**
 !.agents/skills/create-skill/
 !.agents/skills/create-skill/**
 !.agents/skills/create-task/
