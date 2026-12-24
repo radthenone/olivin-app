@@ -54,7 +54,7 @@
     "collprod-web": { "canvas": "home", "board": "Main.dc.html", "view": "collprod" },
     "products-web": { "canvas": "home", "board": "Main.dc.html", "view": "products" },
     "complete-web": { "canvas": "home", "board": "Main.dc.html", "view": "complete" },
-    "shell-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "*", "spec": 495 },
+    "shell-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "*", "spec": 679 },
     "collections-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "colls", "spec": 583 },
     "collprod-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "collprod", "spec": 583 },
     "news-mobile": { "canvas": "home", "board": "Mobile.dc.html", "view": "news" },
