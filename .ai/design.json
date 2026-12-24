@@ -26,7 +26,7 @@
     "assets/Marka mobile/android-icon-monochrome.png": "frontend/mobile/assets/brand/android-icon-monochrome.png"
   },
   "screens": {
-    "shell-web": { "canvas": "home", "board": "Main.dc.html", "view": "*", "spec": 495 },
+    "shell-web": { "canvas": "home", "board": "Main.dc.html", "view": "*", "spec": 682 },
     "home-web": { "canvas": "home", "board": "Main.dc.html", "view": "start", "spec": 496 },
     "category-web": { "canvas": "home", "board": "Main.dc.html", "view": "cat" },
     "collections-web": { "canvas": "home", "board": "Main.dc.html", "view": "colls", "spec": 549 },
