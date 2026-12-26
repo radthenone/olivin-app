@@ -1,0 +1,42 @@
+# Kategorie, filtry i wyszukiwanie w katalogu mobile (#365).
+#
+# Weryfikuje na stubie katalogu:
+#   1. Wejście w kategorię z menu: lista zawęża się do kolczyków.
+#   2. Filtr materiału działa po „Pokaż wyniki” i pokazuje chip z licznikiem.
+#   3. Wyszukiwanie bez trafień pokazuje komunikat pustego wyniku.
+#   4. „Wyczyść filtry” jednym dotknięciem usuwa filtr i frazę.
+#
+# Wymagania jak w catalog-browse-and-variant.yaml: zalogowany użytkownik,
+# uruchomiony stub API katalogu (EXPO_PUBLIC_CATALOG_API_URL).
+#
+# Uwaga: flow niesprawdzony w CI, dopóki job mobile-e2e (#389) nie trafi na dev.
+appId: com.olivin.frontend
+---
+- launchApp
+- tapOn: "Katalog"
+- assertVisible: "Wszystkie produkty"
+# Wejście w kategorię
+- tapOn: "Menu"
+- tapOn: "Kolczyki"
+- assertVisible: "Kolczyki"
+- assertVisible: "Złote kolczyki"
+# Filtr materiału
+- tapOn:
+    id: "catalog-filters-trigger"
+- tapOn: "Srebro"
+- tapOn: "Pokaż wyniki"
+- assertVisible: "Filtry · 1"
+- assertVisible: "Srebrne kolczyki"
+- assertNotVisible: "Złote kolczyki"
+# Wyszukiwanie bez trafień
+- tapOn:
+    id: "catalog-search"
+- inputText: "brak takiego produktu"
+- pressKey: Enter
+- assertVisible: "Brak produktów dla wybranych filtrów."
+# Czyszczenie jednym dotknięciem
+- tapOn:
+    id: "catalog-clear-filters"
+- assertVisible: "Filtry"
+- assertVisible: "Złote kolczyki"
+- assertVisible: "Srebrne kolczyki"
