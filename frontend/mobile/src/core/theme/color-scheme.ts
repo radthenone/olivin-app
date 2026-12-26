@@ -7,8 +7,8 @@ export type MobileTheme = "light" | "dark";
  * Motyw startowy aplikacji mobilnej.
  *
  * Dlaczego istnieje:
- * ciemny motyw jest domyślny (#494). Jasny działa jako drugi i przełącza go
- * `toggleMobileTheme`, wystawiona dla arkusza konta (#498).
+ * ciemny motyw jest domyślny (#494). Jasny wybiera się w arkuszu konta, a wybór
+ * zapamiętuje `useDevicePreferencesStore` (#498).
  */
 export const DEFAULT_MOBILE_THEME: MobileTheme = "dark";
 
@@ -22,21 +22,4 @@ export function setMobileTheme(theme: MobileTheme): void {
   // Statyczny render web (expo export) działa w Node, gdzie NativeWind rzuca błąd.
   if (typeof window === "undefined") return;
   colorScheme.set(theme);
-}
-
-/**
- * Przełącza motyw na przeciwny i zwraca nowy.
- *
- * Args:
- *     current: Aktualny motyw; brak wartości traktowany jak ciemny.
- *
- * Returns:
- *     Motyw ustawiony po przełączeniu.
- */
-export function toggleMobileTheme(
-  current: MobileTheme | undefined,
-): MobileTheme {
-  const next: MobileTheme = current === "light" ? "dark" : "light";
-  setMobileTheme(next);
-  return next;
 }

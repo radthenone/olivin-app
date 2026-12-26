@@ -1,5 +1,5 @@
 import "../styles/global.css";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -17,6 +17,7 @@ import { AuthProvider, useAuthContext } from "@core/auth/auth.provider";
 import { SafeView } from "@ui/layout/SafeView";
 import { configureMobileApi } from "@core/api/transport";
 import { AppIntlProvider } from "@core/i18n";
+import { useDevicePreferencesStore } from "@core/preferences/device-preferences.store";
 import { DEFAULT_MOBILE_THEME, setMobileTheme } from "@core/theme/color-scheme";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
 import { resolveAuthRouteAccess } from "@features/auth/auth-route-access";
@@ -27,7 +28,7 @@ import { useVerifyEmailHoldStore } from "@features/auth/verify-email-hold.store"
 configureMobileApi();
 
 // Motyw ustawiamy w module, zanim wyrenderuje się pierwszy ekran. Splash trzymamy
-// do czasu załadowania fontów marki (#494).
+// do czasu załadowania fontów marki (#494) oraz zapisanego motywu i języka (#498).
 setMobileTheme(DEFAULT_MOBILE_THEME);
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -44,15 +45,24 @@ export default function RootLayout() {
     // statyczne wagi Inter dodać, gdy test na urządzeniu to pokaże.
     Inter: require("../assets/fonts/Inter.ttf"),
   });
+  const [preferencesReady, setPreferencesReady] = useState(false);
   const { colorScheme } = useColorScheme();
+  const isReady = preferencesReady && (fontsLoaded || Boolean(fontError));
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
+    void useDevicePreferencesStore
+      .getState()
+      .hydrate()
+      .finally(() => setPreferencesReady(true));
+  }, []);
+
+  useEffect(() => {
+    if (isReady) {
       void SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, fontError]);
+  }, [isReady]);
 
-  if (!fontsLoaded && !fontError) {
+  if (!isReady) {
     return null;
   }
 

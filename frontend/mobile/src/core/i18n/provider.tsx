@@ -10,6 +10,7 @@ setupIntlPolyfills();
  * Dostarcza kontekst i18n (`use-intl`) dla całej aplikacji mobilnej.
  *
  * Wykorzystuje wspólny katalog komunikatów ICU z pakietu `@olivin/i18n` (ADR 0035).
+ * Bez `key={locale}`: remont drzewa przy zmianie języka zamknąłby arkusz konta (#498).
  */
 export function AppIntlProvider({
   children,
@@ -27,7 +28,6 @@ export function AppIntlProvider({
 
   return (
     <IntlProvider
-      key={locale}
       locale={locale}
       messages={messages[locale]}
       timeZone="Europe/Warsaw"

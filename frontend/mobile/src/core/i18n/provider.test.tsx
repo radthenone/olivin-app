@@ -44,6 +44,19 @@ describe("AppIntlProvider on mobile", () => {
     expect(html).toContain("5 produktów");
   });
 
+  /** Klucz na dostawcy remontowałby całą nawigację przy zmianie języka. */
+  test("does not key the tree by locale", () => {
+    let key: string | null | undefined;
+    function Probe() {
+      const element = AppIntlProvider({ children: null });
+      key = element.key;
+      return element;
+    }
+    renderToString(<Probe />);
+
+    expect(key).toBeNull();
+  });
+
   test("renders ICU messages in English when locale is en", () => {
     const html = renderToString(
       <AppIntlProvider initialLocale="en">
