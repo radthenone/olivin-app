@@ -26,6 +26,21 @@ describe("Catalog i18n messages", () => {
     "filters.priceTo",
     "list.emptyFiltered",
     "list.clearFilters",
+    "category.eyebrow",
+    "category.openMenu",
+    "category.notFound.eyebrow",
+    "category.notFound.collectionsAction",
+    "category.notFound.homeAction",
+    "list.noFilterMatches",
+    "sort.current",
+    "filters.headingCount",
+    "filters.remove",
+    "filters.clearShort",
+    "filters.showResults",
+    "filters.close",
+    "filters.priceFromValue",
+    "filters.priceToValue",
+    "filters.priceRangeValue",
   ];
 
   function getNestedKey(obj: { catalog: unknown }, path: string): unknown {

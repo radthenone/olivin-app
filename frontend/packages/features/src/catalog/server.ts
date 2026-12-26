@@ -17,6 +17,14 @@ export type {
   ProductsListFilters,
 } from "./catalog-client";
 
+export {
+  countSelectedFilters,
+  findCategoryPath,
+  flattenCategories,
+  getCategoryDimensionOptions,
+} from "./categories";
+export type { CategoryDimensionOptions } from "./categories";
+
 export { getCollectionPromotionPercent } from "./collection-promotion";
 export { uniqueStones } from "./product-stones";
 
