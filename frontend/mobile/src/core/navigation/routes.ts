@@ -17,7 +17,10 @@ export const routes = {
   favorites: "/favorites",
   orders: "/orders",
   settings: "/settings",
+  menu: "/menu",
   products: "/products",
+  categoryProducts: (slug: string) =>
+    `/products?category=${encodeURIComponent(slug)}` as const,
   productDetail: (slug: string) => `/products/${slug}` as const,
   orderDetail: (number: string) => `/orders/${number}` as const,
 } as const;
