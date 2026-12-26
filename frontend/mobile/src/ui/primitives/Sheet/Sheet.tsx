@@ -9,7 +9,7 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DialogPrimitive from "@rn-primitives/dialog";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
-import { shouldCloseSheet } from "./sheet-gesture";
+import { createSheetDragCallbacks } from "./sheet-gesture";
 
 /**
  * Arkusz wysuwany od dołu (spec `docs/design/365.md`), na prymitywie Dialog z RNR.
@@ -51,19 +51,19 @@ function SheetPanel({ title, closeLabel, children }: SheetContentProps) {
   const { onOpenChange } = DialogPrimitive.useRootContext();
   const roles = useThemeRoles();
   const [offsetY] = useState(() => new Animated.Value(0));
-  const [pan] = useState(() => {
-    const returnToTop = () =>
-      Animated.spring(offsetY, { toValue: 0, useNativeDriver: true }).start();
-
-    return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, { dx, dy }) =>
-        dy > 4 && dy > Math.abs(dx),
-      onPanResponderMove: (_, { dy }) => offsetY.setValue(Math.max(0, dy)),
-      onPanResponderRelease: (_, { dy, vy }) =>
-        shouldCloseSheet(dy, vy) ? onOpenChange(false) : returnToTop(),
-      onPanResponderTerminate: returnToTop,
-    });
-  });
+  const [pan] = useState(() =>
+    PanResponder.create(
+      createSheetDragCallbacks({
+        onDrag: (distance) => offsetY.setValue(distance),
+        onClose: () => onOpenChange(false),
+        onReturn: () =>
+          Animated.spring(offsetY, {
+            toValue: 0,
+            useNativeDriver: true,
+          }).start(),
+      }),
+    ),
+  );
 
   return (
     <KeyboardAvoidingView
