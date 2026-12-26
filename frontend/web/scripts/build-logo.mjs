@@ -4,6 +4,7 @@
 //   frontend/web/public/brand/   — SVG znaku, wordmarku i złotej linii (na ciemne i jasne tło)
 //   frontend/web/app/icon.svg    — favikona (Next.js, konwencja plików `app/icon.svg`)
 //   frontend/mobile/assets/brand/ — PNG ikony aplikacji, adaptive icon, splash i favikony
+//                                  oraz WebP wordmarku i złotej linii na ekran startowy
 //
 // Uruchomienie z katalogu `frontend/web`: `node scripts/build-logo.mjs`.
 // Pliki wynikowe są w repo; skrypt odpalasz tylko po zmianie znaku albo palety.
@@ -12,6 +13,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LIVIN_PATHS } from "./wordmark-paths.mjs";
 
 const require = createRequire(import.meta.url);
 const { colors } = require("@olivin/tokens");
@@ -153,10 +155,8 @@ export function glyphSvg(tone) {
 /**
  * Wordmark: znak jako „O” i „livin” krojem Playfair Display italic.
  *
- * Tekst zostaje tekstem (`<text>`), bo repo nie ma narzędzia do zamiany kroju
- * na krzywe. SVG w `<img>` nie ładuje fontów strony, więc zwykle widać Georgię;
- * `textLength` trzyma szerokość napisu niezależnie od kroju.
- * shortcut: tekst nie jest krzywymi, przerobić na ścieżki przy pierwszym druku albo e-mailu.
+ * Litery są krzywymi (`wordmark-paths.mjs`), bo SVG w `<img>` nie ładuje
+ * fontów strony, a rasteryzacja do WebP nie zna kroju marki.
  *
  * Args:
  *   tone: "dark" (jasne litery na ciemne tło) albo "light".
@@ -169,7 +169,7 @@ export function wordmarkSvg(tone) {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 324" role="img" aria-label="Olivin">` +
     `<g transform="translate(-40 -66)">${ring(tone, "w")}</g>` +
-    `<text x="207" y="314" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="275" textLength="530" lengthAdjust="spacingAndGlyphs" fill="${ink}">livin</text>` +
+    `<g fill="${ink}">${LIVIN_PATHS.map((d) => `<path d="${d}"/>`).join("")}</g>` +
     `</svg>\n`
   );
 }
@@ -228,6 +228,12 @@ async function main() {
       .png()
       .toFile(join(mobileBrand, out));
 
+  const webp = (svg, width, out) =>
+    sharp(Buffer.from(svg), { density: 600 })
+      .resize({ width })
+      .webp({ quality: 90, alphaQuality: 100 })
+      .toFile(join(mobileBrand, out));
+
   // Adaptive icon: Android przycina do koła o średnicy ~66 % — znak w strefie bezpiecznej.
   const adaptivePad = 150;
   await Promise.all([
@@ -245,6 +251,9 @@ async function main() {
     png(monochromeSvg(), 1024, "android-icon-monochrome.png"),
     png(markSvg("dark"), 1024, "splash-icon.png"),
     png(markSvg("dark", n[950], 20), 48, "favicon.png"),
+    // Rozmiary 3× ekranu startowego: wordmark 58 pt wysokości, linia 200 × 20 pt.
+    webp(wordmarkSvg("dark"), 408, "wordmark-on-dark.webp"),
+    webp(goldLineSvg(), 600, "gold-line.webp"),
   ]);
 }
 
