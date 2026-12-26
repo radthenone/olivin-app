@@ -56,8 +56,13 @@
       "heading": "Kategorie",
       "notFound": {
         "title": "Nie znaleziono kategorii",
-        "description": "Ta kategoria nie istnieje albo została usunięta ze sklepu."
-      }
+        "description": "Ta kategoria nie istnieje albo została usunięta ze sklepu.",
+        "eyebrow": "Błąd 404",
+        "collectionsAction": "Zobacz kolekcje",
+        "homeAction": "Wróć na stronę główną"
+      },
+      "eyebrow": "Kategoria",
+      "openMenu": "Menu"
     },
     "collection": {
       "heading": "Kolekcje",
@@ -77,7 +82,8 @@
       "empty": "Brak produktów do wyświetlenia.",
       "allProducts": "Wszystkie produkty",
       "emptyFiltered": "Brak produktów spełniających wybrane kryteria.",
-      "clearFilters": "Wyczyść filtry"
+      "clearFilters": "Wyczyść filtry",
+      "noFilterMatches": "Brak produktów dla wybranych filtrów."
     },
     "card": {
       "fromPrice": "od {price}",
@@ -125,7 +131,8 @@
       "priceAsc": "Cena: od najniższej",
       "priceDesc": "Cena: od najwyższej",
       "nameAsc": "Nazwa: A-Z",
-      "nameDesc": "Nazwa: Z-A"
+      "nameDesc": "Nazwa: Z-A",
+      "current": "Sortowanie: {value}"
     },
     "filters": {
       "heading": "Filtry",
@@ -140,7 +147,15 @@
       "length": "Długość",
       "priceInCurrency": "Cena ({currency})",
       "priceFrom": "Od",
-      "priceTo": "Do"
+      "priceTo": "Do",
+      "headingCount": "Filtry · {count}",
+      "remove": "Usuń filtr {value}",
+      "clearShort": "Wyczyść",
+      "showResults": "Pokaż wyniki",
+      "close": "Zamknij",
+      "priceFromValue": "Od {price}",
+      "priceToValue": "Do {price}",
+      "priceRangeValue": "{from} – {to}"
     },
     "error": {
       "network": "Brak połączenia z siecią",

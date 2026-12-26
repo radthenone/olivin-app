@@ -23,7 +23,7 @@ appId: com.olivin.frontend
 ---
 - launchApp
 - tapOn: "Katalog"
-- assertVisible: "Katalog produktów"
+- assertVisible: "Wszystkie produkty"
 - assertVisible: "Złoty pierścionek"
 # Przewinięcie listy produktów
 - scroll
