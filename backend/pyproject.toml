@@ -10,7 +10,7 @@ requires-python = ">=3.12.10"
 # uv sync --all-extras
 # uv lock
 dependencies = [
-    "boto3>=1.45.2",
+    "boto3>=1.45.7",
     "celery>=5.7.0",
     "django>=5.2.11",
     "django-allauth[headless,headless-spec,mfa]>=65.23.3",
@@ -32,7 +32,7 @@ dependencies = [
     "pack-logger[django]",
     "django-countries>=9.1.0",
     "django-phonenumber-field>=9.1.0",
-    "phonenumbers>=9.0.45",
+    "phonenumbers>=9.0.46",
     "fido2>=2.3.0",
     "google-auth",
     "requests>=2.32.3",
@@ -60,7 +60,7 @@ test = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.14.0",
-    "pytest-env>=1.11.1",
+    "pytest-env>=1.11.2",
     "pytest-randomly>=5.1.0",
     "pytest-watch>=4.2.0",
     "pytest-xdist>=3.9.0",
