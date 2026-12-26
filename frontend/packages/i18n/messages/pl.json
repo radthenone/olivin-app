@@ -2,12 +2,15 @@
   "home": {
     "title": "Olivin",
     "description": "Sklep jubilerski. Katalog, koszyk i kasa powstaną w kolejnych krokach.",
-    "catalogLink": "Katalog",
-    "ordersLink": "Zamówienia",
     "hero": {
       "slogan": "Blask oliwinu. <br></br>Na zawsze Twój.",
       "cta": "Zobacz kolekcję",
       "imageAlt": "Kobieta w czarnej sukni ze złotym naszyjnikiem z zawieszką i pierścionkiem"
+    },
+    "start": {
+      "cta": "Zobacz katalog",
+      "scrollBack": "Przewiń kategorie w lewo",
+      "scrollForward": "Przewiń kategorie w prawo"
     }
   },
   "health": {
@@ -165,6 +168,9 @@
     "accessibility": {
       "productImage": "Zdjęcie produktu {name}",
       "galleryImage": "Zdjęcie {index} z {total} produktu {name}"
+    },
+    "newArrivals": {
+      "heading": "Nowości"
     }
   },
   "auth": {
@@ -405,5 +411,27 @@
     "guestSignIn": "Zaloguj się",
     "back": "Wróć",
     "guestPromptSuffix": ", żeby zachować ulubione na wszystkich urządzeniach."
+  },
+  "account": {
+    "sheet": {
+      "heading": "Konto",
+      "welcome": "Witaj w Olivin",
+      "welcomeDescription": "Zaloguj się, żeby śledzić zamówienia i zapisywać ulubione.",
+      "register": "Załóż konto",
+      "profile": "Profil",
+      "settings": "Ustawienia",
+      "orders": "Zamówienia",
+      "theme": {
+        "label": "Motyw",
+        "dark": "Ciemny",
+        "light": "Jasny"
+      },
+      "language": {
+        "label": "Język",
+        "device": "Jak w urządzeniu",
+        "pl": "Polski",
+        "en": "English"
+      }
+    }
   }
 }

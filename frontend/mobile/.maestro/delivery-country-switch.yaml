@@ -5,14 +5,14 @@
 #   2. Wybór kraju Unii (Niemcy) daje ceny w euro (€).
 #   3. Wybór przetrwa restart aplikacji bez czyszczenia stanu.
 #
-# Wymagania jak w catalog-browse-and-variant.yaml: zalogowany użytkownik,
+# Wymagania jak w catalog-browse-and-variant.yaml:
 # uruchomiony stub API katalogu (EXPO_PUBLIC_CATALOG_API_URL).
 #
 # Uwaga: flow niesprawdzony w CI, dopóki job mobile-e2e (#389) nie trafi na dev.
 appId: com.olivin.frontend
 ---
 - launchApp
-- tapOn: "Katalog"
+- tapOn: "Zobacz katalog"
 - tapOn:
     id: "delivery-country-trigger"
 - tapOn:
@@ -26,6 +26,6 @@ appId: com.olivin.frontend
 - assertVisible: ".*€.*"
 - stopApp
 - launchApp
-- tapOn: "Katalog"
+- tapOn: "Zobacz katalog"
 - assertVisible: "Niemcy"
 - assertVisible: ".*€.*"

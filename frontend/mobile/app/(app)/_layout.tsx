@@ -3,7 +3,6 @@ import { useAuthContext } from "@core/auth/auth.provider";
 import { useCurrentProfile } from "@features/account/hooks/use-current-profile";
 import { isProfileComplete } from "@features/account/services/profile.service";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
-import { borderRadius } from "@olivin/tokens";
 
 /**
  * Layout route group dla zalogowanej części aplikacji.
@@ -33,16 +32,6 @@ export default function AppLayout() {
         headerShown: false,
         contentStyle: { backgroundColor: roles.background },
       }}
-    >
-      <Stack.Screen
-        name="menu"
-        options={{
-          presentation: "formSheet",
-          sheetAllowedDetents: [0.85],
-          sheetCornerRadius: Number.parseInt(borderRadius.xl, 10),
-          sheetGrabberVisible: true,
-        }}
-      />
-    </Stack>
+    />
   );
 }

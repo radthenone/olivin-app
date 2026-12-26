@@ -42,7 +42,10 @@ export function CategoryNotFound() {
           <Button onPress={() => router.replace(routes.products)}>
             {t("collectionsAction")}
           </Button>
-          <Button onPress={() => router.replace(routes.home)} variant="outline">
+          <Button
+            onPress={() => router.dismissTo(routes.index)}
+            variant="outline"
+          >
             {t("homeAction")}
           </Button>
         </View>

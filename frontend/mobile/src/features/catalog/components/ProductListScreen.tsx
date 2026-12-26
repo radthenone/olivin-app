@@ -7,7 +7,6 @@ import {
   Text,
   View,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslations } from "use-intl";
 import { useRouter } from "expo-router";
 import type { ProductList } from "@olivin/api/generated/apps/schemas";
@@ -20,6 +19,7 @@ import {
 import { routes } from "@core/navigation/routes";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
 import { DeliveryCountrySwitch } from "@features/delivery-country/DeliveryCountrySwitch";
+import { IconButton } from "@ui/primitives/IconButton";
 import { useCatalogCategories } from "../hooks/use-catalog-categories";
 import { useCatalogFilters } from "../hooks/use-catalog-filters";
 import { useCatalogProductsInfinite } from "../hooks/use-catalog-products";
@@ -50,6 +50,7 @@ export function ProductListScreen({
   initialFilters = {},
 }: ProductListScreenProps) {
   const t = useTranslations("catalog");
+  const tAccount = useTranslations("account.sheet");
   const router = useRouter();
   const roles = useThemeRoles();
   const listRef = useRef<FlatList<ProductList | null>>(null);
@@ -149,21 +150,23 @@ export function ProductListScreen({
         }
         ListHeaderComponent={
           <View className="gap-3">
-            <View className="flex-row items-start justify-between gap-3">
-              <CatalogHeading
-                categoryName={categoryPath.at(-1)?.name}
-                hasCategory={category !== undefined}
-                isFailed={isCategoryFailed}
+            <View className="flex-row justify-between">
+              <IconButton
+                icon="menu"
+                label={t("category.openMenu")}
+                onPress={() => router.push(routes.menu)}
               />
-              <Pressable
-                accessibilityLabel={t("category.openMenu")}
-                accessibilityRole="button"
-                className="size-11 items-center justify-center rounded-full border border-input bg-background/65"
-                onPress={() => router.push(routes.menu as never)}
-              >
-                <Ionicons color={roles.foreground} name="menu" size={20} />
-              </Pressable>
+              <IconButton
+                icon="person-outline"
+                label={tAccount("heading")}
+                onPress={() => router.push(routes.account)}
+              />
             </View>
+            <CatalogHeading
+              categoryName={categoryPath.at(-1)?.name}
+              hasCategory={category !== undefined}
+              isFailed={isCategoryFailed}
+            />
             <DeliveryCountrySwitch />
             <CatalogControls
               filters={filters}
@@ -228,7 +231,7 @@ function CatalogHeading({
   const title = hasCategory ? categoryName : t("list.allProducts");
 
   return (
-    <View className="flex-1">
+    <View>
       {hasCategory ? (
         <Text className="text-xs uppercase tracking-widest text-muted-foreground">
           {t("category.eyebrow")}

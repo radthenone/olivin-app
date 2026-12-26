@@ -17,6 +17,7 @@ import { AuthProvider, useAuthContext } from "@core/auth/auth.provider";
 import { SafeView } from "@ui/layout/SafeView";
 import { configureMobileApi } from "@core/api/transport";
 import { AppIntlProvider } from "@core/i18n";
+import { getPublicGroupOptions } from "@core/navigation/sheet-options";
 import { useDevicePreferencesStore } from "@core/preferences/device-preferences.store";
 import { DEFAULT_MOBILE_THEME, setMobileTheme } from "@core/theme/color-scheme";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
@@ -106,6 +107,10 @@ function RootNavigator() {
       <Stack.Screen name="authredirect" />
       <Stack.Screen name="oauthredirect" />
       <Stack.Screen name="authorize" />
+      <Stack.Screen
+        name="(public)"
+        options={({ route }) => getPublicGroupOptions(route.params)}
+      />
 
       <Stack.Protected guard={auth.isAuthenticated}>
         <Stack.Screen name="(app)" />

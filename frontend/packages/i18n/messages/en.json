@@ -2,12 +2,15 @@
   "home": {
     "title": "Olivin",
     "description": "A jewellery store. The catalogue, cart and checkout will arrive in later steps.",
-    "catalogLink": "Catalog",
-    "ordersLink": "Orders",
     "hero": {
       "slogan": "The glow of olivine. <br></br>Forever yours.",
       "cta": "View the collection",
       "imageAlt": "Woman in a black dress wearing a gold pendant necklace and a ring"
+    },
+    "start": {
+      "cta": "View the catalogue",
+      "scrollBack": "Scroll categories left",
+      "scrollForward": "Scroll categories right"
     }
   },
   "health": {
@@ -165,6 +168,9 @@
     "accessibility": {
       "productImage": "Product photo of {name}",
       "galleryImage": "Photo {index} of {total} of {name}"
+    },
+    "newArrivals": {
+      "heading": "New arrivals"
     }
   },
   "auth": {
@@ -405,5 +411,27 @@
     "guestSignIn": "Sign in",
     "back": "Back",
     "guestPromptSuffix": " to keep your favourites on all devices."
+  },
+  "account": {
+    "sheet": {
+      "heading": "Account",
+      "welcome": "Welcome to Olivin",
+      "welcomeDescription": "Sign in to track your orders and save favourites.",
+      "register": "Create an account",
+      "profile": "Profile",
+      "settings": "Settings",
+      "orders": "Orders",
+      "theme": {
+        "label": "Theme",
+        "dark": "Dark",
+        "light": "Light"
+      },
+      "language": {
+        "label": "Language",
+        "device": "Same as device",
+        "pl": "Polski",
+        "en": "English"
+      }
+    }
   }
 }
