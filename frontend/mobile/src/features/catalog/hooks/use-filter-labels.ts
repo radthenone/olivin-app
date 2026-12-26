@@ -1,11 +1,16 @@
 import { useLocale, useTranslations } from "use-intl";
 import type {
-  CatalogCurrency,
   CatalogFilterState,
   CatalogOrdering,
 } from "@olivin/features/catalog";
 import { formatMoney } from "@olivin/money";
 import type { CatalogValueFilters } from "../filter-draft";
+
+/**
+ * Waluta progów ceny: API porównuje je z cenami w groszach PLN, a kraj dostawy
+ * przelicza tylko ceny w odpowiedzi.
+ */
+export const PRICE_FILTER_CURRENCY = "PLN";
 
 const ORDERING_KEYS = {
   newest: "newest",
@@ -19,11 +24,8 @@ const ORDERING_KEYS = {
  * Nazwy wartości filtrów i sortowania w bieżącym języku.
  *
  * Arkusz i chipy pokazują te same teksty, więc składają je w jednym miejscu.
- *
- * Args:
- *     currency: Waluta, w której klient podaje cenę.
  */
-export function useFilterLabels(currency: CatalogCurrency) {
+export function useFilterLabels() {
   const t = useTranslations("catalog");
   const locale = useLocale();
 
@@ -44,7 +46,10 @@ export function useFilterLabels(currency: CatalogCurrency) {
   };
 
   const money = (amount: number) =>
-    formatMoney({ amount: Math.round(amount * 100), currency }, locale);
+    formatMoney(
+      { amount: Math.round(amount * 100), currency: PRICE_FILTER_CURRENCY },
+      locale,
+    );
 
   /** Zakres ceny jako jeden tekst albo `null`, gdy cena nie jest filtrem. */
   const price = ({

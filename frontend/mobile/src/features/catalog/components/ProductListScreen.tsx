@@ -20,7 +20,6 @@ import {
 import { routes } from "@core/navigation/routes";
 import { useThemeRoles } from "@core/theme/use-theme-roles";
 import { DeliveryCountrySwitch } from "@features/delivery-country/DeliveryCountrySwitch";
-import { useDeliveryCountry } from "@features/delivery-country/use-delivery-country";
 import { useCatalogCategories } from "../hooks/use-catalog-categories";
 import { useCatalogFilters } from "../hooks/use-catalog-filters";
 import { useCatalogProductsInfinite } from "../hooks/use-catalog-products";
@@ -53,7 +52,6 @@ export function ProductListScreen({
   const t = useTranslations("catalog");
   const router = useRouter();
   const roles = useThemeRoles();
-  const { currency } = useDeliveryCountry();
   const listRef = useRef<FlatList<ProductList | null>>(null);
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
@@ -168,7 +166,6 @@ export function ProductListScreen({
             </View>
             <DeliveryCountrySwitch />
             <CatalogControls
-              currency={currency}
               filters={filters}
               onChange={changeFilters}
               onClearFilters={clearFilters}
@@ -205,7 +202,6 @@ export function ProductListScreen({
         }
       />
       <FilterSheet
-        currency={currency}
         dimensions={getCategoryDimensionOptions(
           categoryPath.map(({ slug }) => slug),
         )}

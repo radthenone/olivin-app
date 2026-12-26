@@ -6,7 +6,6 @@ import {
   CATALOG_MATERIALS,
   CATALOG_METAL_COLORS,
   CATALOG_STONES,
-  type CatalogCurrency,
   type CatalogFilterState,
   type CategoryDimensionOptions,
 } from "@olivin/features/catalog";
@@ -21,7 +20,10 @@ import {
   toggleDraftValue,
   type CatalogValueFilters,
 } from "../filter-draft";
-import { useFilterLabels } from "../hooks/use-filter-labels";
+import {
+  PRICE_FILTER_CURRENCY,
+  useFilterLabels,
+} from "../hooks/use-filter-labels";
 import { MetalColorDot } from "./MetalColorDot";
 
 export interface FilterSheetFormProps {
@@ -29,8 +31,6 @@ export interface FilterSheetFormProps {
   filters: CatalogFilterState;
   /** Rozmiary i długości dostępne w kategorii. */
   dimensions: CategoryDimensionOptions;
-  /** Waluta pól ceny. */
-  currency: CatalogCurrency;
   /** Zatwierdza wybór przyciskiem „Pokaż wyniki”. */
   onApply: (updates: Partial<CatalogFilterState>) => void;
 }
@@ -73,11 +73,10 @@ export function FilterSheet({
 export function FilterSheetForm({
   filters,
   dimensions,
-  currency,
   onApply,
 }: FilterSheetFormProps) {
   const t = useTranslations("catalog.filters");
-  const labels = useFilterLabels(currency);
+  const labels = useFilterLabels();
   const [draft, setDraft] = useState(() => createFilterDraft(filters));
 
   const renderGroup = <K extends keyof CatalogValueFilters>(
@@ -131,7 +130,9 @@ export function FilterSheetForm({
         {renderGroup("stone", CATALOG_STONES)}
         {renderGroup("size", dimensions.sizes)}
         {renderGroup("length", dimensions.lengths)}
-        <FilterGroup label={t("priceInCurrency", { currency })}>
+        <FilterGroup
+          label={t("priceInCurrency", { currency: PRICE_FILTER_CURRENCY })}
+        >
           <View className="flex-row gap-2">
             {(["priceMin", "priceMax"] as const).map((key) => {
               const label = t(key === "priceMin" ? "priceFrom" : "priceTo");

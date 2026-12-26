@@ -4,8 +4,10 @@ import { renderToString } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Category, ProductList } from "@olivin/api/generated/apps/schemas";
 import {
+  currencyFromDeliveryCountry,
   toProductsListParams,
   type CatalogFilterState,
+  type DeliveryCountry,
 } from "@olivin/features/catalog";
 import { AppIntlProvider } from "@core/i18n";
 
@@ -36,9 +38,17 @@ mock.module("@core/auth/auth.provider", () => ({
   useAuthContext: () => ({ isAuthenticated: true, isChecking: false }),
 }));
 
+/** Kraj dostawy ustawiany przez `renderScreen`. */
+let mockCountry: DeliveryCountry = "PL";
+mock.module("@features/delivery-country/use-delivery-country", () => ({
+  useDeliveryCountry: () => ({
+    country: mockCountry,
+    currency: currencyFromDeliveryCountry(mockCountry),
+    setCountry: () => {},
+  }),
+}));
+
 const { getActiveLocale } = await import("@core/i18n");
-const { useDeliveryCountry } =
-  await import("@features/delivery-country/use-delivery-country");
 const { ProductListScreen } = await import("./ProductListScreen");
 const { FilterSheetForm } = await import("./FilterSheet");
 const { CategoryMenu } = await import("./CategoryMenu");
@@ -63,25 +73,12 @@ const earrings = {
   cheapestVariant: null,
 } as unknown as ProductList;
 
-let currency = "";
-renderToString(
-  <CurrencyProbe
-    onCurrency={(value) => {
-      currency = value;
-    }}
-  />,
-);
-
-function CurrencyProbe({ onCurrency }: { onCurrency: (v: string) => void }) {
-  onCurrency(useDeliveryCountry().currency);
-  return null;
-}
-
 interface Scenario {
   category?: string;
   filters?: CatalogFilterState;
   products?: ProductList[];
   categories?: Category[] | Error;
+  country?: DeliveryCountry;
 }
 
 function render(node: ReactNode, client: QueryClient) {
@@ -98,7 +95,10 @@ function renderScreen({
   filters = {},
   products,
   categories = tree,
+  country = "PL",
 }: Scenario) {
+  mockCountry = country;
+  const currency = currencyFromDeliveryCountry(country);
   const client = new QueryClient({
     defaultOptions: { queries: { retryOnMount: false } },
   });
@@ -178,6 +178,21 @@ describe("ProductListScreen", () => {
     expect(html).not.toContain("Usuń filtr opal");
   });
 
+  test("labels the price filter in PLN when the catalog shows EUR", () => {
+    const html = renderScreen({
+      country: "DE",
+      filters: { priceMax: 100 },
+      products: [
+        {
+          ...earrings,
+          cheapestVariant: { price: { amount: 5000, currency: "EUR" } },
+        } as unknown as ProductList,
+      ],
+    });
+    expect(html).toContain("€");
+    expect(html).toMatch(/Usuń filtr Do 100,00\szł/);
+  });
+
   test("offers clearing only when filters or a phrase narrow the result", () => {
     for (const filters of [{ search: "xyz" }, { material: "gold" as const }]) {
       const html = renderScreen({ filters, products: [] });
@@ -193,7 +208,6 @@ describe("FilterSheetForm", () => {
   const renderForm = (sizes: string[], lengths: string[]) =>
     render(
       <FilterSheetForm
-        currency="EUR"
         dimensions={{ sizes, lengths } as never}
         filters={{ material: "gold", priceMin: 100 }}
         onApply={() => {}}
@@ -209,10 +223,10 @@ describe("FilterSheetForm", () => {
     expect(renderForm([], ["45"])).toContain("Długość");
   });
 
-  test("starts from the applied filters in the customer currency", () => {
+  test("starts from the applied filters with the price in PLN", () => {
     const html = renderForm([], []);
     expect(html).toContain('value="100"');
-    expect(html).toContain("EUR");
+    expect(html).toContain("Cena (PLN)");
     expect(html).toContain("Pokaż wyniki");
   });
 });

@@ -6,7 +6,6 @@ import {
   CATALOG_ORDERING_OPTIONS,
   DEFAULT_CATALOG_ORDERING,
   parseCatalogFilters,
-  type CatalogCurrency,
   type CatalogFilterState,
   type CatalogOrdering,
 } from "@olivin/features/catalog";
@@ -43,7 +42,6 @@ const VALUE_FILTER_KEYS = [
 export interface CatalogControlsProps {
   filters: CatalogFilterState;
   selectedCount: number;
-  currency: CatalogCurrency;
   onChange: (updates: Partial<CatalogFilterState>) => void;
   onClearFilters: () => void;
   onOpenFilters: () => void;
@@ -56,7 +54,6 @@ export interface CatalogControlsProps {
 export function CatalogControls({
   filters,
   selectedCount,
-  currency,
   onChange,
   onClearFilters,
   onOpenFilters,
@@ -93,14 +90,12 @@ export function CatalogControls({
           </Text>
         </Pressable>
         <CatalogSort
-          currency={currency}
           onChange={(ordering) => onChange({ ordering })}
           ordering={filters.ordering ?? DEFAULT_CATALOG_ORDERING}
         />
       </View>
       {selectedCount > 0 ? (
         <FilterChips
-          currency={currency}
           filters={filters}
           onChange={onChange}
           onClear={onClearFilters}
@@ -156,16 +151,14 @@ function CatalogSearchField({
 
 function CatalogSort({
   ordering,
-  currency,
   onChange,
 }: {
   ordering: CatalogOrdering;
-  currency: CatalogCurrency;
   onChange: (ordering: CatalogOrdering) => void;
 }) {
   const t = useTranslations("catalog.sort");
   const roles = useThemeRoles();
-  const labels = useFilterLabels(currency);
+  const labels = useFilterLabels();
   const current = labels.ordering(ordering);
 
   return (
@@ -206,18 +199,16 @@ function CatalogSort({
 
 function FilterChips({
   filters,
-  currency,
   onChange,
   onClear,
 }: {
   filters: CatalogFilterState;
-  currency: CatalogCurrency;
   onChange: (updates: Partial<CatalogFilterState>) => void;
   onClear: () => void;
 }) {
   const t = useTranslations("catalog.filters");
   const roles = useThemeRoles();
-  const labels = useFilterLabels(currency);
+  const labels = useFilterLabels();
   const price = labels.price(filters);
 
   const chips = VALUE_FILTER_KEYS.flatMap((key) => {
