@@ -31,14 +31,14 @@ Przerabiasz issue z argumentów (bez listy: kolejka `ready-for-agent`) aż każd
 
 ```text
 /issue-run [#N1 #N2 …] [ctx: <sufiks>] [godzin: <H> | bez-limitu: on] [pauzy: <N>]
-  [[#N] implementacja: target <ref>] [[#N] review: target <ref> | review: none] [bez merge] [--agy]
+  [[#N] implementacja: target <ref>] [[#N] review: target <ref> | review: none] [bez merge] [--with <klient>]
   [--parallel] [równolegle: <k>]
 ```
 
 `implementacja:` i `review:` nadpisują plan dla wszystkich ticketów (`--impl <ref>` / `--review <ref>`), z `#N`
 przed nimi tylko dla ticketu N (`--impl N=<ref>`; flagi powtarzalne, per ticket wygrywa). `<ref>` = `<klient>.<tier>`
 z Profilu albo jawny model `<klient>:<model>[@<effort>]` (pierwszy, łańcuch tieru zostaje zapasem).
-`--agy` = implementacja S/M najpierw na Antigravity, zwykły łańcuch zostaje zapasem; `implementacja:` wygrywa.
+`--with <klient>` = implementacja najpierw na `targets.<klient>` (`agy` = antigravity), zwykły łańcuch to zapas; `implementacja:` wygrywa.
 `--parallel` = niezależne tickety naraz, falami, do `k` sesji (`--sessions <k>`, domyślnie 2); tylko T3, poza T3 noc
 idzie szeregowo z linią `Tryb:` w raporcie.
 `ctx:` = druga noc obok (osobny stan). Domyślnie sufit 8 h i 3 pauzy po limicie providera (`--pauses`).
@@ -48,13 +48,12 @@ idzie szeregowo z linią `Tryb:` w raporcie.
 1. **Transport:** T3 Code = zmienna `T3CODE_THREAD_ID` ustawiona i plik `.ai/issue-run-t3.md` istnieje →
    karta T3 zastępuje transport (delegacja, PR, merge, tick). Bez T3 — sekcja
    „Poza T3”.
-2. `kit-ai run start #N1 #N2 … [--ctx <sufiks>] [--hours <H>|0] [--pauses <N>] --client <klient sesji> [--impl …] [--review …] [--agy] [--parallel]`.
+2. `kit-ai run start #N1 #N2 … [--ctx <sufiks>] [--hours <H>|0] [--pauses <N>] --client <klient sesji> [--impl …] [--review …] [--with <klient>] [--parallel]`.
    T3, `kit-ai host` = `vps`: najpierw `.ai/issue-run-reference.md` §8 (`--local-env`).
    - `resumed: true` → wznawiasz: tickety o stanie innym niż `merged`/`needs-human`/`skipped` kończysz
      od ich stanu (`working`, `review`, `fixing`, `pr`); `paused` czeka na `resume #N` z ticku.
    - Ticket z `implement.error` albo `reviews[].error` (brak targetu w Profilu, nieznany ref) → needs-human
      tego ticketu z tym powodem, noc idzie dalej.
-   - `state.plan.warnings` (np. zły `size:`) → do raportu.
    - Brak ticketów → raport (sekcja Koniec) i stop.
 3. **Baza zielona:** `gh run list --branch <BASE> --limit 1 --json conclusion,headSha`. Run na
    `origin/<BASE>` czerwony → halt (koniec nocy z powodem). Run z innego commita albo brak CI → idziesz dalej.
@@ -78,23 +77,23 @@ Wyjątek: przy niepustym `state.parallel` starty i merge wg `kit-ai run next` (`
    Po jednej delegacji na agenta z `reviews`:
    `kit-ai run brief --ctx <CTX> #N --role review --agent <agent>` (karta §1a): tabela findingów i wiersze Spec.
    Do sesji ticketu (`status=fixing`, `rounds+=1`) wracają tylko **potwierdzone High/Medium**; reszta do body PR.
-   Maks. 2 rundy review: druga tylko na nowym diffie i tylko gdy pierwsza miała High/Medium. Po 2 rundach
-   nadal potwierdzone High → needs-human.
+   Maks. 2 rundy review: druga tylko na nowym diffie, gdy pierwsza miała High/Medium. Potem
+   nadal High → needs-human.
 4. **PR i CI.** Sesja robi `kit-ai gates --run`, push i PR (`issue-run-ticket`). `status=pr pr=<URL>`.
    Obserwacja CI: T3 karta §4; poza T3 sesja ticketu. Czerwone CI → log do sesji ticketu (`rounds+=1`),
    maks. 2 rundy CI; potem needs-human.
 5. **Merge** po zielonym CI (T3 karta §4a), bramki:
    - `kit-ai gates --base <BASE> --ctx <CTX> --ticket N --format json` w worktree (T3 §4a): `auto_merge: false` →
-     „brak review” → krok 3, inaczej needs-human (`protected_mode: human`), bez merge.
-   - Wiersz Spec `niespełnione` → needs-human, bez merge.
-   - Karty `.ai/integration-*.md` z sekcją „Bramka merge” → stosujesz ją przed merge.
+     „brak review” → krok 3, „w toku” → czekasz (też „nieudane” przed hand-backiem sesji), inaczej needs-human.
+   - Wiersz Spec `niespełnione` → needs-human.
+   - Karty `.ai/integration-*.md` z sekcją „Bramka merge” → stosujesz ją.
    - „bez merge” w celu → PR zostaje otwarty, `status=pr`.
-   Merge: `gh pr merge <PR> --merge`; komentarz na PR `## Final report (issue-run) — #<N>` (co zrobiono,
+   Merge: `gh pr merge <PR> --merge --match-head-commit <head_sha z bramek>`; komentarz na PR `## Final report (issue-run) — #<N>` (co zrobiono,
    testy, Spec, odroczone uwagi); `gh issue close <N> --comment "<link do Final report>"` (baza ≠ domyślna
-   nie zamyka issue sama); `status=merged`.
+   nie zamyka); `status=merged`.
    Nowe ekrany i `design_push`: `.ai/issue-run-reference.md` §4–5.
 6. **Przekazanie:** `<CTX>/handoff-<N>.md` ≤ 15 linii faktów dla następców (modele, endpointy, migracje,
-   zmienione kontrakty) i, też przy needs-human,
+   kontrakty) i, też przy needs-human,
    `## Odroczone`: odroczone findingi i propozycje `needs-local` z hand-backu. Powrót na bazę: Start nocy krok 4.
 7. **Repo kita** (`manifest.yaml` w root): `.ai/issue-run-reference.md` §7.
 
