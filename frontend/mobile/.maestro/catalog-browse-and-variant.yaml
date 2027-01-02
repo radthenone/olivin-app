@@ -1,14 +1,14 @@
 # Przeglądanie katalogu i wybór wariantu produktu na mobile (#364, #356).
 #
 # Weryfikuje:
-#   1. Wejście z ekranu startowego przyciskiem „Katalog” i listę produktów
+#   1. Wejście z ekranu startowego przyciskiem „Zobacz katalog” i listę produktów
 #      z nieskończonym przewijaniem na stubie API (#357).
 #   2. Przejście do karty produktu po tapnięciu w kafelek.
 #   3. Prezentację galerii, opisu, materiału, próby i graweru.
 #   4. Dynamiczny wybór wariantu (kolor kruszcu / rozmiar) z aktualizacją ceny i dostępności.
 #
 # Wymagania:
-#   Zalogowany użytkownik (trasa `/products` leży w grupie `(app)`).
+#   Logowanie nie jest potrzebne (trasa `/products` leży w grupie `(public)`).
 #   Uruchomiony stub API katalogu (domyślnie port 3200, na emulatorze Androida widoczny jako 10.0.2.2:3200).
 #   Adres katalogu czyta aplikacja ze zmiennej EXPO_PUBLIC_CATALOG_API_URL
 #   (ustawianej przy starcie Metro/budowie), a nie z parametrów Maestro —
@@ -22,7 +22,7 @@
 appId: com.olivin.frontend
 ---
 - launchApp
-- tapOn: "Katalog"
+- tapOn: "Zobacz katalog"
 - assertVisible: "Wszystkie produkty"
 - assertVisible: "Złoty pierścionek"
 # Przewinięcie listy produktów

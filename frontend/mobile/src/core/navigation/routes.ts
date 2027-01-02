@@ -10,7 +10,6 @@ export const routes = {
   register: "/register",
   verifyEmail: "/verify-email",
   mfa: "/mfa",
-  home: "/home",
   profile: "/profile",
   addresses: "/addresses",
   cart: "/cart",
@@ -18,6 +17,8 @@ export const routes = {
   orders: "/orders",
   settings: "/settings",
   menu: "/menu",
+  account: "/account",
+  accountSettings: "/account-settings",
   products: "/products",
   categoryProducts: (slug: string) =>
     `/products?category=${encodeURIComponent(slug)}` as const,

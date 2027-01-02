@@ -1,0 +1,22 @@
+# Smoke ekranu startowego i arkusza konta (#498).
+#
+# Weryfikuje jako gość, na czystym stanie aplikacji:
+#   1. Start bez logowania: wordmark, wejście do katalogu.
+#   2. Arkusz konta z zachętą do logowania oraz motywem i językiem.
+#   3. „Zaloguj się” w arkuszu otwiera ekran logowania.
+#
+# Wymagania: emulator z językiem polskim. Stub katalogu nie jest potrzebny.
+#
+# Uwaga: flow niesprawdzony w CI, dopóki job mobile-e2e (#389) nie trafi na dev.
+appId: com.olivin.frontend
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Olivin"
+- assertVisible: "Zobacz katalog"
+- tapOn: "Konto"
+- assertVisible: "Witaj w Olivin"
+- assertVisible: "Motyw"
+- assertVisible: "Język"
+- tapOn: "Zaloguj się"
+- assertVisible: "Nie pamiętasz hasła?"

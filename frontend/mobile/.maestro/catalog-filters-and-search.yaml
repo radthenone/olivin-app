@@ -6,14 +6,14 @@
 #   3. Wyszukiwanie bez trafień pokazuje komunikat pustego wyniku.
 #   4. „Wyczyść filtry” jednym dotknięciem usuwa filtr i frazę.
 #
-# Wymagania jak w catalog-browse-and-variant.yaml: zalogowany użytkownik,
+# Wymagania jak w catalog-browse-and-variant.yaml:
 # uruchomiony stub API katalogu (EXPO_PUBLIC_CATALOG_API_URL).
 #
 # Uwaga: flow niesprawdzony w CI, dopóki job mobile-e2e (#389) nie trafi na dev.
 appId: com.olivin.frontend
 ---
 - launchApp
-- tapOn: "Katalog"
+- tapOn: "Zobacz katalog"
 - assertVisible: "Wszystkie produkty"
 # Wejście w kategorię
 - tapOn: "Menu"

@@ -136,6 +136,8 @@ describe("ProductListScreen", () => {
     const html = renderScreen({ products: [earrings] });
     expect(html).toContain("Wszystkie produkty");
     expect(html).toContain("Złote kolczyki");
+    expect(html).toContain('aria-label="Menu"');
+    expect(html).toContain('aria-label="Konto"');
     expect(html).not.toContain("Usuń filtr");
   });
 
@@ -239,9 +241,13 @@ describe("CategoryMenu", () => {
       tree,
     );
     const html = render(<CategoryMenu />, client);
-    const positions = ["Pierścionki", "Zaręczynowe", "Kolczyki"].map((name) =>
-      html.indexOf(name),
-    );
+    const positions = [
+      "Pierścionki",
+      "Zaręczynowe",
+      "Kolczyki",
+      "Kolekcje",
+      "Nowości",
+    ].map((name) => html.indexOf(name));
     expect(positions[0]).toBeGreaterThan(-1);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });

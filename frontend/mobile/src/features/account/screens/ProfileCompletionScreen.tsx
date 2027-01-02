@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { routes } from "@core/navigation/routes";
 import { ErrorMessage } from "@ui/feedback/ErrorMessage";
 import { Screen } from "@ui/layout/Screen";
 import { Button } from "@ui/primitives/Button";
@@ -155,7 +156,7 @@ export function ProfileCompletionScreen() {
         // Mutacja i przekierowanie w rodzicu: formularz remountuje się po
         // invalidateQueries, a callback `onSuccess` z `mutate` przepadłby.
         saveProfile.mutate(values, {
-          onSuccess: () => router.replace("/home"),
+          onSuccess: () => router.dismissTo(routes.index),
         })
       }
     />

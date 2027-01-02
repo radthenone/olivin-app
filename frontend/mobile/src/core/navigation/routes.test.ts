@@ -3,7 +3,8 @@ import { routes } from "./routes";
 
 describe("mobile navigation routes", () => {
   test("defines catalog routes correctly", () => {
-    expect(routes.home).toBe("/home");
+    expect(routes.index).toBe("/");
+    expect(routes.account).toBe("/account");
     expect(routes.products).toBe("/products");
     expect(routes.menu).toBe("/menu");
     expect(routes.categoryProducts("kolczyki")).toBe(
